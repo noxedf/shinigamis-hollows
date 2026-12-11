@@ -150,3 +150,7 @@ catálogo abre em tela cheia; cartões e galeria ajustados; campos com 16 px (se
 Próximas levas sugeridas: (2) cabeçalho/herói e atributos, (3) blocos raciais e listas, (4) Painel do Mestre e perfil.
 
 Arquivos que **não** vieram no zip e continuam sendo os seus: `design.css`, `kido.js`, `bg.jpg` e parte de `art/`.
+
+## Ficha: redundâncias removidas
+
+Estágio evolutivo, habilidades raciais, variação, afiliação, retrato, transformação em Arrancar e botões de HP/Reiatsu agora aparecem em um lugar só. Os dados antigos são migrados ao abrir a ficha (`migrar` em `fichas.js`).

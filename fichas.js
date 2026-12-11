@@ -82,14 +82,13 @@
     /* Hollow / Arrancar */
     hol:     { t: "Hollow", f: [S("variacao", "Variação", ["Hollow", "Arrancar"]), S("estagio", "Estágio Evolutivo", ["Hollow", "Gillian", "Adjucha", "Vasto Lorde"]), S("aspecto", "Aspecto da Morte", ASP_NOMES, ""), T("mascara", "Aparência da Máscara")] },
     carac:   { t: "Características raciais", f: [T("c1", "Característica I"), T("c2", "Característica II")] },
-    evol:    { t: "Evolução racial", f: [C("hollow", "Hollow", true), C("gillian", "Gillian"), C("adjucha", "Adjucha"), C("vasto", "Vasto Lorde")] },
-    arr:     { t: "Arrancar", f: [S("transf", "Transformação", NS), S("classif", "Classificação", ["", "Menoscar", "Adjuchcar", "Vastocar"], ""), T("fragmento", "Fragmento da Máscara"), T("buraco", "Localização do Buraco Hollow")] },
+    arr:     { t: "Arrancar", f: [S("classif", "Classificação", ["", "Menoscar", "Adjuchcar", "Vastocar"], ""), T("fragmento", "Fragmento da Máscara"), T("buraco", "Localização do Buraco Hollow")] },
     arrzan:  { t: "Zanpakutō", f: [T("nome", "Nome"), T("selada", "Forma Selada")] },
     ress:    { t: "Ressurreição", f: [T("nome", "Nome"), T("comando", "Comando de Liberação"), T("manif", "Manifestação"), L("hab", "Habilidades"), T("dominio", "Domínio")] },
     seg:     { t: "Segunda Etapa", f: [S("desbl", "Desbloqueada", NS), T("manif", "Manifestação"), L("hab", "Habilidades")] },
 
     /* Quincy */
-    qn:      { t: "Quincy", f: [S("linh", "Linhagem", ["", "Echt", "Gemischt"], ""), S("nat", "Natureza", ["", "Ordinário", "Anômalo"], ""), T("classif", "Classificação"), T("afil", "Afiliação"), T("cruz", "Cruz Quincy")] },
+    qn:      { t: "Quincy", f: [S("linh", "Linhagem", ["", "Echt", "Gemischt"], ""), S("nat", "Natureza", ["", "Ordinário", "Anômalo"], ""), T("classif", "Classificação"), T("cruz", "Cruz Quincy")] },
     arma:    { t: "Arma Espiritual", f: [T("nome", "Nome"), T("forma", "Forma"), L("prop", "Propriedades")] },
     schrift: { t: "Schrift", f: [S("desp", "Despertada", NS), T("letra", "Letra"), T("poder", "Nome do Poder"), L("hab", "Habilidade Individual")] },
     blut:    { t: "Blut", f: [T("vene", "Blut Vene"), T("arterie", "Blut Arterie")] },
@@ -105,24 +104,24 @@
   /* listas (➤ item): [chave, título, tem quantidade?] */
   var LISTAS = {
     prof: ["Proficiências"], habRac: ["Habilidades Raciais"], hab: ["Habilidades"], equip: ["Equipamentos"], inv: ["Inventário", true],
-    hadou: ["Hadō"], bakudo: ["Bakudō"], kaido: ["Kaidō"], artesHol: ["Artes Hollow"],
-    ginTec: ["Técnicas Aprendidas"], artesQn: ["Artes Quincy"], artesFb: ["Artes Fullbringer"]
+    hadou: ["Hadō"], bakudo: ["Bakudō"], kaido: ["Kaidō"],
+    ginTec: ["Técnicas Aprendidas"]
   };
 
   /* o que cada raça mostra no complemento: nome de bloco, "L:lista" ou "P" (artes Shinigami) */
   /* "C:xx" = seção ligada a um catálogo do Compêndio (catalogos.js) */
   var RACA_SECOES = {
-    Shinigami: ["shin", "zan", "shikai", "bankai", "C:hado", "C:bakudo", "C:kaido", "P", "vaiz"],
-    Hollow: ["hol", "C:tr", "carac", "evol", "L:artesHol"],
-    Quincy: ["qn", "arma", "schrift", "blut", "voll", "gin", "C:an", "C:gi", "L:artesQn"],
-    Fullbringer: ["fbr", "fb", "C:fb", "fbc", "L:artesFb"]
+    Shinigami: ["shin", "zan", "shikai", "bankai", "C:hado", "C:bakudo", "C:kaido", "P", "vaiz", "L:habRac"],
+    Hollow: ["hol", "C:tr", "carac", "L:habRac"],
+    Quincy: ["qn", "arma", "schrift", "blut", "voll", "gin", "C:an", "C:gi", "L:habRac"],
+    Fullbringer: ["fbr", "fb", "C:fb", "fbc", "L:habRac"]
   };
   /* listas de texto livre que o catálogo substituiu: só aparecem se ainda tiverem linhas antigas */
   var LEGADO = { hado: "hadou", bakudo: "bakudo", kaido: "kaido", gi: "ginTec" };
   var CATCH = ["tr", "an", "gi", "fb", "hado", "bakudo", "kaido"];
 
   /* galeria: categorias de imagem e em quais seções cada uma aparece */
-  var IMG_CATS = ["Retrato", "Capa", "Máscara Hollow", "Aparência", "Zanpakutō", "Shikai", "Bankai", "Ressurreição", "Fullbring", "Arma Quincy", "Vollständig", "Cenário", "Outro"];
+  var IMG_CATS = ["Capa", "Máscara Hollow", "Aparência", "Zanpakutō", "Shikai", "Bankai", "Ressurreição", "Fullbring", "Arma Quincy", "Vollständig", "Cenário", "Outro"];
   var IMG_BLOCO = {
     hol: ["Máscara Hollow", "Aparência"], vaiz: ["Máscara Hollow"], zan: ["Zanpakutō"], shikai: ["Shikai"], bankai: ["Bankai"],
     arr: ["Aparência", "Máscara Hollow"], arrzan: ["Zanpakutō"], ress: ["Ressurreição"], seg: ["Ressurreição"],
@@ -227,6 +226,7 @@
       if (!m || typeof m.src !== "string" || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.src) || m.src.length > 300000) return;
       f.imgs.push({ id: (typeof m.id === "string" && /^[\w-]{3,40}$/.test(m.id)) ? m.id : uid(), cat: pick(m.cat, IMG_CATS, "Outro"), leg: str(m.leg, 80), src: m.src });
     });
+    migrar(f, src);
     f.criado = typeof src.criado === "number" ? src.criado : Date.now();
     f.atualizado = typeof src.atualizado === "number" ? src.atualizado : Date.now();
     f.id = (typeof src.id === "string" && /^[\w-]{3,40}$/.test(src.id)) ? src.id : uid();
@@ -255,7 +255,7 @@
 
   /* Arrancar é uma variação de Hollow: só ela mostra os blocos extras */
   function arrancar(f) { return f.raca === "Hollow" && f.d.hol.variacao === "Arrancar"; }
-  function secs(f) { return arrancar(f) ? ["hol", "carac", "evol", "arr", "arrzan", "ress", "seg", "L:artesHol"] : RACA_SECOES[f.raca]; }
+  function secs(f) { return arrancar(f) ? ["hol", "carac", "arr", "arrzan", "ress", "seg", "L:habRac"] : RACA_SECOES[f.raca]; }
   function getPath(o, p) { var k = p.split("."); for (var i = 0; i < k.length; i++) { if (o == null) return undefined; o = o[k[i]]; } return o; }
   function setPath(o, p, v) { var k = p.split("."); for (var i = 0; i < k.length - 1; i++) { o = o[k[i]]; if (o == null) return; } o[k[k.length - 1]] = v; }
 
@@ -272,6 +272,25 @@
   }
   function sel(path, val, label, list) {
     return '<label class="fx-f"><span>' + esc(label) + '</span><select data-b="' + path + '" data-t="s">' + optHtml(list, val) + "</select></label>";
+  }
+  /* leva os dados dos campos repetidos antigos para o campo único */
+  function migrar(f, src) {
+    var d = src.d || {}, l = src.l || {}, ident = d.ident || {};
+    var est = ["Hollow", "Gillian", "Adjucha", "Vasto Lorde"], ev = d.evol || {};
+    ["gillian", "adjucha", "vasto"].forEach(function (k, i) { if (ev[k] && est.indexOf(f.d.hol.estagio) < i + 1) f.d.hol.estagio = est[i + 1]; });
+    ["artesHol", "artesQn", "artesFb"].forEach(function (k) {
+      (Array.isArray(l[k]) ? l[k] : []).forEach(function (r) {
+        if (r && f.l.habRac.length < 200 && (str(r.n) || str(r.d))) f.l.habRac.push({ n: str(r.n, 120), d: str(r.d, 500), q: 1 });
+      });
+    });
+    var afil = str((d.qn || {}).afil, 160).trim(), atual = f.d.ident.afiliacao;
+    if (afil && atual.indexOf(afil) < 0) f.d.ident.afiliacao = (atual ? atual + " / " + afil : afil).slice(0, 160);
+    var v = str(ident.variacao, 160).trim();
+    if (v && f.raca === "Shinigami") { if (!f.d.shin.variacao) f.d.shin.variacao = v; f.d.ident.variacao = ""; }
+    if (v && f.raca === "Hollow") {
+      if (/arrancar/i.test(v)) f.d.hol.variacao = "Arrancar";
+      if (/^(arrancar|hollow)$/i.test(v)) f.d.ident.variacao = "";
+    }
   }
   function campo(b, c, f) {
     var path = "d." + b + "." + c.k, v = f.d[b][c.k];
@@ -479,9 +498,9 @@
       '<div class="fx-hero-lv" id="fxHeroRing"><b id="fxHeroLv">1</b><span>Nível</span></div>' +
       '<div class="fx-hero-m">' +
       '<div class="fx-hm hp"><div class="fx-hm-h"><b>HP</b><span id="fxHhTxt"></span></div><div class="fx-bar2"><i id="fxHhBar"></i></div>' +
-      '<div class="fx-quick fx-noprint"><button type="button" data-adj="hp:-10">−10</button><button type="button" data-adj="hp:-1">−1</button><button type="button" data-adj="hp:1">+1</button><button type="button" data-adj="hp:10">+10</button></div></div>' +
+      '</div>' +
       '<div class="fx-hm rei"><div class="fx-hm-h"><b>Reiatsu</b><span id="fxHrTxt"></span></div><div class="fx-bar2"><i id="fxHrBar"></i></div>' +
-      '<div class="fx-quick fx-noprint"><button type="button" data-adj="rei:-10">−10</button><button type="button" data-adj="rei:-1">−1</button><button type="button" data-adj="rei:1">+1</button><button type="button" data-adj="rei:10">+10</button></div></div>' +
+      '</div>' +
       '</div></header>' +
       '<div class="fx-bar fx-noprint">' +
       '<button type="button" class="go" data-act="discord">Texto para o Discord</button>' +
@@ -496,7 +515,7 @@
       '<div class="fx-pbtn fx-noprint"><label class="go alt fx-file">Escolher<input type="file" accept="image/png,image/jpeg,image/webp" id="fxPhoto" hidden></label>' +
       '<button type="button" class="go alt" data-act="nophoto"' + (f.retrato ? "" : " hidden") + ' id="fxNoPhoto">Remover</button></div></div>' +
       '<div class="fx-grid">' + inpT("nome", f.nome, "Nome", { max: 80 }) + inpT("d.ident.idade", f.d.ident.idade, "Idade") + inpT("d.ident.altura", f.d.ident.altura, "Altura") +
-      sel("raca", f.raca, "Raça", RACAS) + I.slice(2).map(function (c) { return campo("ident", c, f); }).join("") + "</div></div></section>" +
+      sel("raca", f.raca, "Raça", RACAS) + I.slice(2).filter(function (c) { return c.k !== "variacao" || f.d.ident.variacao; }).map(function (c) { return campo("ident", c, f); }).join("") + "</div></div></section>" +
 
       galeriaHtml(f) +
 
@@ -530,7 +549,7 @@
       '<div class="fx-dice"><label class="fx-f"><span>Rolagem livre (ex.: 2d6+3)</span><input type="text" id="fxDice" value="1d20" maxlength="14" autocomplete="off"></label><button type="button" class="go" data-act="dice">Rolar</button></div>' +
       '<div class="fx-log" id="fxLog" aria-live="polite"><p class="fx-empty">As rolagens aparecem aqui. Elas não ficam salvas.</p></div></section>' +
 
-      listaHtml("prof", f) + listaHtml("habRac", f) + listaHtml("hab", f) + listaHtml("equip", f) + listaHtml("inv", f) +
+      listaHtml("prof", f, f.raca === "Shinigami" ? "Outras proficiências" : "") + listaHtml("hab", f) + listaHtml("equip", f) + listaHtml("inv", f) +
       blocoHtml("relacoes", f) + blocoHtml("historia", f) +
 
       '<h3 class="fx-race-h"><span>Complemento racial</span> ' + esc(f.raca) + "</h3>" + racaHtml(f);
@@ -675,7 +694,7 @@
     var two = function (n) { return n < 10 ? "0" + n : String(n); };
 
     sec.push("╔══════════════════════════════════╗\n       SHINIGAMIS & HOLLOWS\n          Ficha de Personagem\n╚══════════════════════════════════╝");
-    sec.push(H("IDENTIDADE") + "\n\n" + [["Nome", f.nome], ["Idade", d.ident.idade], ["Altura", d.ident.altura], ["Raça", f.raca], ["Variação Racial", d.ident.variacao], ["Origem", d.ident.origem], ["Afiliação", d.ident.afiliacao], ["Patente", d.ident.patente], ["Título", d.ident.titulo]].map(function (r) { return "| " + r[0] + " | " + N(r[1]); }).join("\n"));
+    sec.push(H("IDENTIDADE") + "\n\n" + [["Nome", f.nome], ["Idade", d.ident.idade], ["Altura", d.ident.altura], ["Raça", f.raca], ["Origem", d.ident.origem], ["Afiliação", d.ident.afiliacao], ["Patente", d.ident.patente], ["Título", d.ident.titulo]].concat(d.ident.variacao ? [["Variação Racial", d.ident.variacao]] : []).map(function (r) { return "| " + r[0] + " | " + N(r[1]); }).join("\n"));
     sec.push(H("PROGRESSÃO") + "\n\n{Nível Espiritual-✨}《" + f.nivel + "/100》\n{XP Espiritual-📈}《" + f.xp + "/" + (f.nivel >= 100 ? "máx." : ni) + "》\n{Pontos de Atributo-🔹}《" + Math.max(0, disp) + "》\n{Limite Permanente}《" + cap + "》");
     sec.push(H("RECURSOS") + "\n\n" + RECURSOS.map(function (r) { var k = r[0]; return "{" + r[1] + "-" + r[2] + "}《" + two(f.res[k].a) + "/" + two(resMax(f, k)) + "》"; }).join("\n") + "\n{Dinheiro-💴}《" + two(f.dinheiro) + "》");
     sec.push(H("ATRIBUTOS") + "\n\n                 Base | Bônus | Mod.\n\n" + ATTRS.map(function (a) {
@@ -683,7 +702,7 @@
     }).join("\n"));
     sec.push(H("STATUS ESPIRITUAIS") + "\n\n" + kv("Pressão Espiritual", d.status.pressao) + "\n" + kv("Regeneração Espiritual", d.status.regen));
     sec.push(H("COMBATE") + "\n\n" + kv("Deslocamento", d.combate.desloc) + "\n" + kv("Arma Principal", d.combate.armaP) + "\n" + kv("Arma Secundária", d.combate.armaS) + "\n" + kv("Condições Ativas", d.combate.cond) + "\n" + kv("Efeitos Temporários", d.combate.efeitos));
-    ["prof:PROFICIÊNCIAS", "habRac:HABILIDADES RACIAIS", "hab:HABILIDADES", "equip:EQUIPAMENTOS", "inv:INVENTÁRIO"].forEach(function (s) { var p = s.split(":"); sec.push(H(p[1]) + "\n\n" + items(p[0])); });
+    ["prof:PROFICIÊNCIAS", "hab:HABILIDADES", "equip:EQUIPAMENTOS", "inv:INVENTÁRIO"].forEach(function (s) { var p = s.split(":"); sec.push(H(p[1]) + "\n\n" + items(p[0])); });
     sec.push(H("RELAÇÕES") + "\n\n" + kv("Aliados", d.relacoes.aliados) + "\n" + kv("Rivais", d.relacoes.rivais) + "\n" + kv("Inimigos", d.relacoes.inimigos));
     sec.push(H("HISTÓRIA") + "\n\n" + kv("Personalidade", d.historia.pers) + "\n" + kv("Objetivo", d.historia.objetivo) + "\n" + kv("História", d.historia.historia));
 
@@ -701,8 +720,6 @@
         else sec.push(H(LISTAS[k][0].toUpperCase()) + "\n\n" + items(k));
       } else if (s === "hol") {
         sec.push(H("HOLLOW") + "\n\n" + kv("Estágio Evolutivo", d.hol.estagio) + "\n" + kv("XP Hollow", f.xpHollow + "/" + XP_GILLIAN) + "\n" + kv("Aspecto da Morte", d.hol.aspecto) + "\n" + kv("Aparência da Máscara", d.hol.mascara));
-      } else if (s === "evol") {
-        sec.push(H("EVOLUÇÃO RACIAL") + "\n\n" + [["hollow", "Hollow"], ["gillian", "Gillian"], ["adjucha", "Adjucha"], ["vasto", "Vasto Lorde"]].map(function (e) { return "[" + (d.evol[e[0]] ? "✓" : " ") + "] " + e[1]; }).join("\n"));
       } else if (s === "carac") { if (d.carac.c1 || d.carac.c2) sec.push(H("CARACTERÍSTICAS RACIAIS") + "\n\n" + kv("Característica I", d.carac.c1) + "\n" + kv("Característica II", d.carac.c2)); }
       else if (s === "gin") sec.push(H("GINTŌ") + "\n\n" + kv("Tubos Disponíveis", d.gin.tubos));
       else if (s === "shikai" || s === "bankai" || s === "vaiz" || s === "seg" || s === "voll" || s === "fbc") sec.push(blk(s));
