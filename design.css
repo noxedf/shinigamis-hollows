@@ -541,7 +541,9 @@ body[data-page] .page-toc-list a:hover { border-color: var(--tint); background: 
 
 /* menu lateral aberto: a página de trás não rola */
 @media (max-width: 1000px) { html.menu-open, html.menu-open body { overflow: hidden; } }
-.sidebar, .sidebar * { overscroll-behavior: contain; }
+/* o contain só vale no contêiner que rola; em filhos com overflow:hidden (.nav-sub) ele travava o gesto de rolagem */
+.sidebar, .sidebar-nav { overscroll-behavior: contain; }
+.sidebar-nav * { overscroll-behavior: auto; }
 .scrim { touch-action: none; }
 
 /* botões "Abrir todas" / "Fechar todas" */

@@ -680,3 +680,220 @@ html.fx-trava{overflow:hidden}
 @media(max-width:480px){
   .fxs .fx-kido .fx-prof{grid-template-columns:minmax(0,1fr)}
 }
+
+/* =====================================================================
+   MOBILE · LEVA 2  (≤760px): topo, cabeçalho da ficha, atributos e campos
+   - some a faixa gigante "Ficha" (o cabeçalho da própria ficha já mostra o nome)
+   - cabeçalho compacto: retrato + nome + anel de nível sem sobreposição
+   - atributos em linha única: nome, modificador, medidor e entradas lado a lado
+   - campos em 2 colunas, caixas de progressão em 3 colunas
+   ===================================================================== */
+@media(max-width:760px){
+  body[data-page="ficha"] .page-head,body[data-page="perfil"] .page-head,body[data-page="mestre"] .page-head,
+  body[data-page="ficha"] .crumb,body[data-page="perfil"] .crumb,body[data-page="mestre"] .crumb{display:none!important}
+  .fxs .fx-back{margin:6px 0 10px}
+
+  /* cabeçalho */
+  .fxs .fx-hero{grid-template-columns:auto minmax(0,1fr);gap:12px 14px;margin:6px 0 12px;padding:16px 14px 14px;border-radius:18px}
+  .fxs .fx-hero-av{width:72px;height:92px;border-radius:14px}
+  .fxs .fx-hero-av b{font-size:2rem}
+  .fxs .fx-hero-t{min-width:0;align-self:center}
+  .fxs .fx-hero-t h2{font-size:clamp(1.3rem,6.2vw,1.65rem);line-height:1.12;padding-right:62px;overflow-wrap:anywhere;hyphens:auto}
+  .fxs .fx-hero-t p{font-size:.78rem;line-height:1.35}
+  .fxs .fx-hero-lv{top:12px;right:12px;width:56px;height:56px}
+  .fxs .fx-hero-lv b{font-size:1.15rem}
+  .fxs .fx-hero-lv span{font-size:.52rem;letter-spacing:.08em}
+  .fxs .fx-hero-m{gap:8px;padding:10px 12px}
+
+  /* botões de ação: Discord em destaque, o resto em grade de 2 */
+  .fxs .fx-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+  .fxs .fx-bar .go{width:100%;min-height:44px;margin:0;padding:.4rem .5rem;font-size:.86rem;flex:none}
+  .fxs .fx-bar .go:first-child{grid-column:1/-1}
+
+  /* seções mais densas */
+  .fxs .fx-sec{margin-bottom:14px;padding:16px 14px 18px;border-radius:16px}
+  .fxs .fx-sec>.st{font-size:1.2rem;margin-bottom:12px}
+  .fxs .fx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .fxs .fx-ident .fx-grid>.fx-f:first-child{grid-column:1/-1}
+  .fxs .fx-grid .fx-f>span,.fxs label.fx-f>span{font-size:.72rem}
+  .fxs .fx-grid input,.fxs .fx-grid select{min-height:44px}
+
+  .fxs .fx-grid:not(.fx-xprow)>.fx-box{grid-column:1/-1}
+  .fxs .gal>.fx-empty,.fxs .fx-empty{grid-column:1/-1;max-width:none;width:100%;padding:14px;font-size:.88rem;line-height:1.5}
+
+  /* identidade: retrato ao lado dos botões */
+  .fxs .fx-ident{gap:14px}
+  .fxs .fx-portrait{display:flex;align-items:center;justify-content:flex-start;gap:14px}
+  .fxs .fx-pic{width:88px;height:112px;flex:none}
+  .fxs .fx-pbtn{display:grid;gap:8px;min-width:0;flex:1;max-width:180px}
+  .fxs .fx-pbtn .go{width:100%;text-align:center}
+
+  /* progressão: 2 campos em cima, 3 caixas embaixo */
+  .fxs .fx-xprow{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .fxs .fx-xprow>.fx-f{grid-column:span 3}
+  .fxs .fx-xprow>.fx-f:first-child{grid-column:span 3}
+  .fxs .fx-xprow>.fx-box{grid-column:span 2;padding:10px 4px;border-radius:12px}
+  .fxs .fx-xprow>.fx-box span{font-size:.62rem;line-height:1.2}
+  .fxs .fx-xprow>.fx-box b{font-size:1.3rem}
+  .fxs .fx-xprow>.fx-box small{font-size:.56rem;line-height:1.25}
+
+  /* recursos */
+  .fxs .fx-meter{padding:12px}
+
+  /* atributos: cada um vira uma faixa compacta */
+  .fxs .fx-attrs{gap:8px}
+}
+@media(max-width:520px){
+  .fxs .fx-attr{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:12px 12px 12px 14px;border-radius:14px}
+  .fxs .fx-attr-h{grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .fxs .fx-attr-n b{font-size:1.05rem}
+  .fxs .fx-attr-n small{font-size:.62rem}
+  .fxs .fx-mod{width:42px;height:48px;font-size:1.05rem}
+  .fxs .fx-attr-g{grid-column:1/-1;grid-row:2;margin:0}
+  .fxs .fx-attr-in{grid-column:1;grid-row:3;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end}
+  .fxs .fx-attr-in label,.fxs .fx-eff{font-size:.62rem;white-space:nowrap}
+  .fxs .fx-attr-in input{min-height:42px;font-size:16px;padding:.2rem 0}
+  .fxs .fx-eff{min-width:36px;text-align:center}
+  .fxs .fx-eff b{font-size:1.25rem;line-height:42px}
+  .fxs .fx-attr-f{grid-column:2;grid-row:3;align-self:end}
+  .fxs .fx-roll{min-height:42px;padding:0 12px;font-size:.74rem;white-space:nowrap}
+  .fxs .fx-warn-attr{grid-row:4}
+}
+
+/* a faixa grande "Ficha" repete o cabeçalho da própria ficha: sai em todas as telas */
+body[data-page="ficha"] .page-head{display:none!important}
+
+/* =====================================================================
+   LEVA 2b: sem rolagens; barra fixa de HP/Reiatsu; atributos mais limpos
+   ===================================================================== */
+.fxs .fx-hud{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.1fr);align-items:center;gap:8px;
+    position:sticky;top:0;z-index:15;margin:0 -2px;height:0;padding:0 12px;overflow:hidden;opacity:0;pointer-events:none;
+    border-bottom:1px solid transparent;background:rgba(5,4,8,.94);backdrop-filter:blur(8px);transition:height .18s,opacity .18s}
+  .fxs .fx-hud.on{height:38px;opacity:1;border-bottom-color:var(--line)}
+  .fxs .fx-hud b{font:700 .8rem var(--f-head);color:var(--bone);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fxs .fx-hud span{position:relative;display:block;height:20px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.08)}
+  .fxs .fx-hud span i{position:absolute;inset:0 auto 0 0;width:0;transition:width .25s}
+  .fxs .fx-hud .hp i{background:linear-gradient(90deg,#8d1f2c,#ef4558)}
+  .fxs .fx-hud .rei i{background:linear-gradient(90deg,#1f6aa8,#5cc2ff)}
+  .fxs .fx-hud u{position:absolute;inset:0;display:grid;place-items:center;text-decoration:none;font:600 .68rem var(--f-mono);color:#fff;text-shadow:0 1px 2px #000}
+@media(max-width:760px){.fxs .fx-hud{top:calc(var(--hh) - 12px)}}
+@media(max-width:520px){
+  /* sem o botão de rolar, as entradas ocupam a linha toda */
+  .fxs .fx-attr-in{grid-column:1/-1;grid-template-columns:1fr 1fr 1fr}
+  .fxs .fx-attr-in label,.fxs .fx-eff{font-size:.68rem}
+  .fxs .fx-eff b{display:grid;place-items:center;min-height:42px;border:1px dashed rgba(var(--acc),.35);border-radius:10px;line-height:1;font-size:1.3rem}
+  .fxs .fx-attr{padding:12px 14px}
+  .fxs .fx-attr-n b{font-size:1.02rem}
+  .fxs .fx-hint{font-size:.8rem;line-height:1.5;opacity:.85}
+}
+
+/* =====================================================================
+   PC · LEVA 1  (≥761px): coluna mais larga, cabeçalho em uma linha,
+   seções curtas lado a lado, atributos e progressão mais organizados
+   ===================================================================== */
+body[data-page="ficha"] .wrap{max-width:1200px}
+body[data-page="ficha"] .cols{grid-template-columns:minmax(0,1fr)}
+@media(min-width:761px){
+  .fxs #fxEditor{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:20px;align-items:stretch}
+  .fxs #fxEditor>*{grid-column:1/-1;min-width:0}
+  .fxs #fxEditor>.fx-sec[data-s="status-espirituais"],.fxs #fxEditor>.fx-sec[data-s="combate"],
+  .fxs #fxEditor>.fx-sec[data-s="equipamentos"],.fxs #fxEditor>.fx-sec[data-s="inventario"],
+  .fxs #fxEditor>.fx-sec[data-s="outras-proficiencias"],.fxs #fxEditor>.fx-sec[data-s="habilidades"]{grid-column:span 3}
+  .fxs #fxEditor>.fx-nav{grid-column:auto}
+
+  /* cabeçalho */
+  .fxs .fx-hero{grid-template-columns:auto minmax(0,1fr) auto;gap:18px 22px;padding:26px 30px}
+  .fxs .fx-hero-m{grid-column:1/-1}
+  .fxs .fx-hero-av{width:104px;height:132px;border-radius:18px}
+  .fxs .fx-hero-av b{font-size:2.8rem}
+  .fxs .fx-hero-t h2{font-size:clamp(1.9rem,2.8vw,2.6rem);line-height:1.1;overflow-wrap:anywhere}
+  .fxs .fx-hero-lv{width:84px;height:84px}
+  .fxs .fx-bar{margin-bottom:22px}
+  .fxs .fx-hud{margin:0 0 0;padding:0 18px;border-radius:0 0 14px 14px}
+  .fxs .fx-hud.on{height:44px}
+  .fxs .fx-hud b{font-size:.95rem}
+  .fxs .fx-hud span{height:24px}
+
+  /* progressão: 2 campos + 3 caixas numa linha */
+  .fxs .fx-xprow{grid-template-columns:repeat(5,minmax(0,1fr));align-items:end}
+  .fxs .fx-xprow>.fx-box{padding:12px 8px}
+
+  /* atributos */
+  .fxs .fx-attrs{gap:14px}
+  .fxs .fx-attr-in{grid-template-columns:1fr 1fr 1fr;align-items:end;gap:8px}
+  .fxs .fx-attr-in label,.fxs .fx-eff{white-space:nowrap;font-size:.72rem}
+  .fxs .fx-attr-in input{min-height:42px}
+  .fxs .fx-eff b{display:grid;place-items:center;min-height:42px;border:1px dashed rgba(var(--acc),.35);border-radius:10px;line-height:1;font-size:1.35rem}
+  .fxs .fx-attr-f{display:none}
+
+  /* seções em metade de largura não precisam de tanto respiro */
+  .fxs .fx-sec[data-s="status-espirituais"] .fx-grid,.fxs .fx-sec[data-s="combate"] .fx-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+}
+@media(min-width:1500px){
+  body[data-page="ficha"] .wrap{max-width:1280px}
+}
+/* reserva a faixa do menu de seções (fixo à direita) para ele não cobrir o conteúdo */
+@media(min-width:761px){body[data-page="ficha"] .cols{padding-right:68px}}
+@media(min-width:1620px){body[data-page="ficha"] .cols{padding-right:250px}}
+@media(min-width:1200px){.fxs .fx-hero{grid-template-columns:auto minmax(0,1fr) auto minmax(260px,340px)}.fxs .fx-hero-m{grid-column:auto}}
+
+/* =====================================================================
+   Pressão espiritual (calculadora da ficha)
+   ===================================================================== */
+.fxs .fx-pself{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 14px}
+.fxs .fx-pself .fx-box b{font-size:1.5rem}
+.fxs .fx-pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fxs .fx-pp{display:grid;gap:12px;align-content:start;padding:14px;border:1px solid var(--line);border-left:3px solid rgba(var(--acc),.8);border-radius:16px;background:linear-gradient(160deg,rgba(var(--acc),.06),rgba(0,0,0,.32))}
+.fxs .fx-pp h5{margin:0;font:700 1.05rem var(--f-head);color:var(--bone)}
+.fxs .fx-pp .fx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fxs .fx-pp .fx-grid>.fx-f:first-child{grid-column:auto}
+.fxs .fx-pout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fxs .fx-pout .fx-box.wide{grid-column:1/-1}
+.fxs .fx-pout .fx-box b{font-size:1.5rem}
+.fxs .fx-pout .fx-box b.txt,.fxs .fx-pself .fx-box b.txt{font:700 1rem var(--f-body);color:var(--blood-l)}
+.fxs .fx-pmsg{margin:0;min-height:2.6em;font-size:.88rem;line-height:1.5;color:var(--muted)}
+@media(max-width:760px){
+  .fxs .fx-pgrid{grid-template-columns:1fr}
+  .fxs .fx-pself{gap:8px}
+  .fxs .fx-pself .fx-box{padding:10px 4px}
+  .fxs .fx-pself .fx-box span{font-size:.62rem;line-height:1.2}
+  .fxs .fx-pself .fx-box b{font-size:1.15rem}
+}
+@media print{.fxs .fx-press{display:none}}
+
+/* =====================================================================
+   MOBILE · LEVA 3  (≤760px): seções recolhíveis, listas e complemento racial
+   ===================================================================== */
+.fxs .fx-mob{display:none}
+@media screen and (max-width:760px){
+  .fxs .fx-mob{display:block}
+  .fxs .fx-bar .fx-mob{grid-column:1/-1;min-height:38px;font-size:.8rem;opacity:.85}
+
+  /* título de seção vira botão que recolhe/abre */
+  .fxs .fx-sec>.st[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;min-height:34px;padding-right:34px}
+  .fxs .fx-sec>.st[role=button]::after{content:"";position:absolute;right:4px;top:.35em;width:9px;height:9px;border:solid var(--blood-l);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+  .fxs .fx-sec.fechada>.st[role=button]::after{transform:rotate(-45deg)}
+  .fxs .fx-sec.fechada>:not(.st){display:none!important}
+  .fxs .fx-sec.fechada{padding-bottom:6px}
+  .fxs .fx-sec.fechada>.st{margin-bottom:0;padding-bottom:10px;border-bottom-color:transparent}
+
+  /* listas simples (proficiências, equipamentos, inventário): rótulos visíveis e × ao lado do nome */
+  .fxs .fx-row.lst:not(.fx-hab){grid-template-columns:76px minmax(0,1fr) 44px;gap:8px 8px;align-items:end;padding:12px}
+  .fxs .fx-row.lst:not(.fx-hab) .fx-f>span{display:block!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;font-size:.72rem}
+  .fxs .fx-row.lst:not(.fx-hab) .fx-f:first-child{grid-column:1/3;grid-row:1}
+  .fxs .fx-row.lst:not(.fx-hab) .fx-x{grid-column:3;grid-row:1;min-height:44px;width:44px}
+  .fxs .fx-row.lst:not(.fx-hab) .qtd{grid-column:1;grid-row:2}
+  .fxs .fx-row.lst:not(.fx-hab) .wide{grid-column:1/-1;grid-row:2}
+  .fxs .fx-row.lst.q:not(.fx-hab) .wide{grid-column:2/4}
+  .fxs .fx-sec>.go[data-add]{width:100%;min-height:44px}
+
+  /* checkbox em cartão */
+  .fxs .fx-chk{grid-column:1/-1;min-height:46px;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.25)}
+  .fxs .fx-chk input{width:22px;height:22px;flex:none}
+  .fxs .fx-checks{grid-template-columns:1fr;gap:8px}
+
+  /* "Complemento racial" */
+  .fxs .fx-race-h{margin:24px 0 14px;font-size:1.6rem;line-height:1.1;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .fxs .fx-race-h::before,.fxs .fx-race-h::after{display:none}
+  .fxs .fx-race-h span{display:block!important;margin-bottom:4px}
+}

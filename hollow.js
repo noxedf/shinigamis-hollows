@@ -7,6 +7,15 @@
   var marcos = ["Gillian", "Adjuchas", "Vasto Lorde"];
   var marcasPorGrau = 3;
   var bonusCorporais = [0, 3, 4, 5];
+  var categoriasAlma = [
+    ["Humano comum", 75],
+    ["Humano espiritualmente desperto", 100],
+    ["Shinigami", 115],
+    ["Quincy", 115],
+    ["Fullbringer", 115],
+    ["Hollow ou Arrancar", 150]
+  ];
+  var bonusGanancia = 10;
   var propriedadesForma = ["Bônus em dois atributos", "Dano espiritual das técnicas Hollow e da forma",
     "Ativação (% da Reiatsu máxima)", "Sustentação (% da Reiatsu máxima por turno)", "CCS exigida",
     "Redução de dano físico ou espiritual direto", "Desconto na ativação de técnicas Hollow e da forma",
@@ -31,13 +40,13 @@
     {
       id: 1, nome: "Cero", tipo: "Ofensiva", acao: "Principal", acesso: [0, 1, 3, 5, 1, 3, 5],
       efeito: "O Hollow comprime a própria Reiatsu até formar um núcleo luminoso e a descarrega num feixe concentrado. O Cero fundamental concentra sua força em um alvo.",
-      regra: "Ataque à distância com 1d20 + Mod. Foco. Trace uma linha desobstruída até o alvo e resolva a defesa normal. Some ao dano espiritual o Mod. Espírito, com mínimo de zero. Escolher um grau menor reduz custo, alcance, dados e peso de conjuração conforme a linha escolhida.",
+      regra: "Ataque à distância com 1d20 + Mod. Foco. Trace uma linha desobstruída até o alvo e resolva a defesa normal. Some ao dano espiritual o Mod. Espírito, entre zero e o teto indicado no grau escolhido. O teto vale para o modificador. Bônus de outras origens seguem a regra geral.",
       niveis: [
-        ["10 Reiatsu", "1 CCS", "15 m · 3d6 + Mod. Espírito"],
-        ["30 Reiatsu", "1 CCS", "20 m · 4d6 + Mod. Espírito"],
-        ["65 Reiatsu", "2 CCS", "25 m · 6d8 + Mod. Espírito"],
-        ["120 Reiatsu", "3 CCS", "35 m · 8d10 + Mod. Espírito"],
-        ["200 Reiatsu", "4 CCS", "45 m · 14d10 + Mod. Espírito"]
+        ["10 Reiatsu", "1 CCS", "15 m · 2d8 + Mod. Espírito (até +2)"],
+        ["25 Reiatsu", "1 CCS", "20 m · 3d6 + Mod. Espírito (até +4)"],
+        ["50 Reiatsu", "2 CCS", "25 m · 5d8 + Mod. Espírito (até +6)"],
+        ["90 Reiatsu", "3 CCS", "35 m · 7d10 + Mod. Espírito (até +8)"],
+        ["140 Reiatsu", "4 CCS", "45 m · 12d10 + Mod. Espírito (até +10)"]
       ]
     },
     {
@@ -127,7 +136,7 @@
     {
       id: 9, nome: "Caja Negación", tipo: "Contenção", acao: "Principal", acesso: [0, 0, 0, 0, 2, 4, 5],
       efeito: "A Caja abre um isolamento espacial em torno de outro Arrancar. A técnica separa temporariamente o alvo do combate e dá a ele oportunidades de romper a prisão.",
-      regra: "Consuma uma Caja Negación e o custo de Reiatsu na tentativa. O alvo testa 1d20 + Mod. Vontade contra a CD do grau, somada a piso(Mod. Controle do usuário ÷ 2). Em falha, fica isolado de interações e ataques externos até o fim do último turno indicado para ele. No fim de cada turno anterior ao último, pode repetir o teste. A quebra de concentração encerra o isolamento. O alvo retorna ao espaço original ou ao ponto livre mais próximo.",
+      regra: "Consuma uma Caja Negación e o custo de Reiatsu na tentativa. O alvo testa 1d20 + Mod. Vontade contra a CD do grau, somada a Mod. Controle do usuário. Em falha, fica isolado de interações e ataques externos até o fim do último turno indicado para ele. No fim de cada turno anterior ao último, pode repetir o teste. A quebra de concentração encerra o isolamento. O alvo retorna ao espaço original ou ao ponto livre mais próximo.",
       niveis: [
         ["50 Reiatsu + 1 Caja", "1 CCS · 1 CC", "Contato · CD-base 11 · 1 turno do alvo"],
         ["75 Reiatsu + 1 Caja", "1 CCS · 1 CC", "2 m · CD-base 12 · 1 turno do alvo"],
@@ -138,26 +147,26 @@
     },
     {
       id: 10, nome: "Gran Rey Cero", tipo: "Ofensiva", acao: "Principal", acesso: [0, 0, 0, 0, 0, 3, 5], ceroMin: 2,
-      efeito: "O Arrancar usa o próprio sangue como catalisador espiritual para abrir um feixe largo, capaz de varrer vários adversários alinhados. A energia do disparo é repartida entre as criaturas alcançadas.",
-      regra: "Uma vez por combate. Role um único ataque com 1d20 + Mod. Foco para a linha e compare com a defesa de cada criatura alcançável na área. Role o dano espiritual uma vez, some Mod. Espírito com mínimo zero e divida o total igualmente entre essas criaturas antes das defesas, arredondando para baixo. Uma criatura que evita a descarga não redistribui sua parte.",
+      efeito: "O Arrancar catalisa a descarga com o próprio sangue. O centro do feixe concentra a maior potência entre os Ceros do mesmo grau. A energia nas bordas também pode atingir criaturas alinhadas com o alvo principal.",
+      regra: "Até dois usos por combate, contando todos os graus em conjunto. Trace a linha indicada e escolha um alvo principal alcançável nela. Role um ataque com 1d20 + Mod. Foco e resolva cada defesa separadamente. Role o dano espiritual uma vez e some o Mod. Espírito, com mínimo zero e o teto da tabela. Se só houver o alvo principal na linha, ele recebe todo o dano. Se houver outras criaturas alcançáveis, reserve metade para elas, arredondada para baixo, dividida igualmente entre elas e arredondada para baixo por criatura. O alvo principal recebe a outra metade, incluindo o ponto ímpar. Reparta antes de aplicar críticos, raspões e reduções. Cada criatura que escapar perde sua parcela, sem redistribuição.",
       niveis: [
-        ["35 Reiatsu", "1 CCS", "Linha de 15 × 2 m · 3d6 de dano-base total"],
-        ["60 Reiatsu", "1 CCS", "Linha de 20 × 2 m · 5d6 de dano-base total"],
-        ["90 Reiatsu", "2 CCS", "Linha de 25 × 2 m · 6d8 de dano-base total"],
-        ["140 Reiatsu", "3 CCS", "Linha de 30 × 3 m · 10d10 de dano-base total"],
-        ["210 Reiatsu", "4 CCS", "Linha de 40 × 3 m · 14d10 de dano-base total"]
+        ["50 Reiatsu", "2 CCS", "Linha de 15 × 2 m · 5d6 + Mod. Espírito (até +2) no total"],
+        ["75 Reiatsu", "2 CCS", "Linha de 20 × 2 m · 8d6 + Mod. Espírito (até +4) no total"],
+        ["115 Reiatsu", "3 CCS", "Linha de 25 × 2 m · 10d8 + Mod. Espírito (até +6) no total"],
+        ["185 Reiatsu", "4 CCS", "Linha de 30 × 3 m · 15d10 + Mod. Espírito (até +8) no total"],
+        ["270 Reiatsu", "5 CCS", "Linha de 40 × 3 m · 24d10 + Mod. Espírito (até +10) no total"]
       ]
     },
     {
       id: 11, nome: "Cero Oscuras", tipo: "Ofensiva", acao: "Principal", acesso: [0, 0, 0, 0, 0, 3, 5], ceroMin: 2,
       efeito: "A Reiatsu da forma liberada é condensada em um feixe escuro e denso. O Oscuras concentra a força em um único ponto e exige que o Arrancar sustente a própria liberação.",
-      regra: "Disponível durante Ressurreição ou Segunda Etapa. Ataque à distância com 1d20 + Mod. Foco. Some Mod. Espírito ao dano espiritual, com mínimo zero. A recarga começa após o disparo e termina após três turnos próprios completos, qualquer que tenha sido o grau usado.",
+      regra: "Disponível durante Ressurreição ou Segunda Etapa. Ataque à distância com 1d20 + Mod. Foco. Some ao dano espiritual o Mod. Espírito, entre zero e o teto indicado no grau escolhido. A recarga começa após o disparo e termina após três turnos próprios completos, qualquer que tenha sido o grau usado.",
       niveis: [
-        ["40 Reiatsu", "1 CCS", "20 m · 4d6 + Mod. Espírito"],
-        ["65 Reiatsu", "1 CCS", "25 m · 5d8 + Mod. Espírito"],
-        ["100 Reiatsu", "2 CCS", "30 m · 7d8 + Mod. Espírito"],
-        ["155 Reiatsu", "3 CCS", "35 m · 10d10 + Mod. Espírito"],
-        ["225 Reiatsu", "4 CCS", "45 m · 16d10 + Mod. Espírito"]
+        ["35 Reiatsu", "2 CCS", "20 m · 3d6 + Mod. Espírito (até +2)"],
+        ["55 Reiatsu", "2 CCS", "25 m · 4d6 + Mod. Espírito (até +4)"],
+        ["85 Reiatsu", "2 CCS", "30 m · 6d8 + Mod. Espírito (até +6)"],
+        ["130 Reiatsu", "3 CCS", "35 m · 9d10 + Mod. Espírito (até +8)"],
+        ["190 Reiatsu", "4 CCS", "45 m · 15d10 + Mod. Espírito (até +10)"]
       ]
     },
     {
@@ -214,10 +223,24 @@
       bonus: Math.max(treinado, bonusCorporais[corporal])
     };
   }
+  function xpAlma(espirito, categoria, anterior, parcela, ganancia) {
+    var tipo = categoriasAlma[categoria];
+    if (!tipo) return { ganho: 0, total: 0 };
+    var esp = Math.max(1, Math.min(450, Math.floor(Number(espirito) || 1)));
+    function pontos(percentual) {
+      return Math.min(10000, Math.max(0, Math.round((Number(percentual) || 0) * 100)));
+    }
+    var inicio = pontos(anterior), fim = Math.min(10000, inicio + pontos(parcela));
+    function acumulado(p) {
+      return Math.floor(esp * tipo[1] * (ganancia ? 100 + bonusGanancia : 100) * p / 500000000);
+    }
+    return { ganho: acumulado(fim) - acumulado(inicio), total: acumulado(10000) };
+  }
 
   window.SHHollow = {
     perfis: perfis, graus: graus, tecnicas: tecnicas, nivel: nivel, grauUsado: grauUsado, nomeGrau: nomeGrau, acesso: acesso,
     valoresForma: valoresForma,
-    marcos: marcos, totalMarcos: totalMarcos, marcasPorGrau: marcasPorGrau, bonusCorporais: bonusCorporais, progresso: progresso
+    marcos: marcos, totalMarcos: totalMarcos, marcasPorGrau: marcasPorGrau, bonusCorporais: bonusCorporais, progresso: progresso,
+    categoriasAlma: categoriasAlma, xpAlma: xpAlma
   };
 })();

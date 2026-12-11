@@ -25,6 +25,7 @@
   var RCOR = { "Comum": "#b8c4d6", "Incomum": "#7dffc4", "Rara": "#5cc8ff", "Épica": "#b98aff", "Lendária": "#ffd633" };
   var GCOR = { "Ofensiva": "#ff6b6b", "Defensiva": "#5cc8ff", "Restritiva": "#b98aff", "Utilitária": "#ffd633", "Suporte": "#7dffc4" };
   var FBCOR = { "I": "#b8c4d6", "II": "#7dffc4", "III": "#5cc8ff", "IV": "#b98aff", "V": "#ffd633" };
+  var NOMEARTE = { ZANJ: "zanjutsu", HAKU: "hakuda", HOHO: "hoho" };
   function arte(titulo, chave) {
     return {
       titulo: titulo, f1: "Proficiência", prefixo: "Nº ",
@@ -33,7 +34,8 @@
         return (dados()[chave] || []).map(function (r) {
           var grau = "Grau " + r[2];
           return { i: r[0], nome: r[1], sub: "Proficiência " + r[2], tags: [], efeito: r[3], f1: grau, grau: r[2],
-            icone: '<span class="cat-grau" aria-hidden="true">' + r[2] + '</span>' };
+            cor: ico(function () { return SH_ICO.corArte(NOMEARTE[chave], r[0]); }) || undefined,
+            icone: ico(function () { return SH_ICO.arte(NOMEARTE[chave], r[0], r[2]); }) || '<span class="cat-grau" aria-hidden="true">' + r[2] + '</span>' };
         });
       }
     };
@@ -71,7 +73,8 @@
         return window.SHHollow ? SHHollow.tecnicas.map(function (t) {
           return { i: t.id, nome: t.nome, sub: t.tipo + " · " + t.acao, f1: t.tipo,
             tags: [], efeito: t.efeito, desc: t.regra, hollow: t,
-            icone: '<span class="cat-grau" aria-hidden="true">◆</span>' };
+            cor: ico(function () { return SH_ICO.corHol(t.id, t.tipo); }) || undefined,
+            icone: ico(function () { return SH_ICO.hol(t.id, t.tipo); }) || '<span class="cat-grau" aria-hidden="true">◆</span>' };
         }) : [];
       }
     },

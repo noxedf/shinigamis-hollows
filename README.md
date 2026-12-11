@@ -154,3 +154,70 @@ Arquivos que **não** vieram no zip e continuam sendo os seus: `design.css`, `ki
 ## Ficha: redundâncias removidas
 
 Estágio evolutivo, habilidades raciais, variação, afiliação, retrato, transformação em Arrancar e botões de HP/Reiatsu agora aparecem em um lugar só. Os dados antigos são migrados ao abrir a ficha (`migrar` em `fichas.js`).
+
+## Ficha, mobile leva 2 (11/12/2026)
+
+Só `ficha.css` (bloco "MOBILE · LEVA 2" no fim) e o `?v=10` do `ficha.css` em `index.html`. Nenhum JS mudou.
+
+- A faixa grande "Ficha" some (no celular em Ficha, Perfil e Painel do Mestre; no PC só na Ficha). O cabeçalho da própria ficha já mostra o nome.
+- Cabeçalho compacto: retrato 72×92, nome menor sem quebrar sob o anel de nível, HP e Reiatsu logo abaixo.
+- Botões: Discord em destaque, Duplicar/Exportar e Imprimir/Excluir em duas colunas.
+- Campos em 2 colunas (Nome ocupa a linha toda); retrato ao lado do botão "Escolher"; Progressão com 2 campos e 3 caixas lado a lado.
+- Atributos: cada um ocupa cerca de 160 px em vez de 245 px (nome, modificador, medidor e Base/Ajuste/Total/rolagem em linha única).
+- Próximas levas sugeridas: (3) blocos raciais e listas de catálogo, (4) Perfil e Painel do Mestre.
+
+### Leva 2b (11/12/2026)
+
+- Removida a seção "Testes e rolagens" (testes, rolagem livre e histórico) e os botões "1d20 + mod" dos atributos. A iniciativa tem um botão próprio na seção Combate na versão integrada.
+- Celular: barra fixa com nome, HP e Reiatsu que aparece sob o topo quando o cabeçalho da ficha sai da tela.
+- Atributos: Base, Ajuste e Total em uma linha, com o Total em caixa tracejada.
+- `index.html`: `ficha.css?v=11` e `fichas.js?v=21`.
+
+### Ficha, PC leva 1 (11/12/2026)
+
+- Coluna da ficha mais larga (até 1200 px, 1280 px em telas grandes), com faixa reservada para o menu de seções à direita.
+- Cabeçalho em uma linha: retrato maior, nome menor sem quebrar em 3 linhas, anel de nível e HP/Reiatsu. Entre 761 e 1199 px, HP/Reiatsu descem para uma linha própria.
+- Barra fixa com nome, HP e Reiatsu também no PC, ao rolar a página.
+- Progressão com os 5 itens numa linha; atributos com Base, Ajuste e Total alinhados.
+- Lado a lado: Status espirituais + Combate, Outras proficiências + Habilidades, Equipamentos + Inventário. `fichas.js` marca cada seção com `data-s` (slug do título) para o CSS poder escolher quais.
+- `index.html`: `ficha.css?v=14` e `fichas.js?v=22`.
+
+### Ficha: cálculo de pressão espiritual (11/12/2026)
+
+- Nova seção **Pressão espiritual** na ficha (depois de Combate), com a regra do Compêndio (§ 7): Diferença = Mod. Espírito do emissor − Mod. Espírito do alvo; classificação pelas faixas; CD = 10 + Mod. Espírito do emissor + bônus de intensidade; teste do alvo = 1d20 + piso((Mod. Espírito + Mod. Vontade) ÷ 2).
+- Usa o Espírito e a Vontade efetivos da própria ficha. Dois painéis: "Quando você pressiona" (informe o Espírito do alvo e a intensidade) e "Quando você é pressionado" (informe o Espírito do emissor e a intensidade; mostra a sua CD e quanto precisa tirar no d20). Os campos do simulador não são salvos.
+- Compêndio e ficha usam o mesmo cálculo e as mesmas faixas de Pressão Espiritual em `SH_DADOS.pressao`.
+- O campo de texto "Pressão Espiritual" em Status espirituais continua para anotações.
+- `index.html`: `ficha.css?v=15` e `fichas.js?v=23`.
+
+### Ficha, mobile leva 3 (11/12/2026)
+
+- **Seções recolhíveis no celular:** toque no título de uma seção para recolher ou abrir (seta à direita). O botão "Recolher seções / Abrir seções" na barra de ações faz todas de uma vez, e o menu "Seções" abre a seção de destino se ela estiver recolhida. Começam recolhidas: Pressão espiritual e a Galeria sem imagens. O estado fica só na memória da página. No PC nada recolhe. Em `fichas.js`: `fechadas`, `dobrar`, `celular`.
+- **Listas** (proficiências, equipamentos, inventário): rótulos Nome, Qtd. e Detalhes visíveis, e o × ao lado do nome.
+- **Checkbox** (ex.: Absorção concentrada) em cartão de largura total.
+- **Complemento racial:** título empilhado, sem as linhas laterais quebradas.
+- `index.html`: `ficha.css?v=17` e `fichas.js?v=24`.
+
+### Integração da leva 3
+
+- A seção Combate inclui a rolagem de iniciativa (1d20 + Mod. Velocidade).
+- O CSS de recolhimento vale na tela do celular. As seções podem ser impressas abertas.
+- `index.html` carrega `ficha.css?v=18` e `fichas.js?v=25`.
+
+## Ícones das técnicas e dos status (11/12/2026)
+
+- `icones-tecnicas.js` (novo, carregado depois de `icones-quincy.js`): um ícone próprio para cada técnica que não tinha. `SH_ICO.hol(id, tipo)` (12 técnicas Hollow), `SH_ICO.arte(chave, id, grau)` (26 Zanjutsu, 26 Hakuda e 18 Hohō; os pontos na base acendem de 1 a 6 conforme o grau) e `SH_ICO.st(chave)` (status: 9 atributos, HP, Reiatsu, CC, CCS, nível, XP, pontos, limite, dinheiro, pressão, regeneração, deslocamento, armas, iniciativa, proficiências e títulos de seção). A cor segue o tipo da técnica (ataque, defesa, espiritual, furtiva, mestria).
+- `ficha3.css` (novo, depois de `ficha2.css`): brilho dos ícones, atributos e medidores com ícone.
+- `catalogos.js` usa os ícones nos cartões e no seletor; `fichas.js` põe os ícones de status nos atributos, recursos, cabeçalho e, via `SH_ICO.decorar`, nos campos e títulos. Sem `icones-tecnicas.js` a ficha funciona como antes.
+- `index.html`: `ficha3.css?v=1`, `icones-tecnicas.js?v=1`, `catalogos.js?v=9`, `fichas.js?v=26`.
+
+### Ícones dos títulos, leva 8 (11/12/2026)
+
+- `icones-tecnicas.js` (`?v=2`): glifos refeitos, mais grossos e legíveis em tamanho pequeno. Asas novas (três penas cheias por lado) em **Letzt Stil** e **Vollständig** (esta com halo). Refeitos também: Shinigami, Vaizard, Arrancar, Segunda Etapa, Consumo de almas, Ransōtengai (marionete), Combate (espadas cruzadas), Artes Shinigami, Status espirituais e Habilidades (estrela). Antes, Status repetia o ícone de Espírito e Habilidades o de XP.
+- **Anotações** agora tem ícone (`SH_ICO.st("notas")`), colocado por `SH_ICO.decorar` no título `#fxNotasTitulo`. Com isso os 35 títulos de seção têm ícone.
+
+### Ícones animados, leva 9 (11/12/2026)
+
+- `ficha4.css` (novo, depois de `ficha3.css`; `index.html` carrega `ficha4.css?v=1` e `icones-tecnicas.js?v=4`): só CSS, anima apenas transform e opacity. Todos os ícones ganham entrada com pulinho, halo colorido que respira, flutuação leve e um brilho que passa de tempos em tempos; ao tocar ou passar o mouse dão um pulo. Cada ícone começa num ponto diferente (`--d`).
+- Movimentos próprios, por classe `k-<chave>` no ícone de status: coração e Pressão batem (HP, Recursos), chamas tremem (Espírito, Status, Ressurreição, Bankai), Reishi, Regeneração e Auswählen giram só o desenho, XP, Habilidades, Nível e Autorais brilham, as asas (Letzt Stil e Vollständig) batem, raios dão um tranco (Shunkō, Iniciativa, Cero, Velocidade).
+- Respeita "reduzir movimento" do sistema e some na impressão. Para desfazer, remova o `<link>` de `ficha4.css`.

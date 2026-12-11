@@ -3,6 +3,7 @@
   "use strict";
 
   var fontes = {
+    criacao: ["regras", "Criação de ficha no nível 1"],
     kido: ["kido", "Kidō: aprendizado e domínio"],
     qn: ["quincys", "Identidade e natureza"], reishi: ["quincys", "Absorção de Reishi"],
     arma: ["quincys", "Armamentos espirituais"], blut: ["quincys", "Blut Vene e Arterie"],
