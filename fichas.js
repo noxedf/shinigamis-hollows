@@ -1,0 +1,969 @@
+/* =====================================================================
+   Shinigamis & Hollows — fichas.js (editor de ficha)
+   O editor edita UMA ficha por vez. Nada é guardado no navegador:
+   quem salva e carrega é nuvem.js (Firebase), que chama SHFicha.abrir().
+   - Exportar em JSON, imprimir, duplicar, excluir.
+   - "Texto para o Discord": gera a ficha no formato de texto do modelo,
+     dividida em partes de até 1.900 caracteres.
+   - Cálculos das regras: modificador, limite por nível, pontos por nível,
+     Reiatsu máxima, XP do nível, grau de proficiência.
+   Para mudar campos de uma raça, edite o objeto BLOCOS abaixo.
+   ===================================================================== */
+(function () {
+  "use strict";
+  var root = document.getElementById("fichasApp");
+  if (!root) return;
+
+  /* ---------- dados das regras ---------- */
+  var ATTRS = [   /* mesma ordem do modelo */
+    ["for", "Força", "Poder físico, ataques corporais e aparar golpes"],
+    ["des", "Destreza", "Precisão manual e manejo de armas"],
+    ["foc", "Foco", "Percepção, mira e precisão a longa distância"],
+    ["esp", "Espírito", "Poder espiritual e reserva de Reiatsu"],
+    ["int", "Inteligência", "Conhecimento, aprendizado e raciocínio"],
+    ["res", "Resistência", "Resistência física e tolerância a danos"],
+    ["vel", "Velocidade", "Agilidade, movimentação e rapidez"],
+    ["con", "Controle", "Manipulação da energia espiritual e execução de técnicas"],
+    ["von", "Vontade", "Resistência mental e à pressão espiritual"]
+  ];
+  var ATTR_NAME = {};
+  ATTRS.forEach(function (a) { ATTR_NAME[a[0]] = a[1]; });
+
+  var COMBATE = [   /* [rótulo, atributo, dica] */
+    ["Ataque técnico", "des", "Espada de forma técnica"],
+    ["Ataque de força", "for", "Golpe de força bruta"],
+    ["Ataque à distância", "foc", "Flecha espiritual, disparos"],
+    ["Esquiva", "vel", "Sai do caminho do golpe"],
+    ["Bloqueio (Força)", "for", "Sustenta a defesa com o corpo"],
+    ["Bloqueio (Resistência)", "res", "Sustenta a defesa com o corpo"],
+    ["Aparar (Destreza)", "des", "Desvia com técnica e precisão"],
+    ["Aparar (Força)", "for", "Repele a arma com potência"],
+    ["Defesa espiritual", "con", "Quando a técnica permitir"],
+    ["Resistência mental", "von", "Contra intimidação e pressão"]
+  ];
+
+  var RACAS = ["Shinigami", "Hollow", "Quincy", "Fullbringer"];
+  var RACA_LINK = {
+    Shinigami: ["#shinigamis", "Shinigamis"], Hollow: ["#hollows", "Hollows e Arrancars"],
+    Quincy: ["#quincys", "Quincys"], Fullbringer: ["#fullbringers", "Fullbringers"]
+  };
+  var PROFS = [["zanjutsu", "Zanjutsu", "Força / Destreza"], ["hakuda", "Hakuda", "Força / Destreza"], ["hoho", "Hohō", "Velocidade / Controle"], ["kido", "Kidō", "Controle / Inteligência / Foco"]];
+  var PROF_GRAUS = [[0, "Não treinado"], [100, "Iniciante"], [300, "Aprendiz"], [700, "Praticante"], [1400, "Especialista"], [2500, "Mestre"], [4000, "Grande Mestre"]];
+  var ASPECTOS = [
+    ["Solidão", "+2 Espírito; +2 Foco"], ["Envelhecimento", "+2 Espírito; +2 Resistência"], ["Sacrifício", "+2 Resistência; +2 Vontade"],
+    ["Vazio", "+2 Espírito; +2 Controle"], ["Desespero", "+2 Espírito; +2 Vontade"], ["Destruição", "+2 Força; +2 Velocidade"],
+    ["Embriaguez", "+2 Controle; +2 Foco"], ["Loucura", "+2 Inteligência; +2 Controle"], ["Ganância", "+2 Espírito; +2 Força"], ["Raiva", "+3 Força; +1 Resistência"]
+  ];
+  var ASP_NOMES = [""].concat(ASPECTOS.map(function (a) { return a[0]; }));
+  var XP_GILLIAN = 1000;      /* XP Hollow para Gillian (regras de preenchimento) */
+
+  /* ---------- campos de texto ---------- */
+  /* t = texto curto, l = texto longo, s = lista de opções, c = marcação */
+  function T(k, label, def) { return { k: k, label: label, kind: "t", def: def || "" }; }
+  function L(k, label) { return { k: k, label: label, kind: "l", def: "" }; }
+  function S(k, label, opts, def) { return { k: k, label: label, kind: "s", opts: opts, def: def === undefined ? opts[0] : def }; }
+  function C(k, label, def) { return { k: k, label: label, kind: "c", def: !!def }; }
+  var NS = ["Não", "Sim"];
+
+  var BLOCOS = {
+    ident:   { t: "Identidade", f: [T("idade", "Idade"), T("altura", "Altura"), T("variacao", "Variação Racial"), T("origem", "Origem"), T("afiliacao", "Afiliação"), T("patente", "Patente"), T("titulo", "Título")] },
+    status:  { t: "Status espirituais", f: [T("pressao", "Pressão Espiritual"), T("regen", "Regeneração Espiritual")] },
+    combate: { t: "Combate", f: [T("desloc", "Deslocamento", "5 metros"), T("armaP", "Arma Principal"), T("armaS", "Arma Secundária"), T("cond", "Condições Ativas"), T("efeitos", "Efeitos Temporários")] },
+    relacoes:{ t: "Relações", f: [T("aliados", "Aliados"), T("rivais", "Rivais"), T("inimigos", "Inimigos")] },
+    historia:{ t: "História", f: [T("pers", "Personalidade"), T("objetivo", "Objetivo"), L("historia", "História")] },
+
+    /* Shinigami */
+    shin:    { t: "Shinigami", f: [T("divisao", "Divisão"), T("espec", "Especialização"), T("variacao", "Variação")] },
+    zan:     { t: "Zanpakutō", f: [T("nome", "Nome", "Desconhecido"), T("selada", "Forma Selada"), T("espirito", "Espírito da Zanpakutō"), T("mundo", "Mundo Interior"), T("pers", "Personalidade do Espírito")] },
+    shikai:  { t: "Shikai", f: [S("desbl", "Desbloqueada", NS), T("comando", "Comando de Liberação"), T("forma", "Forma Liberada"), L("hab", "Habilidades")] },
+    bankai:  { t: "Bankai", f: [S("desbl", "Desbloqueada", NS), T("nome", "Nome"), T("manif", "Manifestação"), L("hab", "Habilidades")] },
+    vaiz:    { t: "Vaizard", f: [S("desbl", "Desbloqueado", NS), T("mascara", "Máscara Hollow"), T("dominio", "Domínio da Máscara"), L("hab", "Habilidades")] },
+
+    /* Hollow / Arrancar */
+    hol:     { t: "Hollow", f: [S("variacao", "Variação", ["Hollow", "Arrancar"]), S("estagio", "Estágio Evolutivo", ["Hollow", "Gillian", "Adjucha", "Vasto Lorde"]), S("aspecto", "Aspecto da Morte", ASP_NOMES, ""), T("mascara", "Aparência da Máscara")] },
+    carac:   { t: "Características raciais", f: [T("c1", "Característica I"), T("c2", "Característica II")] },
+    evol:    { t: "Evolução racial", f: [C("hollow", "Hollow", true), C("gillian", "Gillian"), C("adjucha", "Adjucha"), C("vasto", "Vasto Lorde")] },
+    arr:     { t: "Arrancar", f: [S("transf", "Transformação", NS), S("classif", "Classificação", ["", "Menoscar", "Adjuchcar", "Vastocar"], ""), T("fragmento", "Fragmento da Máscara"), T("buraco", "Localização do Buraco Hollow")] },
+    arrzan:  { t: "Zanpakutō", f: [T("nome", "Nome"), T("selada", "Forma Selada")] },
+    ress:    { t: "Ressurreição", f: [T("nome", "Nome"), T("comando", "Comando de Liberação"), T("manif", "Manifestação"), L("hab", "Habilidades"), T("dominio", "Domínio")] },
+    seg:     { t: "Segunda Etapa", f: [S("desbl", "Desbloqueada", NS), T("manif", "Manifestação"), L("hab", "Habilidades")] },
+
+    /* Quincy */
+    qn:      { t: "Quincy", f: [S("linh", "Linhagem", ["", "Echt", "Gemischt"], ""), S("nat", "Natureza", ["", "Ordinário", "Anômalo"], ""), T("classif", "Classificação"), T("afil", "Afiliação"), T("cruz", "Cruz Quincy")] },
+    arma:    { t: "Arma Espiritual", f: [T("nome", "Nome"), T("forma", "Forma"), L("prop", "Propriedades")] },
+    schrift: { t: "Schrift", f: [S("desp", "Despertada", NS), T("letra", "Letra"), T("poder", "Nome do Poder"), L("hab", "Habilidade Individual")] },
+    blut:    { t: "Blut", f: [T("vene", "Blut Vene"), T("arterie", "Blut Arterie")] },
+    voll:    { t: "Vollständig", f: [S("desbl", "Desbloqueado", NS), T("nome", "Nome"), T("manif", "Manifestação"), L("hab", "Habilidades")] },
+    gin:     { t: "Gintō", f: [T("tubos", "Tubos Disponíveis", "0")] },
+
+    /* Fullbringer */
+    fbr:     { t: "Fullbringer", f: [T("origem", "Origem do Poder"), T("objeto", "Objeto de Afinidade"), T("vinculo", "Vínculo Emocional")] },
+    fb:      { t: "Fullbring", f: [T("nome", "Nome"), S("cat", "Categoria", ["", "Objeto", "Revestimento", "Especial"], ""), T("estagio", "Estágio de Desenvolvimento"), T("manif", "Manifestação"), L("prop", "Propriedades"), L("limit", "Limitações")] },
+    fbc:     { t: "Fullbring Completo", f: [S("desbl", "Desbloqueado", NS), T("manif", "Manifestação"), L("hab", "Habilidades")] }
+  };
+
+  /* listas (➤ item): [chave, título, tem quantidade?] */
+  var LISTAS = {
+    prof: ["Proficiências"], habRac: ["Habilidades Raciais"], hab: ["Habilidades"], equip: ["Equipamentos"], inv: ["Inventário", true],
+    hadou: ["Hadō"], bakudo: ["Bakudō"], kaido: ["Kaidō"], artesHol: ["Artes Hollow"],
+    ginTec: ["Técnicas Aprendidas"], artesQn: ["Artes Quincy"], artesFb: ["Artes Fullbringer"]
+  };
+
+  /* o que cada raça mostra no complemento: nome de bloco, "L:lista" ou "P" (artes Shinigami) */
+  /* "C:xx" = seção ligada a um catálogo do Compêndio (catalogos.js) */
+  var RACA_SECOES = {
+    Shinigami: ["shin", "zan", "shikai", "bankai", "C:hado", "C:bakudo", "C:kaido", "P", "vaiz"],
+    Hollow: ["hol", "C:tr", "carac", "evol", "L:artesHol"],
+    Quincy: ["qn", "arma", "schrift", "blut", "voll", "gin", "C:an", "C:gi", "L:artesQn"],
+    Fullbringer: ["fbr", "fb", "C:fb", "fbc", "L:artesFb"]
+  };
+  /* listas de texto livre que o catálogo substituiu: só aparecem se ainda tiverem linhas antigas */
+  var LEGADO = { hado: "hadou", bakudo: "bakudo", kaido: "kaido", gi: "ginTec" };
+  var CATCH = ["tr", "an", "gi", "fb", "hado", "bakudo", "kaido"];
+
+  /* galeria: categorias de imagem e em quais seções cada uma aparece */
+  var IMG_CATS = ["Retrato", "Capa", "Máscara Hollow", "Aparência", "Zanpakutō", "Shikai", "Bankai", "Ressurreição", "Fullbring", "Arma Quincy", "Vollständig", "Cenário", "Outro"];
+  var IMG_BLOCO = {
+    hol: ["Máscara Hollow", "Aparência"], vaiz: ["Máscara Hollow"], zan: ["Zanpakutō"], shikai: ["Shikai"], bankai: ["Bankai"],
+    arr: ["Aparência", "Máscara Hollow"], arrzan: ["Zanpakutō"], ress: ["Ressurreição"], seg: ["Ressurreição"],
+    arma: ["Arma Quincy"], voll: ["Vollständig"], fb: ["Fullbring"], fbc: ["Fullbring"]
+  };
+  var IMG_MAX = 16, IMG_ORCAMENTO = 600000;   /* o Firestore aceita ~1 MB por ficha; a conta é feita em caracteres */
+
+  var RECURSOS = [["hp", "HP", "❤️"], ["rei", "Reiatsu", "💠"], ["est", "Estamina", "⚡"], ["con", "CC ocupada", "🔮"]];
+
+  /* ---------- utilidades ---------- */
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmt(n) { return Number(n).toLocaleString("pt-BR"); }
+  function sgn(n) { return (n >= 0 ? "+" : "−") + fmt(Math.abs(n)); }
+  function mod(a) { return Math.floor((a - 10) / 5); }
+  function clamp(v, lo, hi) { v = parseInt(v, 10); if (isNaN(v)) v = lo; return Math.min(hi, Math.max(lo, v)); }
+  function uid() { return "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function $(id) { return document.getElementById(id); }
+  function pick(v, list, def) { return list.indexOf(v) > -1 ? v : def; }
+  function str(v, max) { return typeof v === "string" ? v.slice(0, max || 200) : ""; }
+  function roll(n) { return Math.floor(Math.random() * n) + 1; }
+  function slug(t) { return String(t || "ficha").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "ficha"; }
+  function hoje() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function xpNeed(n) { return 100 + n * 50; }
+  function attrCap(n) { return Math.min(300, 10 + 3 * (n - 1)); }
+  function rollInitial() {
+    var values = {};
+    ATTRS.forEach(function (a) { values[a[0]] = roll(4) + roll(4) + 2; });
+    var hpDice = roll(20) + roll(20);
+    return {
+      values: values,
+      sum: ATTRS.reduce(function (sum, a) { return sum + values[a[0]]; }, 0),
+      hpDice: hpDice,
+      hp: hpDice + values.res
+    };
+  }
+
+  /* ---------- modelo ---------- */
+  function blank() {
+    var at = {}, d = {}, l = {}, origin = rollInitial();
+    ATTRS.forEach(function (a) { at[a[0]] = { b: origin.values[a[0]], x: 0 }; });
+    Object.keys(BLOCOS).forEach(function (b) { d[b] = {}; BLOCOS[b].f.forEach(function (c) { d[b][c.k] = c.def; }); });
+    Object.keys(LISTAS).forEach(function (k) { l[k] = []; });
+    return {
+      id: uid(), nome: "Novo personagem", raca: "Shinigami", nivel: 1, xp: 0, xpHollow: 0, retrato: "", ptsIni: origin.sum, dinheiro: 0,
+      attrs: at,
+      res: { hp: { a: origin.hp, m: origin.hp }, rei: { a: 55 + origin.values.esp * 5, m: null }, est: { a: 0, m: 0 }, con: { a: 0, m: 0 } },
+      origem: { hpDice: origin.hpDice },
+      prof: { zanjutsu: 0, hakuda: 0, hoho: 0, kido: 0 },
+      d: d, l: l, cat: novoCat(), imgs: [], criado: Date.now(), atualizado: Date.now()
+    };
+  }
+  function novoCat() { var c = {}; CATCH.forEach(function (k) { c[k] = []; }); return c; }
+
+  /* aceita qualquer objeto (ficha importada) e devolve uma ficha válida */
+  function normalize(src) {
+    var f = blank();
+    if (!src || typeof src !== "object") return f;
+    f.nome = str(src.nome, 80) || "Sem nome";
+    f.raca = pick(src.raca, RACAS, "Shinigami");
+    f.nivel = clamp(src.nivel, 1, 100);
+    f.xp = clamp(src.xp, 0, 1e9);
+    f.xpHollow = clamp(src.xpHollow, 0, 1e9);
+    f.dinheiro = clamp(src.dinheiro, 0, 1e12);
+    f.ptsIni = clamp(src.ptsIni, 0, 100000);
+    f.retrato = (typeof src.retrato === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(src.retrato) && src.retrato.length < 400000) ? src.retrato : "";
+    ATTRS.forEach(function (a) {
+      var s = src.attrs && src.attrs[a[0]];
+      f.attrs[a[0]] = { b: (s && s.b !== undefined) ? clamp(s.b, 1, 300) : 10, x: clamp(s && s.x, -450, 450) };
+      if (s && s.x === undefined) f.attrs[a[0]].x = 0;
+    });
+    RECURSOS.forEach(function (r) {
+      var s = (src.res && src.res[r[0]]) || {};
+      f.res[r[0]] = { a: clamp(s.a, 0, 1e9), m: r[0] === "rei" ? ((s.m !== null && s.m !== undefined && s.m !== "") ? clamp(s.m, 0, 1e9) : null) : clamp(s.m, 0, 1e9) };
+    });
+    f.origem = { hpDice: (src.origem && src.origem.hpDice !== undefined) ? clamp(src.origem.hpDice, 2, 40) : null };
+    if (!src.res || !src.res.rei) f.res.rei.a = 50 + f.attrs.esp.b * 5 + f.nivel * 5;
+    PROFS.forEach(function (p) { f.prof[p[0]] = clamp(src.prof && src.prof[p[0]], 0, 1e7); });
+    Object.keys(BLOCOS).forEach(function (b) {
+      var s = (src.d && src.d[b]) || {};
+      BLOCOS[b].f.forEach(function (c) {
+        var v = s[c.k];
+        if (c.kind === "c") f.d[b][c.k] = v === undefined ? c.def : !!v;
+        else if (c.kind === "s") f.d[b][c.k] = pick(v, c.opts, c.def);
+        else f.d[b][c.k] = (typeof v === "string") ? v.slice(0, c.kind === "l" ? 4000 : 160) : c.def;
+      });
+    });
+    Object.keys(LISTAS).forEach(function (k) {
+      var arr = (src.l && Array.isArray(src.l[k])) ? src.l[k] : [];
+      f.l[k] = arr.slice(0, 200).map(function (r) { r = r || {}; return { n: str(r.n, 120), d: str(r.d, 500), q: clamp(r.q === undefined ? 1 : r.q, 0, 1e6) }; });
+    });
+    CATCH.forEach(function (k) {
+      var arr = (src.cat && Array.isArray(src.cat[k])) ? src.cat[k] : [], seen = {};
+      f.cat[k] = [];
+      arr.forEach(function (r) {
+        r = r || {}; var i = parseInt(r.i, 10);
+        if (!(i >= 1 && i <= 9999) || seen[i] || f.cat[k].length >= 80) return;
+        seen[i] = 1; f.cat[k].push({ i: i, n: str(r.n, 300) });
+      });
+    });
+    f.imgs = [];
+    (Array.isArray(src.imgs) ? src.imgs : []).slice(0, IMG_MAX).forEach(function (m) {
+      if (!m || typeof m.src !== "string" || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.src) || m.src.length > 300000) return;
+      f.imgs.push({ id: (typeof m.id === "string" && /^[\w-]{3,40}$/.test(m.id)) ? m.id : uid(), cat: pick(m.cat, IMG_CATS, "Outro"), leg: str(m.leg, 80), src: m.src });
+    });
+    f.criado = typeof src.criado === "number" ? src.criado : Date.now();
+    f.atualizado = typeof src.atualizado === "number" ? src.atualizado : Date.now();
+    f.id = (typeof src.id === "string" && /^[\w-]{3,40}$/.test(src.id)) ? src.id : uid();
+    if (src.raca === "Arrancar") { f.raca = "Hollow"; f.d.hol.variacao = "Arrancar"; }
+    return f;
+  }
+
+  /* ---------- estado (só em memória) ---------- */
+  var state = { f: null, hooks: {}, pendente: false, ocupado: false };
+  var saveTimer = null;
+  function cur() { return state.f; }
+  function touch(f) { f.atualizado = Date.now(); }
+  function save(now) {
+    var f = state.f; if (!f) return;
+    state.pendente = true; clearTimeout(saveTimer);
+    if (state.hooks.status) state.hooks.status("pendente");
+    if (now) flush(); else saveTimer = setTimeout(flush, 700);
+  }
+  function flush() {
+    clearTimeout(saveTimer);
+    var f = state.f; if (!f || !state.pendente) return Promise.resolve();
+    state.pendente = false;
+    var p = state.hooks.salvar ? state.hooks.salvar(JSON.parse(JSON.stringify(f))) : Promise.resolve();
+    return Promise.resolve(p).catch(function () { state.pendente = true; });
+  }
+
+  /* Arrancar é uma variação de Hollow: só ela mostra os blocos extras */
+  function arrancar(f) { return f.raca === "Hollow" && f.d.hol.variacao === "Arrancar"; }
+  function secs(f) { return arrancar(f) ? ["hol", "carac", "evol", "arr", "arrzan", "ress", "seg", "L:artesHol"] : RACA_SECOES[f.raca]; }
+  function getPath(o, p) { var k = p.split("."); for (var i = 0; i < k.length; i++) { if (o == null) return undefined; o = o[k[i]]; } return o; }
+  function setPath(o, p, v) { var k = p.split("."); for (var i = 0; i < k.length - 1; i++) { o = o[k[i]]; if (o == null) return; } o[k[k.length - 1]] = v; }
+
+  /* ---------- HTML auxiliar ---------- */
+  function optHtml(list, val) {
+    return list.map(function (v) { return '<option value="' + esc(v) + '"' + (v === val ? " selected" : "") + ">" + esc(v === "" ? "—" : v) + "</option>"; }).join("");
+  }
+  function inpT(path, val, label, o) {
+    o = o || {};
+    return '<label class="fx-f' + (o.wide ? " wide" : "") + '"><span>' + esc(label) + '</span><input type="text" data-b="' + path + '" data-t="s" value="' + esc(val) + '" maxlength="' + (o.max || 160) + '"></label>';
+  }
+  function inpN(path, val, label, min, max, id) {
+    return '<label class="fx-f"><span>' + esc(label) + '</span><input type="number" inputmode="numeric" data-b="' + path + '" data-t="n" data-min="' + min + '" data-max="' + max + '" min="' + min + '" max="' + max + '" value="' + esc(val) + '"' + (id ? ' id="' + id + '"' : "") + "></label>";
+  }
+  function sel(path, val, label, list) {
+    return '<label class="fx-f"><span>' + esc(label) + '</span><select data-b="' + path + '" data-t="s">' + optHtml(list, val) + "</select></label>";
+  }
+  function campo(b, c, f) {
+    var path = "d." + b + "." + c.k, v = f.d[b][c.k];
+    if (c.kind === "l") return '<label class="fx-f wide"><span>' + esc(c.label) + '</span><textarea data-b="' + path + '" data-t="s" rows="3" maxlength="4000">' + esc(v) + "</textarea></label>";
+    if (c.kind === "s") return sel(path, v, c.label, c.opts);
+    if (c.kind === "c") return '<label class="fx-chk"><input type="checkbox" data-b="' + path + '" data-t="c"' + (v ? " checked" : "") + "><span>" + esc(c.label) + "</span></label>";
+    return inpT(path, v, c.label);
+  }
+  function blocoHtml(b, f, extra) {
+    var B = BLOCOS[b], chk = B.f.every(function (c) { return c.kind === "c"; });
+    return '<section class="fx-sec" data-bloco="' + b + '"><h4 class="st">' + esc(B.t) + '</h4><div class="' + (chk ? "fx-checks" : "fx-grid") + '">' + B.f.map(function (c) { return campo(b, c, f); }).join("") + "</div>" + (extra || "") + miniGal(b, f) + "</section>";
+  }
+
+  function listRows(f, k) {
+    var rows = f.l[k], q = LISTAS[k][1];
+    if (!rows.length) return '<p class="fx-empty">Nada aqui ainda.</p>';
+    return rows.map(function (r, i) {
+      var p = "l." + k + "." + i + ".";
+      return '<div class="fx-row lst' + (q ? " q" : "") + '">' +
+        '<label class="fx-f"><span>Nome</span><input type="text" data-b="' + p + 'n" data-t="s" value="' + esc(r.n) + '" maxlength="120"></label>' +
+        (q ? '<label class="fx-f qtd"><span>Qtd.</span><input type="number" inputmode="numeric" data-b="' + p + 'q" data-t="n" data-min="0" data-max="1000000" min="0" value="' + r.q + '"></label>' : "") +
+        '<label class="fx-f wide"><span>Detalhes</span><input type="text" data-b="' + p + 'd" data-t="s" value="' + esc(r.d) + '" maxlength="500"></label>' +
+        '<button type="button" class="fx-x" data-del="' + k + ":" + i + '" aria-label="Remover">×</button></div>';
+    }).join("");
+  }
+  function listaHtml(k, f, titulo) {
+    return '<section class="fx-sec"><h4 class="st">' + esc(titulo || LISTAS[k][0]) + '</h4><div id="fx-list-' + k + '">' + listRows(f, k) + '</div><button type="button" class="go alt fx-noprint" data-add="' + k + '">+ Adicionar</button></section>';
+  }
+
+
+  /* ---------- galeria de imagens ---------- */
+  function imgBytes(f) { return f.imgs.reduce(function (n, m) { return n + m.src.length; }, 0); }
+  function kb(n) { return Math.round(n / 1024).toLocaleString("pt-BR") + " KB"; }
+  function thumb(m) {
+    return '<figure class="gal-i" data-img="' + m.id + '"><button type="button" class="gal-v" data-ver="' + m.id + '" aria-label="Ampliar imagem' + (m.leg ? ": " + esc(m.leg) : "") + '"><img src="' + m.src + '" alt="' + esc(m.leg || m.cat) + '" loading="lazy"></button>' +
+      '<figcaption><span class="tag">' + esc(m.cat) + "</span>" + (m.leg ? "<b>" + esc(m.leg) + "</b>" : "") + "</figcaption></figure>";
+  }
+  function galeriaHtml(f) {
+    var n = f.imgs.length;
+    return '<section class="fx-sec" id="fxGal"><h4 class="st">Galeria <span class="badge b-def" id="galN">' + n + " de " + IMG_MAX + "</span></h4>" +
+      '<div class="gal-bar fx-noprint"><label class="fx-f"><span>Categoria da nova imagem</span><select id="galCat">' + optHtml(IMG_CATS, "Aparência") + "</select></label>" +
+      '<label class="go alt fx-file">+ Adicionar imagens<input type="file" accept="image/png,image/jpeg,image/webp" id="galFile" multiple hidden></label></div>' +
+      '<div class="gal" id="galGrid">' + galGrade(f) + "</div>" +
+      '<p class="fx-hint" id="galInfo">' + galInfo(f) + "</p></section>";
+  }
+  function galInfo(f) {
+    return "Cada imagem é reduzida para até 900 px e fica salva junto da ficha (" + kb(imgBytes(f)) + " de " + kb(IMG_ORCAMENTO) + "). A categoria Capa vira o fundo do topo da ficha; as outras aparecem nas seções ligadas a elas (máscara, Zanpakutō, Fullbring…).";
+  }
+  function galGrade(f) {
+    if (!f.imgs.length) return '<p class="fx-empty">Nenhuma imagem ainda. Adicione a máscara Hollow, a aparência de uma forma liberada, a Zanpakutō ou o que quiser dar vida à ficha.</p>';
+    return f.imgs.map(function (m, i) {
+      var p = "imgs." + i + ".";
+      return '<figure class="gal-i" data-img="' + m.id + '"><button type="button" class="gal-v" data-ver="' + m.id + '" aria-label="Ampliar imagem"><img src="' + m.src + '" alt="' + esc(m.leg || m.cat) + '" loading="lazy"></button>' +
+        '<div class="gal-f fx-noprint"><select data-b="' + p + 'cat" data-t="s" data-gal="1" aria-label="Categoria">' + optHtml(IMG_CATS, m.cat) + "</select>" +
+        '<input type="text" data-b="' + p + 'leg" data-t="s" value="' + esc(m.leg) + '" maxlength="80" placeholder="Legenda" aria-label="Legenda">' +
+        '<button type="button" class="fx-x" data-imgdel="' + m.id + '" aria-label="Remover imagem">×</button></div>' +
+        '<figcaption class="gal-p"><span class="tag">' + esc(m.cat) + "</span>" + (m.leg ? "<b>" + esc(m.leg) + "</b>" : "") + "</figcaption></figure>";
+    }).join("");
+  }
+  function miniGal(b, f) {
+    var cats = IMG_BLOCO[b], extra = "";
+    if (b === "hol") {   /* arte do estágio evolutivo, quando não há imagem própria */
+      var e = ["Hollow", "Gillian", "Adjucha", "Vasto Lorde"].indexOf(f.d.hol.estagio);
+      if (e > -1) extra = '<img class="gal-ref" src="hollow' + (e + 1) + '.jpg" alt="" width="120" height="120" onerror="this.remove()">';
+    }
+    if (!cats) return "";
+    var ms = f.imgs.filter(function (m) { return cats.indexOf(m.cat) > -1; });
+    return '<div class="gal-mini">' + extra + '<div class="gal-mini-l">' + ms.map(thumb).join("") + "</div>" +
+      '<label class="go alt fx-file fx-noprint" title="Salva na categoria ' + esc(cats[0]) + '">+ Imagem<input type="file" accept="image/png,image/jpeg,image/webp" data-galadd="' + esc(cats[0]) + '" hidden></label></div>';
+  }
+  function galRefresh(soMini) {
+    var f = cur(); if (!f) return;
+    if (!soMini) {
+      var g = $("galGrid"); if (g) g.innerHTML = galGrade(f);
+      setT("galN", f.imgs.length + " de " + IMG_MAX);
+      var i = $("galInfo"); if (i) i.textContent = galInfo(f);
+    }
+    Array.prototype.forEach.call(root.querySelectorAll(".fx-sec[data-bloco]"), function (sec) {
+      var b = sec.getAttribute("data-bloco"), old = sec.querySelector(".gal-mini");
+      if (old && IMG_BLOCO[b]) { var tmp = document.createElement("div"); tmp.innerHTML = miniGal(b, f); old.replaceWith(tmp.firstChild); }
+    });
+    capa(f);
+  }
+  function capa(f) {
+    var h = $("fxHero"); if (!h) return;
+    var c = f.imgs.filter(function (m) { return m.cat === "Capa"; })[0];
+    if (c) { h.setAttribute("data-capa", "1"); h.style.setProperty("--capa", "url(" + c.src + ")"); }
+    else { h.removeAttribute("data-capa"); h.style.removeProperty("--capa"); }
+  }
+  /* reduz a imagem (lado maior 900 px, JPEG) e tenta caber em ~140 KB */
+  function reduzirImg(file, cb) {
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { msg("Use PNG, JPG ou WebP."); return cb(null); }
+    var rd = new FileReader();
+    rd.onerror = function () { cb(null); };
+    rd.onload = function () {
+      var im = new Image();
+      im.onerror = function () { msg("Não consegui abrir essa imagem."); cb(null); };
+      im.onload = function () {
+        var lado = 900, q = 0.8, out = "";
+        for (var t = 0; t < 5; t++) {
+          var r = Math.min(1, lado / Math.max(im.width, im.height)), c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(im.width * r)); c.height = Math.max(1, Math.round(im.height * r));
+          var x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+          out = c.toDataURL("image/jpeg", q);
+          if (out.length <= 190000) break;
+          q = Math.max(0.5, q - 0.08); lado = Math.round(lado * 0.82);
+        }
+        cb(out.length <= 290000 ? out : null);
+      };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  }
+  function galAdd(files, cat) {
+    var f = cur(); if (!f || !files || !files.length) return;
+    var lista = Array.prototype.slice.call(files), feitas = 0, recusadas = 0;
+    (function prox() {
+      var file = lista.shift();
+      if (!file) { if (feitas) { touch(f); save(); galRefresh(); msg(feitas + (feitas === 1 ? " imagem adicionada." : " imagens adicionadas.") + (recusadas ? " " + recusadas + " não coube(ram)." : "")); } else if (recusadas) msg("Não coube: a ficha já está no limite de imagens."); return; }
+      if (f.imgs.length >= IMG_MAX) { recusadas += 1 + lista.length; lista = []; return prox(); }
+      reduzirImg(file, function (url) {
+        if (!url) { recusadas++; return prox(); }
+        if (imgBytes(f) + url.length > IMG_ORCAMENTO) { recusadas++; msg("Limite de tamanho da ficha atingido. Remova uma imagem para colocar outra."); return prox(); }
+        f.imgs.push({ id: uid(), cat: cat, leg: "", src: url }); feitas++; prox();
+      });
+    })();
+  }
+  function ver(id) {
+    var f = cur(), m = f && f.imgs.filter(function (x) { return x.id === id; })[0]; if (!m) return;
+    var o = document.createElement("div"); o.className = "fxs gal-lb"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Imagem ampliada");
+    if (root.closest(".fxs")) o.setAttribute("data-tema", root.closest(".fxs").getAttribute("data-tema") || "");
+    o.innerHTML = '<figure><img src="' + m.src + '" alt="' + esc(m.leg || m.cat) + '"><figcaption><span class="tag">' + esc(m.cat) + "</span>" + (m.leg ? " <b>" + esc(m.leg) + "</b>" : "") + '</figcaption></figure><button type="button" class="fx-x" aria-label="Fechar">×</button>';
+    function fim() { o.remove(); document.removeEventListener("keydown", tk); }
+    function tk(e) { if (e.key === "Escape") fim(); }
+    o.addEventListener("click", fim); document.addEventListener("keydown", tk);
+    document.body.appendChild(o);
+  }
+
+  /* ---------- editor ---------- */
+  function attrCard(f, a) {
+    var k = a[0], v = f.attrs[k];
+    return '<div class="fx-attr" id="fx-card-' + k + '" title="' + esc(a[2]) + '">' +
+      '<div class="fx-attr-h"><span class="fx-attr-n"><b>' + esc(a[1]) + '</b><small>' + esc(a[1].slice(0, 3)) + '</small></span><span class="fx-mod" id="fx-mod-' + k + '">+0</span></div>' +
+      '<div class="fx-attr-g" aria-hidden="true"><i id="fx-g-' + k + '"></i></div>' +
+      '<div class="fx-attr-in">' +
+      '<label><span>Base</span><input type="number" inputmode="numeric" data-b="attrs.' + k + '.b" data-t="n" data-min="1" data-max="300" min="1" max="300" value="' + v.b + '"></label>' +
+      '<label><span>Bônus</span><input type="number" inputmode="numeric" data-b="attrs.' + k + '.x" data-t="n" data-min="-450" data-max="450" min="-450" max="450" value="' + v.x + '"></label>' +
+      '<div class="fx-eff"><span>Total</span><b id="fx-eff-' + k + '">10</b></div></div>' +
+      '<div class="fx-attr-f fx-noprint"><button type="button" class="fx-roll" data-roll="' + k + '" data-label="' + esc(a[1]) + '" aria-label="Rolar teste de ' + esc(a[1]) + '">1d20 + mod</button></div>' +
+      '<p class="fx-warn-attr" id="fx-warn-' + k + '" hidden></p></div>';
+  }
+
+  function meter(f, r) {
+    var k = r[0], isRei = k === "rei", isCon = k === "con", o = f.res[k];
+    return '<div class="fx-meter ' + k + '"><div class="fx-meter-h"><b>' + r[2] + " " + r[1] + '</b><span id="fx-' + k + '-txt"></span></div><div class="fx-bar2"><i id="fx-' + k + '-bar"></i></div>' +
+      '<div class="fx-meter-in">' + inpN("res." + k + ".a", o.a, isCon ? "Ocupada" : "Atual", 0, 1000000000, "fx-" + k + "-a") +
+      (isRei
+        ? '<label class="fx-f"><span>Máximo (vazio = automático)</span><input type="number" inputmode="numeric" data-b="res.rei.m" data-t="nopt" data-min="0" data-max="1000000000" min="0" id="fx-rei-m" value="' + (o.m === null ? "" : o.m) + '" placeholder="auto"></label>'
+        : isCon ? '<div class="fx-box"><span>Máximo automático</span><b id="fx-con-max">—</b></div>' : inpN("res." + k + ".m", o.m, "Máximo", 0, 1000000000, "fx-" + k + "-m")) + "</div>" +
+      '<div class="fx-quick fx-noprint"><button type="button" data-adj="' + k + ':-10">−10</button><button type="button" data-adj="' + k + ':-1">−1</button><button type="button" data-adj="' + k + ':1">+1</button><button type="button" data-adj="' + k + ':10">+10</button><button type="button" data-adj="' + k + ':full">Cheio</button></div></div>';
+  }
+
+  function racaHtml(f) {
+    var h = "";
+    secs(f).forEach(function (s) {
+      if (s === "P") {
+        h += '<section class="fx-sec"><h4 class="st">Artes Shinigami <span class="badge b-prop">Proposta</span></h4><div class="fx-profs">' +
+          PROFS.map(function (p) { return '<div class="fx-prof"><b>' + p[1] + "</b><small>" + p[2] + "</small>" + inpN("prof." + p[0], f.prof[p[0]], "XP de proficiência", 0, 10000000) + '<span class="fx-grau" id="fx-grau-' + p[0] + '"></span></div>'; }).join("") +
+          '</div><p class="fx-hint">O grau (0 a 6) vem do XP acumulado: 100, 300, 700, 1.400, 2.500 e 4.000. A proficiência não concede pontos de atributo.</p></section>';
+      } else if (s.indexOf("C:") === 0) {
+        var ck = s.slice(2), lg = LEGADO[ck];
+        h += window.SHCat ? SHCat.secao(ck, f, ck === "an" && f.d.qn.nat === "Ordinário" ? '<p class="fx-hint fx-aviso">A natureza deste Quincy está como Ordinária, que não tem anomalia. Mude a Natureza no bloco Quincy ou deixe esta seção vazia.</p>' : "") : "";
+        if (lg && f.l[lg].length) h += listaHtml(lg, f, "Anotações antigas · " + LISTAS[lg][0]);
+      } else if (s === "carac") {
+        if (f.d.carac.c1 || f.d.carac.c2) h += blocoHtml("carac", f, '<p class="fx-hint">Campos antigos de texto livre. Use a seção do catálogo acima e apague estes quando migrar.</p>');
+      } else if (s.indexOf("L:") === 0) h += listaHtml(s.slice(2), f);
+      else if (s === "hol") {
+        h += blocoHtml("hol", f, '<div class="fx-grid" style="margin-top:12px">' + inpN("xpHollow", f.xpHollow, "XP Hollow", 0, 1000000000) +
+          '<div class="fx-box"><span>XP Hollow para Gillian</span><b id="fx-xph">—</b></div></div><p class="fx-hint" id="fx-asp"></p><p class="fx-hint">O XP Hollow é separado do XP Espiritual. Cada Hollow tem 2 características raciais.</p>');
+      } else if (s === "gin") h += blocoHtml("gin", f);
+      else h += blocoHtml(s, f);
+    });
+    var link = RACA_LINK[f.raca];
+    return h + '<p class="fx-hint"><a href="' + link[0] + '">Abrir a página ' + esc(link[1]) + "</a> para consultar regras e catálogos.</p>" +
+      (arrancar(f) ? '<p class="fx-hint">A Ressurreição é obtida automaticamente ao se tornar Arrancar.</p>' : "");
+  }
+
+  document.addEventListener("change", function (e) {
+    var f = cur();
+    if (!f || e.target.getAttribute("data-b") !== "d.hol.variacao") return;
+    f.d.hol.variacao = e.target.value;
+    setTimeout(function () { renderEditor(); }, 0);
+  });
+
+  function renderEditor() {
+    var box = $("fxEditor"), f = cur();
+    if (!f) { box.innerHTML = ""; return; }
+    setTema(TEMA[f.raca] || "shinigami");
+    var I = BLOCOS.ident.f;
+    var sy = window.pageYOffset;
+    box.innerHTML =
+      '<header class="fx-hero" id="fxHero"><div class="fx-hero-av" id="fxHeroAv"></div>' +
+      '<div class="fx-hero-t"><span class="fx-eyebrow" id="fxHeroRaca"></span><h2 id="fxHeroNome"></h2><p id="fxHeroSub"></p>' +
+      '<div class="fx-xpline" aria-hidden="true"><i id="fxHeroXp"></i></div></div>' +
+      '<div class="fx-hero-lv" id="fxHeroRing"><b id="fxHeroLv">1</b><span>Nível</span></div>' +
+      '<div class="fx-hero-m">' +
+      '<div class="fx-hm hp"><div class="fx-hm-h"><b>HP</b><span id="fxHhTxt"></span></div><div class="fx-bar2"><i id="fxHhBar"></i></div>' +
+      '<div class="fx-quick fx-noprint"><button type="button" data-adj="hp:-10">−10</button><button type="button" data-adj="hp:-1">−1</button><button type="button" data-adj="hp:1">+1</button><button type="button" data-adj="hp:10">+10</button></div></div>' +
+      '<div class="fx-hm rei"><div class="fx-hm-h"><b>Reiatsu</b><span id="fxHrTxt"></span></div><div class="fx-bar2"><i id="fxHrBar"></i></div>' +
+      '<div class="fx-quick fx-noprint"><button type="button" data-adj="rei:-10">−10</button><button type="button" data-adj="rei:-1">−1</button><button type="button" data-adj="rei:1">+1</button><button type="button" data-adj="rei:10">+10</button></div></div>' +
+      '</div></header>' +
+      '<div class="fx-bar fx-noprint">' +
+      '<button type="button" class="go" data-act="discord">Texto para o Discord</button>' +
+      '<button type="button" class="go alt" data-act="dup">Duplicar</button>' +
+      '<button type="button" class="go alt" data-act="export">Exportar (JSON)</button>' +
+      '<button type="button" class="go alt" data-act="print">Imprimir</button>' +
+      '<button type="button" class="go alt fx-danger" data-act="del">Excluir</button></div>' +
+      '<div class="fx-txtbox fx-noprint" id="fxTxtBox" hidden></div>' +
+
+      '<section class="fx-sec"><h4 class="st">Identidade</h4><div class="fx-ident">' +
+      '<div class="fx-portrait"><div class="fx-pic" id="fxPic">' + (f.retrato ? '<img src="' + esc(f.retrato) + '" alt="Retrato de ' + esc(f.nome) + '">' : "<span>Sem retrato</span>") + "</div>" +
+      '<div class="fx-pbtn fx-noprint"><label class="go alt fx-file">Escolher<input type="file" accept="image/png,image/jpeg,image/webp" id="fxPhoto" hidden></label>' +
+      '<button type="button" class="go alt" data-act="nophoto"' + (f.retrato ? "" : " hidden") + ' id="fxNoPhoto">Remover</button></div></div>' +
+      '<div class="fx-grid">' + inpT("nome", f.nome, "Nome", { max: 80 }) + inpT("d.ident.idade", f.d.ident.idade, "Idade") + inpT("d.ident.altura", f.d.ident.altura, "Altura") +
+      sel("raca", f.raca, "Raça", RACAS) + I.slice(2).map(function (c) { return campo("ident", c, f); }).join("") + "</div></div></section>" +
+
+      galeriaHtml(f) +
+
+      '<div class="fx-flags" id="fxFlags" hidden></div>' +
+
+      '<section class="fx-sec"><h4 class="st">Progressão</h4>' +
+      '<div class="fx-grid fx-xprow">' + inpN("nivel", f.nivel, "Nível Espiritual (1 a 100)", 1, 100, "fxNivel") + inpN("xp", f.xp, "XP Espiritual", 0, 1000000000) +
+      '<div class="fx-box"><span>XP para o próximo nível</span><b id="fxNeed">—</b></div>' +
+      '<div class="fx-box"><span>Pontos de Atributo</span><b id="fxPts">—</b><small id="fxPtsSub"></small></div>' +
+      '<div class="fx-box"><span>Limite Permanente</span><b id="fxCap">—</b></div></div>' +
+      '<div class="fx-bar2" aria-hidden="true"><i id="fxXpBar"></i></div>' +
+      '<div class="fx-actions fx-noprint"><button type="button" class="go alt" id="fxLvUp" data-act="lvup">Subir de nível</button>' +
+      '<label class="fx-f inline"><span>Soma inicial dos atributos</span><input type="number" inputmode="numeric" data-b="ptsIni" data-t="n" data-min="0" data-max="100000" min="0" value="' + f.ptsIni + '"></label></div>' +
+      '<p class="fx-hint">XP do nível = 100 + (nível × 50). Cada avanço dá 3 pontos de atributo. Limite permanente = 10 + 3 × (nível − 1), até 300; teto temporário: 450.</p></section>' +
+
+      '<section class="fx-sec"><h4 class="st">Recursos</h4><div class="fx-res">' + RECURSOS.map(function (r) { return meter(f, r); }).join("") + "</div>" +
+      '<div class="fx-grid" style="margin-top:12px">' + inpN("dinheiro", f.dinheiro, "💴 Dinheiro", 0, 1000000000000) + '<div class="fx-box"><span>CCS máxima</span><b id="fxCcs">—</b><small>derivada do Controle permanente</small></div></div>' +
+      '<p class="fx-hint">Reiatsu máxima automática = 50 + (Espírito × 5) + (Nível × 5). HP inicial = 2d20 + Resistência; cada nível seguinte concede de 5 a 15 HP. CC e CCS são calculadas pelo Controle permanente; registre no campo de CC apenas o espaço atualmente ocupado.</p></section>' +
+
+      '<section class="fx-sec"><h4 class="st">Atributos <span class="badge b-def">Definido</span></h4>' +
+      '<div class="fx-attrs">' + ATTRS.map(function (a) { return attrCard(f, a); }).join("") + "</div>" +
+      '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="origin">Rolar novamente os valores iniciais</button></div>' +
+      '<p class="fx-hint">Cada atributo inicial usa 2d4 + 2. Modificador = piso((atributo − 10) ÷ 5). Bônus temporários podem elevar o valor efetivo até 450.</p></section>' +
+
+      blocoHtml("status", f) + blocoHtml("combate", f) +
+
+      '<section class="fx-sec fx-noprint"><h4 class="st">Testes e rolagens</h4>' +
+      '<div class="fx-combat">' + COMBATE.map(function (c) {
+        return '<div class="fx-crow"><span><b>' + esc(c[0]) + "</b><small>" + esc(c[2]) + " · 1d20 + Mod. " + esc(ATTR_NAME[c[1]]) + '</small></span><em data-cm="' + c[1] + '">+0</em><button type="button" class="fx-roll" data-roll="' + c[1] + '" data-label="' + esc(c[0]) + '" aria-label="Rolar ' + esc(c[0]) + '">Rolar</button></div>';
+      }).join("") + "</div>" +
+      '<div class="fx-dice"><label class="fx-f"><span>Rolagem livre (ex.: 2d6+3)</span><input type="text" id="fxDice" value="1d20" maxlength="14" autocomplete="off"></label><button type="button" class="go" data-act="dice">Rolar</button></div>' +
+      '<div class="fx-log" id="fxLog" aria-live="polite"><p class="fx-empty">As rolagens aparecem aqui. Elas não ficam salvas.</p></div></section>' +
+
+      listaHtml("prof", f) + listaHtml("habRac", f) + listaHtml("hab", f) + listaHtml("equip", f) + listaHtml("inv", f) +
+      blocoHtml("relacoes", f) + blocoHtml("historia", f) +
+
+      '<h3 class="fx-race-h"><span>Complemento racial</span> ' + esc(f.raca) + "</h3>" + racaHtml(f);
+    buildNav(box);
+    derive();
+    capa(f);
+    window.scrollTo(0, sy);
+  }
+
+  var spy = null;
+  var TEMA = { Shinigami: "shinigami", Hollow: "hollow", Quincy: "quincy", Fullbringer: "fullbringer" };
+  function setTema(t) { var p = root.closest(".fxs") || document.body; if (t) p.setAttribute("data-tema", t); else p.removeAttribute("data-tema"); }
+  function buildNav(box) {
+    var nav = document.createElement("nav");
+    nav.className = "fx-nav fx-noprint"; nav.setAttribute("aria-label", "Seções da ficha");
+    var tg = document.createElement("button");
+    tg.type = "button"; tg.className = "fx-nav-t"; tg.setAttribute("aria-expanded", "false");
+    tg.setAttribute("aria-label", "Mostrar ou ocultar os nomes das seções"); tg.innerHTML = "<span>Seções</span><i aria-hidden=\"true\"></i>";
+    tg.onclick = function () { var o = nav.classList.toggle("open"); tg.setAttribute("aria-expanded", o ? "true" : "false"); };
+    nav.appendChild(tg);
+    Array.prototype.forEach.call(box.querySelectorAll(".fx-sec > .st"), function (t) {
+      var a = document.createElement("a"), tx = (t.firstChild && t.firstChild.textContent || t.textContent).trim();
+      a.href = "#"; a.title = tx;
+      a.innerHTML = '<span class="l"></span><i class="d" aria-hidden="true"></i>';
+      a.firstChild.textContent = tx;
+      a.onclick = function (e) {
+        e.preventDefault(); t.parentNode.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (window.matchMedia && window.matchMedia("(hover:none)").matches) { nav.classList.remove("open"); tg.setAttribute("aria-expanded", "false"); }
+      };
+      nav.appendChild(a);
+    });
+    var bar = box.querySelector(".fx-bar"); box.insertBefore(nav, bar.nextSibling);
+    if (spy) spy.disconnect();
+    if (window.IntersectionObserver) {
+      var links = nav.querySelectorAll("a"), secs = box.querySelectorAll(".fx-sec");
+      spy = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var i = Array.prototype.indexOf.call(secs, e.target); if (i < 0) return;
+          Array.prototype.forEach.call(links, function (l, j) { l.classList.toggle("on", j === i); });
+          if (links[i] && nav.scrollHeight > nav.clientHeight) nav.scrollTo({ top: links[i].offsetTop - nav.clientHeight / 2, behavior: "smooth" });
+        });
+      }, { rootMargin: "-130px 0px -65% 0px" });
+      Array.prototype.forEach.call(secs, function (x) { spy.observe(x); });
+    }
+  }
+  function heroAv(f) {
+    var e = $("fxHeroAv"); if (!e) return;
+    var k = f.retrato ? "i" + f.retrato.length : "n" + (f.nome || "?").charAt(0);
+    if (e.getAttribute("data-k") === k) return; e.setAttribute("data-k", k);
+    e.innerHTML = f.retrato ? '<img src="' + esc(f.retrato) + '" alt="">' : "<b>" + esc((f.nome || "?").trim().charAt(0).toUpperCase() || "?") + "</b>";
+  }
+
+  /* ---------- cálculos ---------- */
+  function setT(id, t) { var e = $(id); if (e && e.textContent !== t) e.textContent = t; }
+  function pct(a, m) { return m > 0 ? Math.max(0, Math.min(100, a / m * 100)) : 0; }
+  function autoRei(f) { return Math.max(0, 50 + (f.attrs.esp.b + f.attrs.esp.x) * 5 + f.nivel * 5); }
+  function ccMax(control) { return control >= 300 ? 8 : control >= 250 ? 7 : control >= 200 ? 6 : control >= 160 ? 5 : control >= 120 ? 4 : control >= 80 ? 3 : control >= 40 ? 2 : 1; }
+  function ccsMax(control) { return control >= 300 ? 7 : control >= 250 ? 6 : control >= 200 ? 5 : control >= 150 ? 4 : control >= 100 ? 3 : control >= 50 ? 2 : 1; }
+  function resMax(f, k) { return k === "rei" ? (f.res.rei.m !== null ? f.res.rei.m : autoRei(f)) : k === "con" ? ccMax(f.attrs.con.b) : f.res[k].m; }
+  function grauDe(xp) { var g = 0; PROF_GRAUS.forEach(function (t, i) { if (xp >= t[0]) g = i; }); return g; }
+
+  function derive() {
+    var f = cur(); if (!f || !$("fxEditor").firstChild) return;
+    var cap = attrCap(f.nivel), soma = 0, flags = [];
+    ATTRS.forEach(function (a) {
+      var k = a[0], b = f.attrs[k].b, x = f.attrs[k].x, eff = b + x, w = [];
+      soma += b;
+      setT("fx-eff-" + k, fmt(eff)); setT("fx-mod-" + k, sgn(mod(eff)));
+      var gb = $("fx-g-" + k); if (gb) gb.style.width = pct(Math.max(0, eff), 300) + "%";
+      var mc = $("fx-mod-" + k); if (mc) mc.classList.toggle("neg", mod(eff) < 0);
+      if (b > cap) { w.push("Base acima do limite (" + fmt(cap) + ") do nível " + f.nivel + "."); flags.push(a[1] + " acima do limite do nível"); }
+      if (eff > 450) { w.push("Passa do teto temporário de 450."); flags.push(a[1] + " passa de 450"); }
+      var wEl = $("fx-warn-" + k); if (wEl) { wEl.hidden = !w.length; wEl.textContent = w.join(" "); }
+      var card = $("fx-card-" + k); if (card) card.classList.toggle("over", w.length > 0);
+    });
+    var disp = f.ptsIni + 3 * (f.nivel - 1) - soma;
+    setT("fxCap", fmt(cap));
+    setT("fxPts", (disp >= 0 ? "" : "−") + fmt(Math.abs(disp)));
+    setT("fxPtsSub", "iniciais " + fmt(f.ptsIni) + " + níveis " + fmt(3 * (f.nivel - 1)) + " − gastos " + fmt(soma));
+    var pe = $("fxPts"); if (pe) pe.classList.toggle("neg", disp < 0);
+    if (disp < 0) flags.push("Você gastou " + fmt(-disp) + " ponto(s) a mais do que tem");
+
+    var need = xpNeed(f.nivel);
+    setT("fxNeed", f.nivel >= 100 ? "Nível máximo" : fmt(need));
+    var xb = $("fxXpBar"); if (xb) xb.style.width = (f.nivel >= 100 ? 100 : pct(f.xp, need)) + "%";
+    var lu = $("fxLvUp"); if (lu) { lu.disabled = !(f.nivel < 100 && f.xp >= need); lu.classList.toggle("ready", !lu.disabled); }
+
+    RECURSOS.forEach(function (r) {
+      var k = r[0], m = resMax(f, k), a = f.res[k].a;
+      setT("fx-" + k + "-txt", fmt(a) + " / " + fmt(m) + (k === "rei" && f.res.rei.m === null ? " (auto)" : ""));
+      var bar = $("fx-" + k + "-bar"); if (bar) bar.style.width = pct(a, m) + "%";
+      if (m > 0 && a > m) flags.push(r[1] + " atual acima do máximo");
+    });
+    setT("fxHeroNome", f.nome || "Sem nome");
+    setT("fxHeroRaca", f.raca + (arrancar(f) ? " · Arrancar" : ""));
+    setT("fxHeroSub", fmt(f.xp) + " XP espiritual" + (f.nivel < 100 ? " · próximo nível em " + fmt(need) : ""));
+    setT("fxHeroLv", String(f.nivel)); var hx = $("fxHeroXp"); if (hx) hx.style.width = (f.nivel >= 100 ? 100 : pct(f.xp, need)) + "%";
+    var hr = $("fxHeroRing"); if (hr) hr.style.setProperty("--p", (f.nivel >= 100 ? 100 : pct(f.xp, need)) + "%");
+    var hh = $("fxHero"); if (hh) { var pv = pct(f.res.hp.a, f.res.hp.m); hh.classList.toggle("low", f.res.hp.m > 0 && pv <= 30 && pv > 0); hh.classList.toggle("down", f.res.hp.m > 0 && f.res.hp.a <= 0); }
+    setT("fxHhTxt", fmt(f.res.hp.a) + " / " + fmt(f.res.hp.m)); var hb = $("fxHhBar"); if (hb) hb.style.width = pct(f.res.hp.a, f.res.hp.m) + "%";
+    setT("fxHrTxt", fmt(f.res.rei.a) + " / " + fmt(resMax(f, "rei"))); var rb = $("fxHrBar"); if (rb) rb.style.width = pct(f.res.rei.a, resMax(f, "rei")) + "%";
+    heroAv(f);
+    var rmI = $("fx-rei-m"); if (rmI) rmI.placeholder = "auto (" + fmt(autoRei(f)) + ")";
+    setT("fx-con-max", fmt(ccMax(f.attrs.con.b)));
+    setT("fxCcs", fmt(ccsMax(f.attrs.con.b)));
+
+    Array.prototype.forEach.call(root.querySelectorAll("[data-cm]"), function (e) { var k = e.getAttribute("data-cm"); e.textContent = sgn(mod(f.attrs[k].b + f.attrs[k].x)); });
+    PROFS.forEach(function (p) {
+      var el = $("fx-grau-" + p[0]); if (!el) return;
+      var g = grauDe(f.prof[p[0]]), nxt = PROF_GRAUS[g + 1];
+      el.textContent = "Grau " + g + " · " + PROF_GRAUS[g][1] + (nxt ? " (próximo: " + fmt(nxt[0]) + " XP)" : "");
+    });
+    if ($("fx-asp")) {
+      var as = ASPECTOS.filter(function (a) { return a[0] === f.d.hol.aspecto; })[0];
+      setT("fx-asp", as ? "Bônus fixos do Aspecto " + as[0] + ": " + as[1] + ". Some-os na coluna Bônus dos atributos." : "");
+    }
+    if ($("fx-xph")) setT("fx-xph", fmt(f.xpHollow) + " / " + fmt(XP_GILLIAN));
+    var fl = $("fxFlags");
+    if (fl) { fl.hidden = !flags.length; fl.innerHTML = flags.length ? "<b>Conferir:</b> " + flags.map(esc).join(" · ") : ""; }
+    }
+
+  /* ---------- texto para o Discord ---------- */
+  function toText(f) {
+    var N = function (v) { v = (v === undefined || v === null) ? "" : String(v).trim(); return v === "" ? "N/A" : v; };
+    var H = function (t) { return "<───────────「" + t + "」───────────>"; };
+    var kv = function (k, v) { return "{" + k + "}《" + N(v) + "》"; };
+    var items = function (k) {
+      var a = f.l[k].filter(function (r) { return r.n.trim() || r.d.trim(); });
+      if (!a.length) return "➤ N/A";
+      return a.map(function (r) { return "➤ " + (r.n.trim() || "—") + (LISTAS[k][1] && r.q !== 1 ? " ×" + r.q : "") + (r.d.trim() ? " — " + r.d.trim() : ""); }).join("\n");
+    };
+    var blk = function (b, nomeTitulo) {
+      return H(nomeTitulo || BLOCOS[b].t.toUpperCase()) + "\n\n" + BLOCOS[b].f.map(function (c) {
+        var v = f.d[b][c.k]; if (c.kind === "c") v = v ? "Sim" : "Não"; return kv(c.label, v);
+      }).join("\n");
+    };
+    var sec = [], d = f.d, ni = xpNeed(f.nivel), cap = attrCap(f.nivel), soma = 0;
+    ATTRS.forEach(function (a) { soma += f.attrs[a[0]].b; });
+    var disp = f.ptsIni + 3 * (f.nivel - 1) - soma;
+    var pad = function (s, n) { while (s.length < n) s += " "; return s; };
+    var two = function (n) { return n < 10 ? "0" + n : String(n); };
+
+    sec.push("╔══════════════════════════════════╗\n       SHINIGAMIS & HOLLOWS\n          Ficha de Personagem\n╚══════════════════════════════════╝");
+    sec.push(H("IDENTIDADE") + "\n\n" + [["Nome", f.nome], ["Idade", d.ident.idade], ["Altura", d.ident.altura], ["Raça", f.raca], ["Variação Racial", d.ident.variacao], ["Origem", d.ident.origem], ["Afiliação", d.ident.afiliacao], ["Patente", d.ident.patente], ["Título", d.ident.titulo]].map(function (r) { return "| " + r[0] + " | " + N(r[1]); }).join("\n"));
+    sec.push(H("PROGRESSÃO") + "\n\n{Nível Espiritual-✨}《" + f.nivel + "/100》\n{XP Espiritual-📈}《" + f.xp + "/" + (f.nivel >= 100 ? "máx." : ni) + "》\n{Pontos de Atributo-🔹}《" + Math.max(0, disp) + "》\n{Limite Permanente}《" + cap + "》");
+    sec.push(H("RECURSOS") + "\n\n" + RECURSOS.map(function (r) { var k = r[0]; return "{" + r[1] + "-" + r[2] + "}《" + two(f.res[k].a) + "/" + two(resMax(f, k)) + "》"; }).join("\n") + "\n{Dinheiro-💴}《" + two(f.dinheiro) + "》");
+    sec.push(H("ATRIBUTOS") + "\n\n                 Base | Bônus | Mod.\n\n" + ATTRS.map(function (a) {
+      var v = f.attrs[a[0]]; return pad("{" + a[1] + "}", 16) + "《" + two(v.b) + "》|《" + v.x + "》|《" + mod(v.b + v.x) + "》";
+    }).join("\n"));
+    sec.push(H("STATUS ESPIRITUAIS") + "\n\n" + kv("Pressão Espiritual", d.status.pressao) + "\n" + kv("Regeneração Espiritual", d.status.regen));
+    sec.push(H("COMBATE") + "\n\n" + kv("Deslocamento", d.combate.desloc) + "\n" + kv("Arma Principal", d.combate.armaP) + "\n" + kv("Arma Secundária", d.combate.armaS) + "\n" + kv("Condições Ativas", d.combate.cond) + "\n" + kv("Efeitos Temporários", d.combate.efeitos));
+    ["prof:PROFICIÊNCIAS", "habRac:HABILIDADES RACIAIS", "hab:HABILIDADES", "equip:EQUIPAMENTOS", "inv:INVENTÁRIO"].forEach(function (s) { var p = s.split(":"); sec.push(H(p[1]) + "\n\n" + items(p[0])); });
+    sec.push(H("RELAÇÕES") + "\n\n" + kv("Aliados", d.relacoes.aliados) + "\n" + kv("Rivais", d.relacoes.rivais) + "\n" + kv("Inimigos", d.relacoes.inimigos));
+    sec.push(H("HISTÓRIA") + "\n\n" + kv("Personalidade", d.historia.pers) + "\n" + kv("Objetivo", d.historia.objetivo) + "\n" + kv("História", d.historia.historia));
+
+    sec.push("◆ COMPLEMENTO · " + f.raca.toUpperCase());
+    secs(f).forEach(function (s) {
+      if (s === "P") {
+        sec.push(H("ARTES SHINIGAMI") + "\n\n" + PROFS.map(function (p) { var g = grauDe(f.prof[p[0]]); return kv(p[1], f.prof[p[0]] ? "Grau " + g + " · " + PROF_GRAUS[g][1] + " (" + f.prof[p[0]] + " XP)" : ""); }).join("\n"));
+      } else if (s.indexOf("C:") === 0) {
+        var ck = s.slice(2), lg = LEGADO[ck];
+        sec.push(H(SHCat.CATS[ck].titulo.toUpperCase()) + "\n\n" + SHCat.texto(ck, f));
+        if (lg && f.l[lg].length) sec.push(H(LISTAS[lg][0].toUpperCase()) + "\n\n" + items(lg));
+      } else if (s.indexOf("L:") === 0) {
+        var k = s.slice(2);
+        if (k === "hadou" || k === "bakudo" || k === "kaido") sec.push((k === "hadou" ? H("KIDŌ") + "\n\n" : "") + "{" + LISTAS[k][0] + "}\n" + items(k));
+        else sec.push(H(LISTAS[k][0].toUpperCase()) + "\n\n" + items(k));
+      } else if (s === "hol") {
+        sec.push(H("HOLLOW") + "\n\n" + kv("Estágio Evolutivo", d.hol.estagio) + "\n" + kv("XP Hollow", f.xpHollow + "/" + XP_GILLIAN) + "\n" + kv("Aspecto da Morte", d.hol.aspecto) + "\n" + kv("Aparência da Máscara", d.hol.mascara));
+      } else if (s === "evol") {
+        sec.push(H("EVOLUÇÃO RACIAL") + "\n\n" + [["hollow", "Hollow"], ["gillian", "Gillian"], ["adjucha", "Adjucha"], ["vasto", "Vasto Lorde"]].map(function (e) { return "[" + (d.evol[e[0]] ? "✓" : " ") + "] " + e[1]; }).join("\n"));
+      } else if (s === "carac") { if (d.carac.c1 || d.carac.c2) sec.push(H("CARACTERÍSTICAS RACIAIS") + "\n\n" + kv("Característica I", d.carac.c1) + "\n" + kv("Característica II", d.carac.c2)); }
+      else if (s === "gin") sec.push(H("GINTŌ") + "\n\n" + kv("Tubos Disponíveis", d.gin.tubos));
+      else if (s === "shikai" || s === "bankai" || s === "vaiz" || s === "seg" || s === "voll" || s === "fbc") sec.push(blk(s));
+      else if (s === "arrzan") sec.push(blk(s, "ZANPAKUTŌ"));
+      else sec.push(blk(s));
+    });
+    sec.push("╚══════════════════════════════════╝");
+    return sec;
+  }
+  /* junta as seções em partes de até 1.900 caracteres (limite de 2.000 do Discord) */
+  function chunks(sections) {
+    var out = [], cur = "";
+    sections.forEach(function (s) {
+      var add = (cur ? "\n\n" : "") + s;
+      if (cur && (cur + add).length > 1900) { out.push(cur); cur = s; } else cur += add;
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
+  var lastChunks = [];
+  function showDiscord() {
+    var f = cur(); if (!f) return;
+    lastChunks = chunks(toText(f));
+    var box = $("fxTxtBox");
+    box.hidden = false;
+    box.innerHTML = '<div class="fx-txt-h"><b>Texto para o Discord</b><button type="button" class="fx-x" data-act="closetxt" aria-label="Fechar">×</button></div>' +
+      '<p class="fx-hint" style="margin-top:0">O Discord aceita até 2.000 caracteres por mensagem, então a ficha foi dividida em ' + lastChunks.length + " parte(s). Copie e envie uma de cada vez, na ordem.</p>" +
+      lastChunks.map(function (c, i) {
+        return '<div class="fx-chunk"><div class="fx-chunk-h"><span>Parte ' + (i + 1) + " de " + lastChunks.length + " · " + c.length + ' caracteres</span><button type="button" class="go alt" data-copy="' + i + '">Copiar</button></div><textarea readonly rows="8" spellcheck="false">' + esc(c) + "</textarea></div>";
+      }).join("");
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function copyChunk(i, btn) {
+    var t = lastChunks[i]; if (t === undefined) return;
+    var done = function () { var o = btn.textContent; btn.textContent = "Copiado!"; setTimeout(function () { btn.textContent = o; }, 1500); };
+    var fallback = function () {
+      var ta = btn.closest(".fx-chunk").querySelector("textarea");
+      ta.focus(); ta.select();
+      try { document.execCommand("copy") ? done() : msg("Selecione o texto e copie com Ctrl+C."); } catch (e) { msg("Selecione o texto e copie com Ctrl+C."); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+  }
+
+  /* ---------- rolagens ---------- */
+  var logRows = [];
+  function pushLog(label, parts, total, nat) {
+    logRows.unshift({ label: label, parts: parts, total: total, nat: nat });
+    if (logRows.length > 12) logRows.pop();
+    var box = $("fxLog"); if (!box) return;
+    box.innerHTML = logRows.map(function (r, i) {
+      return '<div class="fx-lr' + (i === 0 ? " new" : "") + (r.nat === 20 ? " crit" : r.nat === 1 ? " fail" : "") + '"><span>' + esc(r.label) + "</span><small>" + esc(r.parts) + "</small><b>" + fmt(r.total) + "</b></div>";
+    }).join("");
+  }
+  function rollAttr(k, label) {
+    var f = cur(); if (!f) return;
+    var m = mod(f.attrs[k].b + f.attrs[k].x), d = roll(20);
+    pushLog(label, "1d20 (" + d + ") " + (m >= 0 ? "+ " : "− ") + Math.abs(m) + (d === 20 ? " · 20 natural" : d === 1 ? " · 1 natural" : ""), d + m, d);
+  }
+  function rollFree() {
+    var inp = $("fxDice"), m = /^\s*(\d{1,2})d(\d{1,4})\s*([+-]\s*\d{1,5})?\s*$/i.exec(inp.value);
+    if (!m) { msg("Use o formato 2d6+3."); return; }
+    var n = parseInt(m[1], 10), s = parseInt(m[2], 10), b = m[3] ? parseInt(m[3].replace(/\s/g, ""), 10) : 0;
+    if (n < 1 || s < 2) { msg("Dados inválidos."); return; }
+    var ds = [], t = 0; for (var i = 0; i < n; i++) { var r = roll(s); ds.push(r); t += r; }
+    pushLog(n + "d" + s + (b ? (b > 0 ? "+" : "−") + Math.abs(b) : ""), "[" + ds.join(", ") + "]" + (b ? " " + (b > 0 ? "+" : "−") + " " + Math.abs(b) : ""), t + b, n === 1 && s === 20 ? ds[0] : 0);
+  }
+
+  var msgTimer = null;
+  function msg(t) {
+    var e = $("fxMsg"); if (!e) return;
+    e.textContent = t; e.hidden = !t;
+    clearTimeout(msgTimer); if (t) msgTimer = setTimeout(function () { e.hidden = true; }, 5000);
+  }
+
+  /* ---------- arquivos ---------- */
+  function download(name, obj) {
+    var blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function exportOne() { var f = cur(); if (!f) return; download("ficha-" + slug(f.nome) + ".json", { tipo: "shinigamis-hollows-ficha", versao: 2, ficha: f }); msg("Ficha exportada."); }
+  function photo(file) {
+    var f = cur(); if (!f || !file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { msg("Use PNG, JPG ou WebP."); return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var S = 240, c = document.createElement("canvas"); c.width = S; c.height = S;
+        var ctx = c.getContext("2d"), r = Math.max(S / img.width, S / img.height), w = img.width * r, h = img.height * r;
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, S, S); ctx.drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
+        f.retrato = c.toDataURL("image/jpeg", 0.82); touch(f); save();
+        $("fxPic").innerHTML = '<img src="' + f.retrato + '" alt="Retrato de ' + esc(f.nome) + '">'; heroAv(f);
+        $("fxNoPhoto").hidden = false; };
+      img.onerror = function () { msg("Não consegui abrir essa imagem."); };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  }
+
+  /* ---------- ações ---------- */
+  function duplicate() {
+    var f = cur(); if (!f) return;
+    var c = normalize(JSON.parse(JSON.stringify(f)));
+    c.id = uid(); c.nome = (f.nome + " (cópia)").slice(0, 80); c.criado = c.atualizado = Date.now();
+    flush().then(function () { if (state.hooks.duplicar) state.hooks.duplicar(c); });
+  }
+  var delTimer = null;
+  function remove(btn) {
+    var f = cur(); if (!f) return;
+    if (btn.getAttribute("data-sure") !== "1") {
+      btn.setAttribute("data-sure", "1"); btn.textContent = "Confirmar exclusão";
+      clearTimeout(delTimer);
+      delTimer = setTimeout(function () { btn.removeAttribute("data-sure"); btn.textContent = "Excluir"; }, 4000);
+      return;
+    }
+    clearTimeout(saveTimer); state.pendente = false;
+    if (state.hooks.excluir) state.hooks.excluir(f);
+  }
+  function levelUp() {
+    var f = cur(); if (!f) return;
+    var need = xpNeed(f.nivel);
+    if (f.nivel >= 100 || f.xp < need) return;
+    var hpGain = 5 + Math.max(0, Math.min(10, mod(f.attrs.res.b + f.attrs.res.x)));
+    f.xp -= need; f.nivel++; f.res.hp.m += hpGain; f.res.hp.a += hpGain; touch(f); save();
+    var n = $("fxNivel"), x = root.querySelector('[data-b="xp"]');
+    if (n) n.value = f.nivel; if (x) x.value = f.xp;
+    derive(); msg("Nível " + f.nivel + ". Você ganhou 3 pontos de atributo e " + hpGain + " de HP máximo.");
+  }
+
+  function rerollOrigin(btn) {
+    var f = cur();
+    if (!f) return;
+    if (f.nivel !== 1) { msg("Os valores iniciais só podem ser rolados novamente no nível 1."); return; }
+    if (btn.getAttribute("data-sure") !== "1") {
+      btn.setAttribute("data-sure", "1");
+      btn.textContent = "Confirmar nova rolagem";
+      setTimeout(function () { if (btn && btn.isConnected) { btn.removeAttribute("data-sure"); btn.textContent = "Rolar novamente os valores iniciais"; } }, 5000);
+      return;
+    }
+    var origin = rollInitial();
+    ATTRS.forEach(function (a) { f.attrs[a[0]] = { b: origin.values[a[0]], x: 0 }; });
+    f.ptsIni = origin.sum;
+    f.res.hp = { a: origin.hp, m: origin.hp };
+    f.res.rei.a = 55 + origin.values.esp * 5;
+    f.origem = { hpDice: origin.hpDice };
+    touch(f); save(); renderEditor(); msg("Novos valores iniciais aplicados. HP: " + origin.hpDice + " nos dados + " + origin.values.res + " de Resistência = " + origin.hp + ".");
+  }
+  function adjust(k, how) {
+    var f = cur(); if (!f || !f.res[k]) return;
+    var o = f.res[k];
+    if (how === "full") o.a = resMax(f, k); else o.a = Math.max(0, o.a + parseInt(how, 10));
+    touch(f); save();
+    var i = $("fx-" + k + "-a"); if (i) i.value = o.a;
+    derive();
+  }
+
+  /* ---------- eventos ---------- */
+  root.addEventListener("input", function (e) {
+    var t = e.target, p = t.getAttribute && t.getAttribute("data-b"), f = cur();
+    if (!p || !f) return;
+    var type = t.getAttribute("data-t"), v;
+    if (type === "n") v = clamp(t.value, parseInt(t.getAttribute("data-min"), 10), parseInt(t.getAttribute("data-max"), 10));
+    else if (type === "nopt") v = t.value.trim() === "" ? null : clamp(t.value, parseInt(t.getAttribute("data-min"), 10), parseInt(t.getAttribute("data-max"), 10));
+    else if (type === "c") v = t.checked;
+    else v = t.value;
+    setPath(f, p, v); touch(f); save();
+    if (p === "raca") { save(true); renderEditor(); return; }
+    derive();
+  });
+  root.addEventListener("change", function (e) {
+    var t = e.target, p = t.getAttribute && t.getAttribute("data-b"), f = cur();
+    if (p && f) {
+      var type = t.getAttribute("data-t");
+      if (type === "n") t.value = getPath(f, p);
+      if (type === "nopt") t.value = getPath(f, p) === null ? "" : getPath(f, p);
+    }
+    if (t.id === "fxPhoto") { photo(t.files && t.files[0]); t.value = ""; }
+    if (t.id === "galFile") { galAdd(t.files, ($("galCat") || {}).value || "Aparência"); t.value = ""; }
+    if (t.hasAttribute && t.hasAttribute("data-galadd")) { galAdd(t.files, t.getAttribute("data-galadd")); t.value = ""; }
+    if (p && /^imgs\.\d+\.cat$/.test(p)) galRefresh();
+    else if (p && /^imgs\.\d+\.leg$/.test(p)) galRefresh(true);
+  });
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button"); if (!b || !root.contains(b)) return;
+    var f = cur();
+    if (b.hasAttribute("data-roll")) { rollAttr(b.getAttribute("data-roll"), b.getAttribute("data-label")); return; }
+    if (b.hasAttribute("data-adj")) { var a = b.getAttribute("data-adj").split(":"); adjust(a[0], a[1]); return; }
+    if (b.hasAttribute("data-ver")) { ver(b.getAttribute("data-ver")); return; }
+    if (b.hasAttribute("data-imgdel")) {
+      if (!f) return; var iid = b.getAttribute("data-imgdel");
+      f.imgs = f.imgs.filter(function (m) { return m.id !== iid; }); touch(f); save(); galRefresh(); return;
+    }
+    if (b.hasAttribute("data-catadd")) {
+      if (!f || !window.SHCat) return;
+      SHCat.abrir(b.getAttribute("data-catadd"), f, { mudou: function (k) { touch(f); save(); SHCat.redesenhar(k, f); }, aviso: msg });
+      return;
+    }
+    if (b.hasAttribute("data-catroll")) {
+      if (!f || !window.SHCat) return; var rk = b.getAttribute("data-catroll"), rr = SHCat.sortear(rk, f);
+      if (!rr) { msg("Todas as entradas do catálogo já estão na ficha."); return; }
+      if (f.cat[rk].length >= 80) { msg("Limite de 80 entradas."); return; }
+      f.cat[rk].push({ i: rr.i, n: "" }); touch(f); save(); SHCat.redesenhar(rk, f); msg("Sorteado: " + rr.nome + ".");
+      return;
+    }
+    if (b.hasAttribute("data-catdel")) {
+      if (!f) return; var cd = b.getAttribute("data-catdel").split(":");
+      f.cat[cd[0]].splice(parseInt(cd[1], 10), 1); touch(f); save(); SHCat.redesenhar(cd[0], f); return;
+    }
+    if (b.hasAttribute("data-copy")) { copyChunk(parseInt(b.getAttribute("data-copy"), 10), b); return; }
+    if (b.hasAttribute("data-add")) {
+      if (!f) return; var k = b.getAttribute("data-add");
+      if (f.l[k].length >= 200) { msg("Limite de 200 linhas."); return; }
+      f.l[k].push({ n: "", d: "", q: 1 });
+      touch(f); save(); $("fx-list-" + k).innerHTML = listRows(f, k);
+      var last = $("fx-list-" + k).querySelector(".fx-row:last-child input"); if (last) last.focus();
+      return;
+    }
+    if (b.hasAttribute("data-del")) {
+      if (!f) return; var d = b.getAttribute("data-del").split(":");
+      f.l[d[0]].splice(parseInt(d[1], 10), 1); touch(f); save(); $("fx-list-" + d[0]).innerHTML = listRows(f, d[0]); return;
+    }
+    switch (b.getAttribute("data-act")) {
+      case "dup": duplicate(); break;
+      case "export": exportOne(); break;
+      case "print": window.print(); break;
+      case "del": remove(b); break;
+      case "lvup": levelUp(); break;
+      case "origin": rerollOrigin(b); break;
+      case "dice": rollFree(); break;
+      case "discord": showDiscord(); break;
+      case "closetxt": $("fxTxtBox").hidden = true; break;
+      case "nophoto": if (f) { f.retrato = ""; touch(f); save(); $("fxPic").innerHTML = "<span>Sem retrato</span>"; b.hidden = true; } break;
+    }
+  });
+  root.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "fxDice") { e.preventDefault(); rollFree(); } });
+  window.addEventListener("beforeprint", function () {
+    Array.prototype.forEach.call(root.querySelectorAll("textarea"), function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; });
+  });
+  window.addEventListener("pagehide", function () { flush(); });
+
+  /* ---------- interface para nuvem.js ---------- */
+  function emUso() { var a = document.activeElement; return !!(a && root.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
+  window.SHFicha = {
+    ATTRS: ATTRS, RACAS: RACAS, blank: blank, normalize: normalize, resMax: resMax, xpNeed: xpNeed, mod: mod, uid: uid, slug: slug, fmt: fmt, esc: esc, clamp: clamp,
+    /* abre uma ficha no editor; hooks: salvar(f) -> Promise, excluir(f), duplicar(f), status(texto) */
+    abrir: function (f, hooks) {
+      state.f = normalize(f); state.f.id = f.id; state.hooks = hooks || {}; state.pendente = false; logRows = [];
+      renderEditor(); window.scrollTo(0, 0);
+    },
+    /* chegou uma versão nova da nuvem: aplica se ninguém estiver digitando */
+    externo: function (f) {
+      if (!state.f || state.f.id !== f.id) return false;
+      if (state.pendente || emUso()) return false;
+      state.f = normalize(f); state.f.id = f.id; renderEditor(); return true;
+    },
+    aplicar: function (f) { if (!state.f) return; clearTimeout(saveTimer); state.pendente = false; state.f = normalize(f); state.f.id = f.id; renderEditor(); },
+    pendente: function () { return state.pendente; },
+    salvarAgora: flush,
+    fechar: function () { flush(); state.f = null; state.hooks = {}; $("fxEditor").innerHTML = ""; setTema(null); },
+    baixar: download, msg: msg
+  };
+})();
