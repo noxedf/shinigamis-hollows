@@ -66,13 +66,13 @@
       }
     },
     holTec: {
-      titulo: "Técnicas Hollow", f1: null, prefixo: "Nº ",
-      dica: "Registre as capacidades que seu Hollow desenvolveu. Requisitos específicos por estágio continuam em definição no Compêndio.",
+      titulo: "Técnicas Hollow", f1: "Categoria", prefixo: "Nº ",
+      dica: "Registre as técnicas que o personagem aprendeu. O cartão mostra os valores do estágio Hollow ou da classificação Arrancar atual.",
       linhas: function () {
-        var grupo = document.querySelector('#p-hollows > .blk[data-t="Habilidades Hollow e Ceros"]');
-        return grupo ? Array.from(grupo.querySelectorAll("[data-hol-tec]"), function (card) {
-          return { i: Number(card.dataset.holTec), nome: card.querySelector("h4").textContent, efeito: card.querySelector("p").textContent,
-            tags: ["Proposta"], icone: '<span class="cat-grau" aria-hidden="true">◆</span>' };
+        return window.SHHollow ? SHHollow.tecnicas.map(function (t) {
+          return { i: t.id, nome: t.nome, sub: t.tipo + " · " + t.acao, f1: t.tipo,
+            tags: [], efeito: t.efeito, desc: t.regra, hollow: t,
+            icone: '<span class="cat-grau" aria-hidden="true">◆</span>' };
         }) : [];
       }
     },
@@ -170,12 +170,33 @@
   }
   function achar(k, i) { var l = linhas(k); return l.por ? l.por[i] : null; }
 
+  function tagsDaFicha(r, f) {
+    if (!r.hollow) return r.tags;
+    var t = r.hollow, g = SHHollow.nivel(t, f);
+    return g ? [SHHollow.nomeGrau(t, g)].concat(t.niveis[g - 1]) : ["Indisponível no estágio atual"];
+  }
+  function motivoHollow(r, f) {
+    if (!SHHollow.nivel(r.hollow, f)) return "Disponível em " + SHHollow.acesso(r.hollow) + ".";
+    if (r.i >= 10 && r.i <= 12 && !tem(f, "holTec", 1)) return "Registre o Cero fundamental antes de aprender a variante.";
+    return "";
+  }
+  function resumoCarac(f, it) {
+    if (!window.SHHollow) return "";
+    var p = SHHollow.progresso(f, it);
+    var gm = ["", " I", " II", " III"];
+    return "Treino" + (p.treino ? gm[p.treino] : " inicial") + " · " +
+      (p.corporal ? "Corporal" + gm[p.corporal] : "Sem aprimoramento corporal") +
+      " · " + (p.bonus ? "+" + p.bonus + " em teste ligado à característica" : "Sem bônus de evolução");
+  }
+
   /* ---------- cartão de um item escolhido (dentro da ficha) ---------- */
   function cartao(k, it, idx, f) {
     var C = CATS[k], r = achar(k, it.i), p = "cat." + k + "." + idx + ".";
     var media = window.SHFicha ? SHFicha.imagemHabilidade(it, p.slice(0, -1)) : "";
     if (!r) return '<article class="cat-it sem"><div class="cat-b"><span class="tag">' + esc(C.prefixo + (C.prefixo === "#" ? pad3(it.i) : it.i)) + '</span><h5>Entrada ' + esc(it.i) + '</h5><p class="fx-hint">Não achei essa entrada no catálogo carregado.</p></div>' +
       '<button type="button" class="fx-x" data-catdel="' + k + ":" + idx + '" aria-label="Remover">×</button>' + media + '</article>';
+    var tags = tagsDaFicha(r, f);
+    var motivo = r.hollow ? motivoHollow(r, f) : "";
     return '<article class="cat-it" style="--c:' + (r.cor || "var(--blood)") + '">' +
       '<div class="cat-ic">' + r.icone + '</div>' +
       '<div class="cat-b"><span class="tag">' + esc(C.prefixo + (C.prefixo === "#" ? pad3(r.i) : r.i)) + (r.sub ? " · " + esc(r.sub) : "") + '</span>' +
@@ -183,9 +204,12 @@
       (C.kido ? '<p class="fx-hint fx-aviso" data-req-kido="' + r.grau + '"' +
         (window.SHFicha && SHFicha.grauDe(f.prof.kido) >= r.grau ? " hidden" : "") +
         '>Esse Kidō requer proficiência de grau ' + r.grau + '.</p>' : "") +
-      (r.tags.length ? '<div class="cat-tags">' + r.tags.map(function (t) { return "<i>" + esc(t) + "</i>"; }).join("") + "</div>" : "") +
+      (tags.length ? '<div class="cat-tags">' + tags.map(function (t) { return "<i>" + esc(t) + "</i>"; }).join("") + "</div>" : "") +
+      (motivo ? '<p class="fx-hint fx-aviso">' + esc(motivo) + "</p>" : "") +
       (r.efeito ? '<p class="cat-ef">' + esc(r.efeito) + "</p>" : "") +
       ((r.desc || r.extra) ? '<details class="cat-d"><summary>Descrição completa</summary>' + (r.desc ? "<p>" + esc(r.desc) + "</p>" : "") + (r.extra ? '<p class="fx-hint">' + esc(r.extra) + "</p>" : "") + "</details>" : "") +
+      (k === "tr" ? '<label class="fx-f cat-n"><span>Marcas de treino (0–6)</span><input type="number" inputmode="numeric" min="0" max="6" data-min="0" data-max="6" data-t="n" data-b="' +
+        p + 'treino" value="' + (it.treino || 0) + '"></label><p class="fx-hint" data-resumo-carac="' + idx + '">' + esc(resumoCarac(f, it)) + '</p>' : "") +
       '<label class="fx-f cat-n"><span>Anotação</span><input type="text" data-b="' + p + 'n" data-t="s" value="' + esc(it.n) + '" maxlength="300" placeholder="Seu uso, restrições, observações do mestre"></label></div>' +
       '<button type="button" class="fx-x" data-catdel="' + k + ":" + idx + '" aria-label="Remover ' + esc(r.nome) + '">×</button>' + media + '</article>';
   }
@@ -235,7 +259,9 @@
     return a.map(function (it) {
       var r = achar(k, it.i), C = CATS[k];
       if (!r) return "➤ " + C.prefixo + it.i;
-      return "➤ " + C.prefixo + (C.prefixo === "#" ? pad3(r.i) : r.i) + " " + r.nome + (r.sub ? " (" + r.sub + ")" : "") + (r.efeito ? " — " + r.efeito : "") + (it.n ? " [" + it.n + "]" : "");
+      var parametros = r.hollow ? " [" + tagsDaFicha(r, f).join(" · ") + "]" :
+        k === "tr" && window.SHHollow ? " [" + resumoCarac(f, it) + "]" : "";
+      return "➤ " + C.prefixo + (C.prefixo === "#" ? pad3(r.i) : r.i) + " " + r.nome + (r.sub ? " (" + r.sub + ")" : "") + parametros + (r.efeito ? " — " + r.efeito : "") + (it.n ? " [" + it.n + "]" : "");
     }).join("\n");
   }
 
@@ -246,6 +272,7 @@
     var a = f.cat[k], C = CATS[k];
     if (k === "an" && f.d.qn.nat !== "Anômalo") return "Selecione a natureza Anômalo para registrar anomalias.";
     if (a.length >= (C.limite || 80)) return "Limite de " + (C.limite || 80) + " entradas atingido.";
+    if (entrada && entrada.hollow) return motivoHollow(entrada, f);
     if (entrada && entrada.grau && window.SHFicha && SHFicha.grauDe(f.prof[entrada.prof || k]) < entrada.grau) {
       return (C.kido ? "Exige proficiência em Kidō de grau " : "Esta técnica exige proficiência de grau ") + entrada.grau + ".";
     }
@@ -344,9 +371,10 @@
     $("catCnt").textContent = r.length + " de " + l.length + " · " + (est.f.cat[est.k] || []).length + " na ficha";
     box.innerHTML = r.slice(0, est.ate).map(function (x) {
       var on = tem(est.f, est.k, x.i), motivo = on ? "" : motivoAdicionar(est.k, est.f, x);
+      var tags = tagsDaFicha(x, est.f);
       return '<article class="cat-r' + (on ? " on" : "") + '" data-i="' + x.i + '" style="--c:' + (x.cor || "var(--blood)") + '"><div class="cat-ic">' + x.icone + '</div><div class="cat-b">' +
         '<span class="tag">' + esc(C.prefixo + (C.prefixo === "#" ? pad3(x.i) : x.i)) + (x.sub ? " · " + esc(x.sub) : "") + "</span><h5>" + esc(x.nome) + "</h5>" +
-        (x.tags.length ? '<div class="cat-tags">' + x.tags.map(function (t) { return "<i>" + esc(t) + "</i>"; }).join("") + "</div>" : "") +
+        (tags.length ? '<div class="cat-tags">' + tags.map(function (t) { return "<i>" + esc(t) + "</i>"; }).join("") + "</div>" : "") +
         (x.efeito ? '<p class="cat-ef">' + esc(x.efeito) + "</p>" : "") +
         ((x.desc || x.extra) ? '<details class="cat-d"><summary>Descrição completa</summary>' + (x.desc ? "<p>" + esc(x.desc) + "</p>" : "") + (x.extra ? '<p class="fx-hint">' + esc(x.extra) + "</p>" : "") + "</details>" : "") +
         (motivo ? '<p class="fx-hint">' + esc(motivo) + '</p>' : "") +
@@ -355,5 +383,6 @@
     if (manter) box.scrollTop = st;
   }
 
-  window.SHCat = { CATS: CATS, ORDEM: ORDEM, linhas: linhas, achar: achar, secao: secao, lista: lista, redesenhar: redesenhar, texto: texto, sortearOrigem: sortearOrigem, abrir: abrir, fechar: fechar, tem: tem, limpar: function () { cache = {}; } };
+  window.SHCat = { CATS: CATS, ORDEM: ORDEM, linhas: linhas, achar: achar, secao: secao, lista: lista, redesenhar: redesenhar, texto: texto,
+    resumoCarac: resumoCarac, sortearOrigem: sortearOrigem, abrir: abrir, fechar: fechar, tem: tem, limpar: function () { cache = {}; } };
 })();

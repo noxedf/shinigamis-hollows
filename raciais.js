@@ -16,6 +16,7 @@
     vaiz: ["shinigamis", "Vaizards"], shunk: ["shinigamis", "Shunkō"],
     shinRac: ["shinigamis", "Habilidades raciais Shinigami"],
     holHab: ["hollows", "Habilidades Hollow e Ceros"], holConsumo: ["hollows", "Consumo de almas"],
+    holCarac: ["hollows", "Aprimoramento das características"],
     arr: ["hollows", "Arrancars"], ress: ["hollows", "Progressão Hollow e Arrancar"],
     fb: ["fullbringers", "Fullbring e âncora"], fbProg: ["fullbringers", "Progressão"],
     fbTrans: ["fullbringers", "Transferência Anímica"], fbUso: ["fullbringers", "Resolução das técnicas Fullbring"]

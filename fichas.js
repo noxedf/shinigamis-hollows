@@ -188,7 +188,8 @@
       attrs: at,
       res: { hp: { a: origin.hp, m: origin.hp }, rei: { a: 55 + origin.values.esp * 5, m: null }, con: { a: 0, m: 0 } },
       prof: { zanjutsu: 0, hakuda: 0, hoho: 0, kido: 0 },
-      d: d, l: l, cat: novoCat(), catArquivo: { tr: [], an: [] }, imgs: [], notas: "", criado: Date.now(), atualizado: Date.now()
+      d: d, l: l, cat: novoCat(), catArquivo: { tr: [], an: [] },
+      evolCarac: [{ i: 0, n: "" }, { i: 0, n: "" }, { i: 0, n: "" }], imgs: [], notas: "", criado: Date.now(), atualizado: Date.now()
     };
   }
   function novoCat() { var c = {}; CATCH.forEach(function (k) { c[k] = []; }); return c; }
@@ -257,6 +258,7 @@
         if (!(i >= 1 && i <= 9999) || seen[i] || f.cat[k].length >= 80) return;
         seen[i] = 1;
         var item = { i: i, n: str(r.n, 300) };
+        if (k === "tr") item.treino = clamp(r.treino, 0, 6);
         copiarImagem(item, r);
         var excedeu = (k === "tr" || k === "an") && f.cat[k].length >= 3;
         var raridade = k === "an" && i >= 106 && f.cat.an.some(function (a) { return a.i >= 106; });
@@ -273,6 +275,13 @@
         copiarImagem(item, r);
         f.catArquivo[k].push(item);
       });
+    });
+    f.evolCarac.forEach(function (e, i) {
+      var s = Array.isArray(src.evolCarac) && src.evolCarac[i];
+      if (!s) return;
+      var id = parseInt(s.i, 10);
+      if (f.cat.tr.some(function (r) { return r.i === id; })) e.i = id;
+      e.n = str(s.n, 160);
     });
     migrar(f, src);
     f.criado = typeof src.criado === "number" ? src.criado : Date.now();
@@ -608,6 +617,33 @@
       (legado && f.l[legado].length ? listaHtml(legado, f, "Registros antigos · " + LISTAS[legado][0]) : "");
   }
 
+  function evolCaracHtml(f) {
+    if (!window.SHHollow || !window.SHCat) return "";
+    var alcance = SHHollow.totalMarcos(f);
+    var escolha = f.cat.tr.length;
+    if (!alcance) return '<p class="fx-hint">O primeiro aprimoramento corporal fica disponível ao alcançar Gillian.</p>';
+    if (!escolha) return '<p class="fx-hint">Registre as características para escolher as mudanças físicas da evolução.</p>';
+    return '<div class="fx-grid fx-subgrid">' + SHHollow.marcos.slice(0, alcance).map(function (nome, i) {
+      var e = f.evolCarac[i], path = "evolCarac." + i + ".";
+      var selecao = '<option value="0">Escolha a característica</option>' + f.cat.tr.map(function (r) {
+        var t = SHCat.achar("tr", r.i);
+        return '<option value="' + r.i + '"' + (e.i === r.i ? " selected" : "") + '>' + esc(t ? t.nome : "#" + r.i) + '</option>';
+      }).join("");
+      return '<div class="fx-prof"><label class="fx-f"><span>Evolução para ' + esc(nome) + '</span>' +
+        '<select data-b="' + path + 'i" data-t="n" data-min="0" data-max="250">' + selecao + "</select></label>" +
+        inpT(path + "n", e.n, "Mudança física ou espiritual") + "</div>";
+    }).join("") + "</div>";
+  }
+  function atualizarEvolCarac(f) {
+    var painel = $("fxEvolCarac");
+    if (painel) painel.innerHTML = evolCaracHtml(f);
+  }
+  function limparEscolhasCarac(f) {
+    f.evolCarac.forEach(function (e) {
+      if (e.i && !f.cat.tr.some(function (r) { return r.i === e.i; })) { e.i = 0; e.n = ""; }
+    });
+  }
+
   function kidoHtml(f) {
     return '<section class="fx-sec fx-kido"><h4 class="st">Kidō</h4>' +
       '<p class="fx-hint">Shinigamis, Hollows e Arrancars, Quincys e Fullbringers podem aprender Hadō, Bakudō e Kaidō. ' +
@@ -627,7 +663,10 @@
           '</div><dl class="fx-resumo-racial" data-resumo-racial="artes" hidden></dl><p class="fx-hint">O grau (0 a 6) vem do XP acumulado: 100, 300, 700, 1.400, 2.500 e 4.000. A proficiência não concede pontos de atributo.</p></section>';
       } else if (s.indexOf("C:") === 0) {
         var ck = s.slice(2);
-        h += catalogoHtml(ck, f, ck === "holTec" && window.SHRacial ? SHRacial.guia("holHab") : "");
+        var extra = ck === "holTec" && window.SHRacial ? SHRacial.guia("holHab") : "";
+        if (ck === "tr") extra = '<h5>Aprimoramentos corporais</h5><div id="fxEvolCarac">' + evolCaracHtml(f) + '</div>' +
+          (window.SHRacial ? SHRacial.guia("holCarac") : "");
+        h += catalogoHtml(ck, f, extra);
       } else if (s.indexOf("R:") === 0) {
         var regra = s.slice(2);
         if (window.SHRacial) h += '<section class="fx-sec"><h4 class="st">' + esc(TITULOS_GUIAS[regra]) + '</h4>' + SHRacial.guia(regra) + '</section>';
@@ -828,6 +867,12 @@
     root.querySelectorAll("[data-req-kido]").forEach(function (el) {
       el.hidden = grauKido >= Number(el.dataset.reqKido);
     });
+    if (window.SHCat) root.querySelectorAll("[data-resumo-carac]").forEach(function (el) {
+      var item = f.cat.tr[Number(el.dataset.resumoCarac)];
+      if (!item) return;
+      var resumo = SHCat.resumoCarac(f, item);
+      if (el.textContent !== resumo) el.textContent = resumo;
+    });
     var aspecto = $("fxAsp");
     if (aspecto && window.SHAsp && aspecto.dataset.nome !== f.d.hol.aspecto) {
       aspecto.dataset.nome = f.d.hol.aspecto;
@@ -871,6 +916,12 @@
       var legado = LEGADO[k];
       if (window.SHCat) sec.push(H(SHCat.CATS[k].titulo.toUpperCase()) + "\n\n" + SHCat.texto(k, f));
       if (legado && f.l[legado].length) sec.push(H("REGISTROS ANTIGOS · " + LISTAS[legado][0].toUpperCase()) + "\n\n" + items(legado));
+      if (k !== "tr" || !window.SHHollow || !window.SHCat) return;
+      var mudancas = f.evolCarac.slice(0, SHHollow.totalMarcos(f)).map(function (e, i) {
+        var t = e.i && SHCat.achar("tr", e.i);
+        return t ? "➤ " + SHHollow.marcos[i] + " · " + t.nome + (e.n ? " — " + e.n : "") : "";
+      }).filter(Boolean);
+      if (mudancas.length) sec.push(H("APRIMORAMENTOS CORPORAIS") + "\n\n" + mudancas.join("\n"));
     }
     ATTRS.forEach(function (a) { soma += f.attrs[a[0]].b; });
     var disp = f.ptsIni + 3 * (f.nivel - 1) - soma;
@@ -1085,6 +1136,10 @@
       else { renderEditor(); return; }
     }
     if (p === "d.hol.estagio") galRefresh(true);
+    if (window.SHCat && (p === "d.hol.estagio" || p === "d.arr.classif")) {
+      SHCat.redesenhar("holTec", f);
+      atualizarEvolCarac(f);
+    }
     derive();
   });
   root.addEventListener("change", function (e) {
@@ -1131,19 +1186,25 @@
     }
     if (b.hasAttribute("data-catadd")) {
       if (!f || !window.SHCat) return;
-      SHCat.abrir(b.getAttribute("data-catadd"), f, { mudou: function (k) { touch(f); save(); SHCat.redesenhar(k, f); setT("galInfo", galInfo(f)); derive(); } });
+      SHCat.abrir(b.getAttribute("data-catadd"), f, { mudou: function (k) {
+        if (k === "tr") { limparEscolhasCarac(f); atualizarEvolCarac(f); }
+        touch(f); save(); SHCat.redesenhar(k, f); setT("galInfo", galInfo(f)); derive();
+      } });
       return;
     }
     if (b.hasAttribute("data-catroll")) {
       if (!f || !window.SHCat) return;
       var rk = b.getAttribute("data-catroll"), rr = SHCat.sortearOrigem(rk, f);
       if (!rr) { msg("Nenhum sorteio disponível para este catálogo."); return; }
+      if (rk === "tr") atualizarEvolCarac(f);
       touch(f); save(); SHCat.redesenhar(rk, f); derive(); msg(rr);
       return;
     }
     if (b.hasAttribute("data-catdel")) {
       if (!f) return; var cd = b.getAttribute("data-catdel").split(":");
-      f.cat[cd[0]].splice(parseInt(cd[1], 10), 1); touch(f); save(); SHCat.redesenhar(cd[0], f); setT("galInfo", galInfo(f)); derive(); return;
+      f.cat[cd[0]].splice(parseInt(cd[1], 10), 1);
+      if (cd[0] === "tr") { limparEscolhasCarac(f); atualizarEvolCarac(f); }
+      touch(f); save(); SHCat.redesenhar(cd[0], f); setT("galInfo", galInfo(f)); derive(); return;
     }
     if (b.hasAttribute("data-copy")) { copyChunk(parseInt(b.getAttribute("data-copy"), 10), b); return; }
     if (b.hasAttribute("data-add")) {

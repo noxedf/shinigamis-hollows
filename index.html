@@ -572,6 +572,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
 <link rel="stylesheet" href="design.css?v=3">
 <link rel="stylesheet" href="ficha.css?v=8">
 <script src="kido.js"></script>
+<script src="hollow.js?v=3"></script>
 <script src="icones.js"></script>
 <script src="icones-quincy.js"></script>
 </head>
@@ -1350,6 +1351,8 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
       <div class="card"><span class="tag">Ação</span><h4>De Suporte</h4><p>Tarefas auxiliares rápidas: usar item, trocar arma, dar ordem curta, ativar suporte ou cura, ou fazer um teste simples aprovado pelo mestre.</p></div>
     </div>
     <h4 class="st">Reações e conversão de ações</h4><ul class="plain"><li>A Reação pode ser usada quando o gatilho de uma defesa ou habilidade permitir.</li><li>A Principal pode ser convertida em Movimento ou Suporte; Movimento pode virar Suporte. Não há conversão inversa nem conversão de Reação.</li></ul>
+    <h4 class="st">Liberação de ataque preparado</h4>
+    <p>A Ação de Suporte só pode causar dano ao liberar um ataque preparado previamente, quando a regra da habilidade autorizar essa liberação. A preparação já deve estar concluída, e o Suporte resolve apenas a ação preparada. Cada preparação permite uma única liberação.</p>
     <h4 class="st">Ordem de resolução no início do turno <span class="badge b-prop">Proposta</span></h4><p>Condições, pagamento de sustentação, encerramento de efeitos não pagos, recuperação passiva, outros efeitos de início e, por fim, ações.</p>
     <h4 class="st">Transferência da Ação de Suporte</h4>
     <p>Um personagem pode transferir sua Ação de Suporte a um aliado jogador ou NPC amigável. O aliado faz uma Ação de Suporte adicional no próprio turno ou imediatamente, conforme decisão do mestre. NPCs inimigos também podem usar essa coordenação.</p>
@@ -1524,14 +1527,11 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
   </div>
 
   <div class="blk" data-t="Habilidades">
-    <p class="ref">§ 8 · Habilidades</p>
-    <h3 class="bt">Habilidades raciais <span class="badge b-def">Regra geral</span><span class="badge b-todo">Por estágio pendente</span></h3>
-    <h4 class="st">Habilidades raciais por estágio</h4>
+    <p class="ref">Hollows e Arrancars · Disponibilidade racial</p>
+    <h3 class="bt">Habilidades raciais por estágio</h3>
+    <p>O estágio permite aprender as técnicas indicadas na tabela. O personagem desenvolve cada uma com treino ou em jogo. Quando evolui, as técnicas que já conhece passam ao grau da nova coluna. Ao virar Arrancar, use a coluna da sua classificação, determinada pelo estágio de origem. A Ressurreição e a Segunda Etapa só alteram uma técnica quando a regra dela indicar.</p>
+    <p class="small">I, II e III são graus de desenvolvimento da técnica racial. O travessão indica capacidade indisponível. As técnicas com condições próprias ainda exigem os pré-requisitos dos cartões.</p>
     <div class="scroll"><table id="hAbTable"></table></div>
-    <div class="note">A maioria dessas habilidades só fica disponível depois de ultrapassar o estágio de Gillian, isto é, a partir de Adjuchas. Isso não significa que todas sejam exclusivas de Adjuchas ou Vasto Lorde.</div>
-    <h4 class="st">Habilidades especiais <span class="badge b-todo">Pendente</span></h4>
-    <p class="small">Organização inicial. Efeitos, requisitos e custos ainda precisam ser desenvolvidos.</p>
-    <div class="chips" id="hSpecial"></div>
   </div>
 
   <div class="blk" data-t="250 características">
@@ -1564,6 +1564,25 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     </div>
     <p class="small" id="tCount"></p>
     <div class="grid" id="tList"></div>
+  </div>
+
+  <div class="blk" data-t="Aprimoramento das características">
+    <p class="ref">Hollows e Arrancars · Desenvolvimento racial</p>
+    <h3 class="bt">Treino e evolução corporal</h3>
+    <p>As três características de criação têm progressões próprias. Cada uma pode ser treinada em qualquer estágio, inclusive depois de virar Arrancar. Chegar a Gillian, Adjuchas ou Vasto Lorde permite aprimorar uma característica junto com a forma do Hollow.</p>
+    <h4 class="st" data-open>Treinamento</h4>
+    <p>Registre uma marca na característica usada quando um treino relevante, uma aplicação sob pressão ou uma descoberta em jogo demonstrar aprendizado. O mestre valida a marca. Repetir a mesma tarefa sem desafio novo não gera marcas. Cada característica registra suas próprias marcas, até seis, separadas do XP Hollow e do XP Espiritual.</p>
+    <div class="scroll"><table><thead><tr><th>Marcas na característica</th><th>Domínio</th><th>Bônus em teste diretamente ligado a ela</th></tr></thead>
+      <tbody><tr><td>0–2</td><td>Inicial</td><td>—</td></tr><tr><td>3–5</td><td>Treino I</td><td>+1</td></tr><tr><td>6</td><td>Treino II</td><td>+2</td></tr></tbody>
+    </table></div>
+    <p>Ao alcançar um grau de treino, registre uma aplicação mais precisa dentro da capacidade existente. Quando o efeito básico for passivo, jogador e mestre podem identificar um teste que se beneficia dele em uma situação concreta. Por exemplo, quem tem Carapaça Reforçada pode aprender a usar o peso da carapaça num teste para se firmar ao bloquear. O bônus se aplica quando a característica realmente contribui para a ação.</p>
+    <h4 class="st">Aprimoramento corporal</h4>
+    <p>Ao alcançar cada um dos três marcos de evolução, escolha uma característica e descreva com o mestre o que mudou no corpo ou na forma espiritual. A escolha pode fortalecer a mesma característica de novo ou distribuir os aprimoramentos entre as três. A mudança física permite registrar uma aplicação nova e limitada, coerente com a anatomia e com o efeito original. Defina o gatilho e os limites antes de usar essa aplicação na mesa.</p>
+    <div class="scroll"><table><thead><tr><th>Marcos investidos na mesma característica</th><th>Aprimoramento</th><th>Bônus em teste diretamente ligado a ela</th></tr></thead>
+      <tbody><tr><td>1</td><td>Corporal I</td><td>+3</td></tr><tr><td>2</td><td>Corporal II</td><td>+4</td></tr><tr><td>3</td><td>Corporal III</td><td>+5</td></tr></tbody>
+    </table></div>
+    <p><b>Exemplo.</b> Um Hollow treina a Carapaça Reforçada até Treino II e recebe +2 no teste de bloqueio em que usa a carapaça. Ao virar Gillian, escolhe fortalecê-la: placas passam a proteger as articulações e o mestre aprova uma aplicação nova, usar as placas para se firmar contra deslocamento forçado. Nos testes em que a carapaça ajuda, o bônus sobe para +3. O personagem conserva o treino, mas usa apenas o maior bônus no teste.</p>
+    <div class="note">A predominância vale quando várias fontes melhoram o mesmo teste. Os bônus desta seção entram na rolagem pertinente e não aumentam atributos permanentes, HP máximo ou Reiatsu máxima. Ao virar Arrancar, o personagem conserva o treino e os aprimoramentos adquiridos até seu estágio de origem, sem ganhar um marco extra pela transformação.</div>
   </div>
 
   <div class="blk" data-t="Evolução e XP">
@@ -1629,27 +1648,14 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
   </div>
 
   <div class="blk" data-t="Habilidades Hollow e Ceros">
-    <p class="ref">Adições 08/12/2026 · Habilidades</p>
-    <h3 class="bt">Habilidades Hollow e Ceros <span class="badge b-prop">Proposta</span><span class="badge b-todo">Regras pendentes</span></h3>
-    <p>Habilidades universais a desenvolver por estágio: <b>Cero</b>, <b>Bala</b>, <b>Hierro</b>, <b>Sonído</b>, <b>Pesquisa</b>, <b>Garganta</b>, <b>consumo de almas</b> e <b>regeneração de alta velocidade</b>. <b>Negación</b> e <b>Caja Negación</b> ainda precisam de regras.</p>
-    <h4 class="st" data-open>Fundamentos e aplicações</h4><div class="grid">
-<div class="card" data-hol-tec="1"><h4>Cero</h4><p>Condensa Reiatsu em uma descarga ofensiva de energia. Variantes alteram potência, forma ou aplicação; requisitos e dano dependem do estágio e da técnica.</p></div>
-<div class="card" data-hol-tec="2"><h4>Bala</h4><p>Manifestação compacta de energia ofensiva, orientada à rapidez de execução. Não concede acerto ou ataque adicional automaticamente.</p></div>
-<div class="card" data-hol-tec="3"><h4>Hierro</h4><p>Densifica a superfície espiritual do corpo para suportar impactos. Seu domínio representa proteção, não invulnerabilidade; valor de redução pendente.</p></div>
-<div class="card" data-hol-tec="4"><h4>Sonído</h4><p>Deslocamento espiritual veloz destinado ao reposicionamento, aproximação ou evasão. Distância, ação e custos aguardam definição por estágio.</p></div>
-<div class="card" data-hol-tec="5"><h4>Pesquisa</h4><p>Sensibilidade à energia espiritual presente no ambiente. Permite localizar ou analisar presenças perceptíveis conforme as condições de detecção.</p></div>
-<div class="card" data-hol-tec="6"><h4>Garganta</h4><p>Abertura de uma passagem entre espaços espirituais. Requisitos, alcance e condições de travessia ainda serão definidos.</p></div>
-<div class="card" data-hol-tec="7"><h4>Regeneração de alta velocidade</h4><p>Reconstrói danos por meio da energia do Hollow quando a capacidade está disponível. Limites e custos por estágio permanecem pendentes.</p></div>
-<div class="card" data-hol-tec="8"><h4>Negación e Caja Negación</h4><p>Manifestações especiais de isolamento espiritual. O funcionamento mecânico, os alvos permitidos e a duração ainda não foram finalizados.</p></div>
-</div>
-    <h4 class="st">Famílias de Cero</h4><div class="scroll"><table><thead><tr><th>Manifestação</th><th>Conceito</th></tr></thead><tbody><tr><td>Fundamental</td><td>Descarga de energia espiritual que serve de base às demais manifestações.</td></tr><tr><td>Gran Rey</td><td>Uma expressão excepcional de potência; sua liberação exige condições próprias ainda a definir.</td></tr><tr><td>Oscuras</td><td>Manifestação de energia intensificada ligada ao poder liberado.</td></tr><tr><td>Doble</td><td>Forma baseada na interação e devolução de energia ofensiva; resolução pendente.</td></tr><tr><td>Sincrético</td><td>Variação proposta pelo RPG para combinar manifestações compatíveis, sujeita ao balanceamento.</td></tr><tr><td>Personalizado</td><td>Adaptação da descarga às características e à identidade do Hollow, construída com o mestre.</td></tr></tbody></table></div><p class="small">Os conceitos são descritivos; dano, custo, requisitos e resolução não foram definidos.</p>
-    <p>O Vasto Lorde deve ter um caminho próprio de aprimoramento por XP Hollow, ainda pendente.</p>
-    <h4 class="st">Limites</h4>
-    <ul class="plain">
-      <li>As técnicas Hollow respeitam as <a href="#regras">regras universais de bônus, ações e recuperação</a>.</li>
-      <li>Todas as características têm a mesma chance de sair.</li>
-      <li>Combinações são permitidas a todos. A característica 250 precisa de revisão.</li>
-    </ul>
+    <p class="ref">Hollows e Arrancars · Regras de mesa</p>
+    <h3 class="bt">Hierro, Sonído, Ceros e outras técnicas</h3>
+    <p>O custo em Reiatsu é pago na ativação. Compare a técnica com a CCS do personagem nesse instante. Efeitos com CC indicada ocupam esse espaço até terminar. Só há gasto de Reiatsu por turno quando a técnica indicar sustentação paga. As regras gerais de defesa e predominância continuam aplicáveis.</p>
+    <div class="note"><b>Exemplo.</b> Um Adjuchas com Sonído I gasta 10 Reiatsu e usa 1 CCS para percorrer até 10 m na Ação de Movimento. Se sofrer um ataque depois, pode usar Hierro I, desde que tenha aprendido a técnica e ainda tenha Reação. A redução será de 15% se o dano for físico direto.</div>
+    <h4 class="st" data-open>Custos, alcance e resolução</h4>
+    <div class="grid" id="hollowTecnicas"></div>
+    <h4 class="st">Cero personalizado e sincrético</h4>
+    <p>Use um Cero aprendido como base e mantenha seus custo, dano e peso. O jogador descreve a aparência combinando a descarga com suas características. Se a variação mudar alcance, alvos, área ou efeito, o mestre precisa aprovar a ficha da variante antes de usá-la. Combinar características não concede um Cero adicional na mesma ação.</p>
   </div>
 
   <div class="blk" data-t="Arrancars">
@@ -1681,19 +1687,19 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <div class="scroll"><table id="parTable"></table></div>
     <p class="small" style="margin-top:.6rem">O funcionamento não precisa ser idêntico.</p>
     <h4 class="st">O que o Hollow perde e ganha ao virar Arrancar <span class="badge b-todo">Pendente</span></h4>
-    <p class="small">A progressão das características e a origem da Ressurreição estão propostas nos blocos abaixo. A árvore completa de habilidades, o domínio da Ressurreição e a Segunda Etapa ainda precisam ser desenvolvidos.</p>
+    <p class="small">As características treinadas e aprimoradas acompanham o personagem ao virar Arrancar. A tabela de habilidades raciais indica o que cada classificação pode aprender. O domínio próprio da Ressurreição, além das técnicas raciais, continua em desenvolvimento.</p>
   </div>
 
   <div class="blk" data-t="Progressão Hollow e Arrancar">
     <p class="ref">Adições 08/12/2026 · Progressão</p>
     <h3 class="bt">Progressão de Hollow a Arrancar <span class="badge b-prop">Proposta</span></h3>
-    <p>As três características sorteadas são <b>permanentes</b> e <b>não são sorteadas de novo</b> ao virar Arrancar. O que muda ao longo da evolução é o grau em que elas se manifestam.</p>
+    <p>As três características sorteadas são permanentes. O treino e as mudanças corporais são registrados em Aprimoramento das características e acompanham o personagem ao virar Arrancar.</p>
     <h4 class="st">Manifestação por estágio</h4>
-    <div class="scroll"><table><tr><th>Estágio</th><th>Manifestação das características</th></tr><tr><td>Hollow comum</td><td>Básica</td></tr><tr><td>Gillian</td><td>Fortalecida</td></tr><tr><td>Adjuchas</td><td>Especializada</td></tr><tr><td>Vasto Lorde</td><td>Avançada</td></tr><tr><td>Arrancar selado</td><td>Parcial</td></tr><tr><td>Ressurreição</td><td>Potencializada</td></tr><tr><td>Segunda Etapa</td><td>Superior</td></tr></table></div>
+    <div class="scroll"><table><tr><th>Estágio</th><th>Manifestação das características</th></tr><tr><td>Hollow comum</td><td>Básica</td></tr><tr><td>Gillian</td><td>Fortalecida</td></tr><tr><td>Adjuchas</td><td>Especializada</td></tr><tr><td>Vasto Lorde</td><td>Avançada</td></tr><tr><td>Arrancar selado</td><td>Conforme a anatomia atual e os aprimoramentos adquiridos</td></tr><tr><td>Ressurreição</td><td>Manifesta os traços incorporados à liberação</td></tr><tr><td>Segunda Etapa</td><td>Aprofunda os traços incorporados à Ressurreição</td></tr></table></div>
     <h4 class="st">Ressurreição e Segunda Etapa</h4>
     <p>A Ressurreição é adquirida ao tornar-se Arrancar e deriva dos poderes anteriores do Hollow, selados parcialmente na Zanpakutō. As <b>três características</b>, o <b>estágio de origem</b>, o <b>Aspecto da Morte</b>, a <b>forma original</b> e as <b>experiências</b> do personagem orientam a liberação. Não se sorteiam poderes novos.</p>
     <p>A <b>Segunda Etapa</b> é um aprofundamento narrativo da Ressurreição, com aprimoramento e combinação dos poderes que o Arrancar já tem.</p>
-    <div class="note warn">Custos, CDs, dano, duração e progressão individual de cada característica continuam pendentes. As propostas numéricas ainda não foram balanceadas em campanha.</div>
+    <div class="note warn">Custos, CDs, dano e duração de manifestações próprias ainda dependem da técnica. Os bônus de treino e aprimoramento corporal precisam de teste em campanha.</div>
   </div>
 
 
@@ -2885,15 +2891,24 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
   table("arrancarTable", ["Estágio anterior", "Classificação de Arrancar"], [["Menos Grande / Gillian", "Menoscar — a primeira grande evolução Hollow assume uma nova identidade como Arrancar."], ["Adjuchas", "Adjuchcar — preserva a natureza especializada de sua origem em uma forma espiritual renovada."], ["Vasto Lorde", "Vastocar — carrega a essência do ápice evolutivo Hollow em sua existência como Arrancar."]]);
   table("resTable", ["Etapa", "Descrição"], [["Forma selada", "O poder original do Hollow repousa selado na Zanpakutō do Arrancar, aguardando sua liberação."], ["Primeira Ressurreição", "A Ressurreição manifesta a essência original do Hollow, revelando e potencializando suas características e poderes próprios."], ["Segunda Etapa da Ressurreição", "Uma liberação excepcional que aprofunda a expressão da Ressurreição, refinando e combinando os poderes originais mediante desenvolvimento narrativo."]]);
   table("parTable", ["Shinigami", "Arrancar"], [["Forma selada", "Forma selada"], ["Shikai", "Primeira Ressurreição"], ["Bankai", "Segunda Etapa"]]);
-  table("hAbTable", ["Habilidade", "Disponibilidade discutida"], [["Hierro", "Depende do estágio e do desenvolvimento."], ["Cero", "Desbloqueado em estágios superiores."], ["Sonído", "Depende do estágio e do treinamento."], ["Pesquisa", "Capacidade natural, aprimorável com treinamento."]]);
-  $("hSpecial").innerHTML = ["Regeneração acelerada", "Técnicas especiais de Cero", "Manipulação de energia espiritual", "Habilidades particulares", "Poderes exclusivos de Arrancars"].map(function (t) { return '<span class="chip">' + t + "</span>"; }).join("");
+  var hollow = window.SHHollow;
+  table("hAbTable", ["Técnica"].concat(hollow.perfis), hollow.tecnicas.map(function (t) {
+    return [t.nome].concat(t.acesso.map(function (g) { return g ? (t.niveis.length === 1 ? "Sim" : ["", "I", "II", "III"][g]) : "—"; }));
+  }));
+  $("hollowTecnicas").innerHTML = hollow.tecnicas.map(function (t) {
+    return '<article class="card" data-hol-tec="' + t.id + '"><span class="tag">' + esc(t.tipo + " · " + t.acao) + '</span><h4>' +
+      esc(t.nome) + "</h4><p>" + esc(t.efeito) + "</p><p>" + esc(t.regra) + '</p><ul class="plain">' +
+      t.niveis.map(function (n, i) {
+        return "<li><b>" + esc(hollow.nomeGrau(t, i + 1)) + "</b> · " + esc(n.join(" · ")) + "</li>";
+      }).join("") + "</ul></article>";
+  }).join("");
   $("soulCats").innerHTML = ["Almas humanas comuns", "Humanos espiritualmente despertos, sem serem Quincy ou Fullbringer", "Almas de Shinigamis", "Almas de Quincys", "Almas de Fullbringers", "Almas de Hollows"].map(function (t, i) { return '<span class="chip"><b>' + (i + 1) + "</b>" + esc(t) + "</span>"; }).join("");
   table("racialTable", ["Categoria", "Escopo a desenvolver"], [
     ["Quincy", "Página Quincys completa em entradas (17 capítulos raciais, 100 Gintō, 150 anomalias), mas como versão de trabalho: CDs, PD, estágios de Schrift, reativação do Vollständig e equivalência de projéteis seguem pendentes."],
     ["Fullbringer", "Funcionamento do Fullbring, desenvolvimento e progressão."],
     ["Vaizard", "Proposta escrita na página Shinigamis; custos, CDs e balanceamento pendentes."],
     ["Arrancar", "Habilidades por estágio, regras de Negación e domínio da Ressurreição e da Segunda Etapa (progressão já proposta)."],
-    ["Hollow", "Catálogo e custos das melhorias de Vasto Lorde e disponibilidade individual das habilidades por estágio."]
+    ["Hollow", "Catálogo e custos das melhorias por XP de Vasto Lorde."]
   ]);
 
   var ASP = [
@@ -2957,8 +2972,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
     "Aspectos da Morte: confirmar a direção da transferência de dano de Sacrifício, o atributo elegível de Ganância e o alcance da Negação do Vazio.",
     "Definir as habilidades raciais dos Shinigamis (seis categorias propostas) e os requisitos de domínio das técnicas.",
     "Decidir se bônus semelhantes das características Hollow podem se acumular (a proposta atual diz que não acumulam automaticamente).",
-    "Definir quais habilidades Hollow ficam disponíveis em cada estágio, respeitando a regra geral de que a maioria surge após Gillian.",
-    "Desenvolver as habilidades universais Hollow por estágio (Cero, Bala, Hierro, Sonído, Pesquisa, Garganta), as regras de Negación e Caja Negación e o caminho de aprimoramento do Vasto Lorde.",
+    "Testar em campanha a escala das técnicas raciais Hollow e Arrancar por estágio.",
     "Revisar as 250 características Hollow, incluindo efeitos, custos, CDs, dano, duração e duplicidades, e a característica 250.",
     "Desenvolver os sistemas de Quincy e Fullbringer e balancear a proposta dos Vaizards.",
     "Confirmar Velocidade na Esquiva e Resistência no Bloqueio.",
@@ -3009,9 +3023,9 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
     ["Arrancar mantém o consumo, mas não progride principalmente por ele", "Definido", "d"],
     ["Ressurreição obtida ao virar Arrancar", "Definido", "d"],
     ["Segunda Etapa é potencial de todos, muito difícil e conduzida pelo mestre", "Definido conceitualmente", "d"],
-    ["Habilidades raciais Hollow majoritariamente após Gillian", "Definido como regra geral", "d"],
+    ["Técnicas raciais Hollow e Arrancar por estágio", "Regras de mesa com custos, ações, alcance e condições. Valores a testar em campanha", "p"],
     ["250 características Hollow, sorteio 3#1d250, sem escolha ou descarte", "Proposta de 08/12/2026; substitui as 150; custos, CDs, dano e duração pendentes", "p"],
-    ["Progressão das características do Hollow ao Arrancar e Ressurreição derivada dos poderes anteriores", "Proposta; sem novo sorteio ao virar Arrancar", "p"],
+    ["Progressão das características do Hollow ao Arrancar", "Treino individual e um aprimoramento corporal por evolução; valores a testar em campanha", "p"],
     ["Vaizard: 1 característica (1d250) e domínios I a V com bônus de 5 a 25%", "Proposta; ainda não balanceada", "p"]
   ];
   $("sumTable").innerHTML = "<thead><tr><th>Assunto</th><th>Estado atual</th></tr></thead><tbody>" + SUM.map(function (r) { return "<tr><td>" + esc(r[0]) + '</td><td><span class="badge ' + (r[2] === "d" ? "b-def" : "b-prop") + '">' + (r[2] === "d" ? "Definido" : "Proposta") + "</span> " + esc(r[1]) + "</td></tr>"; }).join("") + "</tbody>";
@@ -3505,9 +3519,9 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
 })();
 </script>
 <script src="gavetas.js?v=3"></script>
-<script src="catalogos.js?v=4"></script>
-<script src="raciais.js?v=2"></script>
-<script src="fichas.js?v=9"></script>
+<script src="catalogos.js?v=6"></script>
+<script src="raciais.js?v=3"></script>
+<script src="fichas.js?v=11"></script>
 <script type="module" src="nuvem.js?v=5"></script>
 </body>
 </html>
