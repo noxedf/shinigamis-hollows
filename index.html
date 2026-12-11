@@ -570,7 +570,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
 @media(prefers-reduced-motion:reduce){.app,.sidebar,.nav-sub,.sidebar-toggle,.sidebar-toggle svg{transition:none}}
 </style>
 <link rel="stylesheet" href="design.css?v=3">
-<link rel="stylesheet" href="ficha.css?v=5">
+<link rel="stylesheet" href="ficha.css?v=8">
 <script src="kido.js"></script>
 <script src="icones.js"></script>
 <script src="icones-quincy.js"></script>
@@ -643,7 +643,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <h3 class="st">Explore o site</h3>
     <nav class="index" aria-label="Seções do site">
       <a href="#sistema"><span class="ib"><svg class="ic"><use href="#i-book"/></svg></span><span class="tag">Compêndio</span><h4>Índice do sistema</h4><p>Encontre os capítulos de regras gerais e as quatro raças.</p></a>
-      <a href="#kido"><span class="ib"><svg class="ic"><use href="#i-bolt"/></svg></span><span class="tag">Shinigamis · Catálogo</span><h4>Hadō, Bakudō e Kaidō</h4><p>A organização dos feitiços, os graus de poder e de complexidade e os catálogos completos de Hadō, Bakudō e Kaidō (1 a 99), com filtros.</p></a>
+      <a href="#kido"><span class="ib"><svg class="ic"><use href="#i-bolt"/></svg></span><span class="tag">Feitiços · Catálogo</span><h4>Hadō, Bakudō e Kaidō</h4><p>A organização dos feitiços, os graus de poder e de complexidade e os catálogos completos de Hadō, Bakudō e Kaidō (1 a 99), com filtros.</p></a>
       <a href="#regras"><span class="ib"><svg class="ic"><use href="#i-scroll"/></svg></span><span class="tag">Regras</span><h4>Todas as mecânicas gerais</h4><p>Atributos, níveis, Reiatsu, ações, defesa, concentração, recuperação, dano e calculadoras.</p></a>
       <a href="#shinigamis"><span class="ib"><svg class="ic"><use href="#i-sword"/></svg></span><span class="tag">Shinigamis</span><h4>Habilidades, Zanpakutō e Gotei 13</h4><p>As cinco categorias de habilidades, proficiências, Zanjutsu, Hakuda, Hohō, Shikai e Bankai, a Academia e a criação de personagem.</p></a>
       <a href="#hollows"><span class="ib"><svg class="ic"><use href="#i-skull"/></svg></span><span class="tag">Hollows e Arrancars</span><h4>Aspectos da Morte, evolução e Ressurreição</h4><p>Os dez Aspectos da Morte (1d10), XP, consumo de almas, Arrancars e as 250 características sorteáveis.</p></a>
@@ -664,7 +664,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
       <div class="card"><span class="ib"><svg class="ic"><use href="#i-ranks"/></svg></span><h4>Hierarquias e evoluções raciais</h4><p>Posições e estágios de cada raça.</p></div>
       <div class="card"><span class="ib"><svg class="ic"><use href="#i-skull"/></svg></span><h4>Aspectos da Morte</h4><p>Identidade permanente de cada Hollow, sorteada na criação.</p></div>
       <div class="card"><span class="ib"><svg class="ic"><use href="#i-flame"/></svg></span><h4>Reiatsu, pressão e regeneração</h4><p>Energia espiritual, opressão e recuperação.</p></div>
-      <div class="card"><span class="ib"><svg class="ic"><use href="#i-bolt"/></svg></span><h4>Zanjutsu, Hakuda, Hohō e Kidō</h4><p>As artes de combate dos Shinigamis.</p></div>
+      <div class="card"><span class="ib"><svg class="ic"><use href="#i-bolt"/></svg></span><h4>Zanjutsu, Hakuda e Hohō</h4><p>Três artes de combate dos Shinigamis.</p></div>
       <div class="card"><span class="ib"><svg class="ic"><use href="#i-sword"/></svg></span><h4>Zanpakutō, Shikai e Bankai</h4><p>A arma espiritual e suas liberações.</p></div>
     </div>
   </div>
@@ -799,21 +799,6 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <p class="count" id="hhCount" aria-live="polite" style="margin-top:1.2rem"></p>
     <div class="scroll"><table id="hhTable"></table></div>
     <div class="note"><b>Total de técnicas.</b> São 70 técnicas novas (26 Zanjutsu, 26 Hakuda e 18 Hohō), que somadas aos 297 Kidō existentes chegam a <b>367</b>. O catálogo de Kidō não foi duplicado nem alterado.</div><div class="note"><b>Leitura das técnicas.</b> Os efeitos descrevem a função de cada técnica. Bônus numéricos, custos, durações e condições específicas ainda não definidos permanecem pendentes; não se presumem ações extras ou sucesso automático.</div>
-  </div>
-
-  <div class="blk" data-t="Kidō: aprendizado e domínio">
-    <p class="ref">Adições 08/12/2026 · Aprendizado de Kidō</p>
-    <h3 class="bt">Aprendizado e domínio de Kidō <span class="badge b-prop">Proposta</span></h3>
-    <p>Atributos principais do Kidō como arte: <b>Controle</b>, <b>Inteligência</b> e <b>Foco</b>. A <b>complexidade 1 a 5</b> de cada técnica exige a <b>proficiência correspondente (1 a 5)</b>. O <b>poder</b> da técnica é independente.</p>
-    <h4 class="st">Domínio individual de cada Kidō</h4>
-    <div class="scroll"><table id="kdDomTable"></table></div>
-    <h4 class="st">Encantamento</h4>
-    <ul class="plain">
-      <li><b>Completo:</b> o encantamento normal.</li>
-      <li><b>Reforçado:</b> exige preparação.</li>
-      <li><b>Combinado:</b> exige compatibilidade entre as técnicas e treinamento.</li>
-    </ul>
-    <div class="note warn">Custos e ações <b>não são eliminados automaticamente</b>, mesmo com domínio alto. Os catálogos de Hadō, Bakudō e Kaidō continuam exatamente como estão.</div>
   </div>
 
   <div class="blk" data-t="Shunkō">
@@ -969,7 +954,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
   <div class="blk" data-t="Criação de personagem Shinigami">
     <p class="ref">Adições 09/12/2026 · Criação</p>
     <h3 class="bt">Criação de personagem Shinigami <span class="badge b-prop">Proposta</span></h3>
-<ol class="plain"><li>Identidade e história</li><li>Atributos</li><li>Origem e formação</li><li>Divisão</li><li>Asauchi e forma selada</li><li>Sorteios secretos das classificações originais</li><li>Personalidade, aparência e mundo interior do espírito</li><li>Proficiências e técnicas iniciais</li><li>Desenvolvimento espiritual</li></ol><p class="small">Especializações livres: espadachim, artista marcial, movimentação, Hadō, Bakudō, médico espiritual, fortalecimento, Shunkō, Zanpakutō, guardião, pesquisador, versátil. As quantidades iniciais de proficiência e técnicas estão pendentes.</p>
+<ol class="plain"><li>Identidade e história</li><li>Atributos</li><li>Formação</li><li>Divisão</li><li>Asauchi e forma selada</li><li>Sorteios secretos das classificações originais</li><li>Personalidade, aparência e mundo interior do espírito</li><li>Proficiências e técnicas iniciais</li><li>Desenvolvimento espiritual</li></ol><p class="small">Especializações livres: espadachim, artista marcial, movimentação, Hadō, Bakudō, médico espiritual, fortalecimento, Shunkō, Zanpakutō, guardião, pesquisador, versátil. As quantidades iniciais de proficiência e técnicas estão pendentes.</p>
   </div>
 </div>
 
@@ -979,12 +964,27 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
   <div class="blk" data-t="Organização dos Kidō">
     <p class="ref">Complemento 03/12/2026 · Kidō</p>
     <h3 class="bt">Três categorias <span class="badge b-def">Definido</span></h3>
-    <p>O Kidō integra as quatro artes dos Shinigamis. Este catálogo reúne a teoria e as 297 técnicas em um capítulo próprio para facilitar a consulta. <a href="#shinigamis">Voltar ao capítulo de Shinigamis</a>. Os Kidō são divididos em três categorias principais.</p><nav class="kido-jump" aria-label="Acesso rápido aos catálogos"><span>297 técnicas · Acesso rápido</span><button type="button" data-catalog="hdQ">Hadō · 99</button><button type="button" data-catalog="bkQ">Bakudō · 99</button><button type="button" data-catalog="kdQ">Kaidō · 99</button></nav>
+    <p>Hadō, Bakudō e Kaidō são disciplinas de Kidō que <b>qualquer raça jogável pode aprender</b>. Shinigamis, Hollows e Arrancars, Quincys e Fullbringers seguem as mesmas regras de aprendizado, proficiência e conjuração. O acesso aos feitiços depende do treinamento do personagem.</p><nav class="kido-jump" aria-label="Acesso rápido aos catálogos"><span>297 técnicas · Acesso rápido</span><button type="button" data-catalog="hdQ">Hadō · 99</button><button type="button" data-catalog="bkQ">Bakudō · 99</button><button type="button" data-catalog="kdQ">Kaidō · 99</button></nav>
     <div class="grid">
       <div class="card"><span class="tag">Categoria</span><h4>Hadō</h4><div class="kd-seal" data-seal="hado" aria-hidden="true"></div><p>Feitiços de natureza ofensiva. A função principal é causar dano ao adversário.</p></div>
       <div class="card"><span class="tag">Categoria</span><h4>Bakudō</h4><div class="kd-seal" data-seal="bakudo" aria-hidden="true"></div><p>Feitiços defensivos, de contenção, restrição, imobilização e utilidade.</p></div>
       <div class="card"><span class="tag">Categoria</span><h4>Kaidō</h4><div class="kd-seal" data-seal="kaido" aria-hidden="true"></div><p>Técnicas voltadas à cura, recuperação e fortalecimento.</p></div>
     </div>
+  </div>
+
+  <div class="blk" data-t="Kidō: aprendizado e domínio">
+    <p class="ref">Adições 08/12/2026 · Aprendizado de Kidō</p>
+    <h3 class="bt">Aprendizado e domínio de Kidō <span class="badge b-prop">Proposta</span></h3>
+    <p>Atributos principais do Kidō: <b>Controle</b>, <b>Inteligência</b> e <b>Foco</b>. A <b>complexidade 1 a 5</b> de cada técnica exige a <b>proficiência correspondente (1 a 5)</b>. O <b>poder</b> da técnica é independente.</p>
+    <h4 class="st">Domínio individual de cada Kidō</h4>
+    <div class="scroll"><table id="kdDomTable"></table></div>
+    <h4 class="st">Encantamento</h4>
+    <ul class="plain">
+      <li><b>Completo:</b> o encantamento normal.</li>
+      <li><b>Reforçado:</b> exige preparação.</li>
+      <li><b>Combinado:</b> exige compatibilidade entre as técnicas e treinamento.</li>
+    </ul>
+    <div class="note warn">Custos e ações <b>não são eliminados automaticamente</b>, mesmo com domínio alto. Cada personagem registra o grau de proficiência em Kidō na própria ficha.</div>
   </div>
 
   <div class="blk" data-t="Classificação das técnicas">
@@ -1068,7 +1068,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
       <p class="sub">Busque por nome ou efeito e combine os filtros.</p>
       <div class="filters">
         <label class="wide" for="hdQ">Buscar<input id="hdQ" type="search" placeholder="Nome, tipo ou efeito" autocomplete="off"></label>
-        <label for="hdO">Origem<select id="hdO"><option value="">Todas</option><option>Oficial</option><option>Original</option></select></label>
+        <label for="hdO">Classificação<select id="hdO"><option value="">Todas</option><option>Oficial</option><option>Original</option></select></label>
         <label for="hdA">Atributo<select id="hdA"><option value="">Todos</option><option>Foco</option><option>Controle</option></select></label>
         <label for="hdP">Poder<select id="hdP"><option value="">Todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
         <label for="hdC">Complexidade<select id="hdC"><option value="">Todas</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
@@ -1114,7 +1114,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
       <p class="sub">Busque por nome ou efeito e combine os filtros.</p>
       <div class="filters">
         <label class="wide" for="bkQ">Buscar<input id="bkQ" type="search" placeholder="Nome ou efeito" autocomplete="off"></label>
-        <label for="bkO">Origem<select id="bkO"><option value="">Todas</option><option>Oficial</option><option>Original</option></select></label>
+        <label for="bkO">Classificação<select id="bkO"><option value="">Todas</option><option>Oficial</option><option>Original</option></select></label>
         <label for="bkK">Categoria<select id="bkK"><option value="">Todas</option><option>Barreira</option><option>Comunicação</option><option>Detecção</option><option>Restrição</option><option>Selamento</option><option>Utilidade</option></select></label>
         <label for="bkA">Atributo<select id="bkA"><option value="">Todos</option><option>Foco</option><option>Controle</option></select></label>
         <label for="bkP">Poder<select id="bkP"><option value="">Todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
@@ -1513,8 +1513,9 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
       <h4>Sorteio do Aspecto da Morte</h4>
       <p class="sub">Rola 1d10 para um Hollow recém-criado. O aspecto é permanente; sortear de novo só vale para testar.</p>
       <div class="btns" style="margin-top:0;margin-bottom:1rem"><button class="go" id="aspRoll" type="button">Sortear 1d10</button></div>
+      <div class="fields"><label for="aspPick">Consultar um aspecto<select id="aspPick"><option value="">Selecione</option></select></label></div>
       <div class="out" id="aspOut"></div>
-      <div class="result" id="aspTxt" aria-live="polite">Clique em sortear para ver o Aspecto.</div>
+      <div class="result" id="aspTxt" aria-live="polite">Escolha um aspecto ou role 1d10.</div>
     </div>
     <h4 class="st" data-sub="10 aspectos">Tabela 1d10 e bônus de teste</h4>
     <div class="scroll"><table id="aspTable"></table></div>
@@ -1632,14 +1633,14 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <h3 class="bt">Habilidades Hollow e Ceros <span class="badge b-prop">Proposta</span><span class="badge b-todo">Regras pendentes</span></h3>
     <p>Habilidades universais a desenvolver por estágio: <b>Cero</b>, <b>Bala</b>, <b>Hierro</b>, <b>Sonído</b>, <b>Pesquisa</b>, <b>Garganta</b>, <b>consumo de almas</b> e <b>regeneração de alta velocidade</b>. <b>Negación</b> e <b>Caja Negación</b> ainda precisam de regras.</p>
     <h4 class="st" data-open>Fundamentos e aplicações</h4><div class="grid">
-<div class="card"><h4>Cero</h4><p>Condensa Reiatsu em uma descarga ofensiva de energia. Variantes alteram potência, forma ou aplicação; requisitos e dano dependem do estágio e da técnica.</p></div>
-<div class="card"><h4>Bala</h4><p>Manifestação compacta de energia ofensiva, orientada à rapidez de execução. Não concede acerto ou ataque adicional automaticamente.</p></div>
-<div class="card"><h4>Hierro</h4><p>Densifica a superfície espiritual do corpo para suportar impactos. Seu domínio representa proteção, não invulnerabilidade; valor de redução pendente.</p></div>
-<div class="card"><h4>Sonído</h4><p>Deslocamento espiritual veloz destinado ao reposicionamento, aproximação ou evasão. Distância, ação e custos aguardam definição por estágio.</p></div>
-<div class="card"><h4>Pesquisa</h4><p>Sensibilidade à energia espiritual presente no ambiente. Permite localizar ou analisar presenças perceptíveis conforme as condições de detecção.</p></div>
-<div class="card"><h4>Garganta</h4><p>Abertura de uma passagem entre espaços espirituais. Requisitos, alcance e condições de travessia ainda serão definidos.</p></div>
-<div class="card"><h4>Regeneração de alta velocidade</h4><p>Reconstrói danos por meio da energia do Hollow quando a capacidade está disponível. Limites e custos por estágio permanecem pendentes.</p></div>
-<div class="card"><h4>Negación e Caja Negación</h4><p>Manifestações especiais de isolamento espiritual. O funcionamento mecânico, os alvos permitidos e a duração ainda não foram finalizados.</p></div>
+<div class="card" data-hol-tec="1"><h4>Cero</h4><p>Condensa Reiatsu em uma descarga ofensiva de energia. Variantes alteram potência, forma ou aplicação; requisitos e dano dependem do estágio e da técnica.</p></div>
+<div class="card" data-hol-tec="2"><h4>Bala</h4><p>Manifestação compacta de energia ofensiva, orientada à rapidez de execução. Não concede acerto ou ataque adicional automaticamente.</p></div>
+<div class="card" data-hol-tec="3"><h4>Hierro</h4><p>Densifica a superfície espiritual do corpo para suportar impactos. Seu domínio representa proteção, não invulnerabilidade; valor de redução pendente.</p></div>
+<div class="card" data-hol-tec="4"><h4>Sonído</h4><p>Deslocamento espiritual veloz destinado ao reposicionamento, aproximação ou evasão. Distância, ação e custos aguardam definição por estágio.</p></div>
+<div class="card" data-hol-tec="5"><h4>Pesquisa</h4><p>Sensibilidade à energia espiritual presente no ambiente. Permite localizar ou analisar presenças perceptíveis conforme as condições de detecção.</p></div>
+<div class="card" data-hol-tec="6"><h4>Garganta</h4><p>Abertura de uma passagem entre espaços espirituais. Requisitos, alcance e condições de travessia ainda serão definidos.</p></div>
+<div class="card" data-hol-tec="7"><h4>Regeneração de alta velocidade</h4><p>Reconstrói danos por meio da energia do Hollow quando a capacidade está disponível. Limites e custos por estágio permanecem pendentes.</p></div>
+<div class="card" data-hol-tec="8"><h4>Negación e Caja Negación</h4><p>Manifestações especiais de isolamento espiritual. O funcionamento mecânico, os alvos permitidos e a duração ainda não foram finalizados.</p></div>
 </div>
     <h4 class="st">Famílias de Cero</h4><div class="scroll"><table><thead><tr><th>Manifestação</th><th>Conceito</th></tr></thead><tbody><tr><td>Fundamental</td><td>Descarga de energia espiritual que serve de base às demais manifestações.</td></tr><tr><td>Gran Rey</td><td>Uma expressão excepcional de potência; sua liberação exige condições próprias ainda a definir.</td></tr><tr><td>Oscuras</td><td>Manifestação de energia intensificada ligada ao poder liberado.</td></tr><tr><td>Doble</td><td>Forma baseada na interação e devolução de energia ofensiva; resolução pendente.</td></tr><tr><td>Sincrético</td><td>Variação proposta pelo RPG para combinar manifestações compatíveis, sujeita ao balanceamento.</td></tr><tr><td>Personalizado</td><td>Adaptação da descarga às características e à identidade do Hollow, construída com o mestre.</td></tr></tbody></table></div><p class="small">Os conceitos são descritivos; dano, custo, requisitos e resolução não foram definidos.</p>
     <p>O Vasto Lorde deve ter um caminho próprio de aprimoramento por XP Hollow, ainda pendente.</p>
@@ -2745,6 +2746,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
     $(pfx + "Reset").addEventListener("click", function () { q.value = ""; g.value = ""; draw(); });
     draw();
   }
+  Object.assign(window.SH_DADOS = window.SH_DADOS || {}, { ZANJ: ZANJ, HAKU: HAKU, HOHO: HOHO, CLASSES_ZAN: CLASSES });
   techList("zj", ZANJ, "Zanjutsu"); techList("hk", HAKU, "Hakuda"); techList("hh", HOHO, "Hohō");
   $("hkStyles").innerHTML = ["Impacto", "Fluido", "Defensivo", "Espiritual", "Veloz", "Adaptativo"].map(function (t, i) { return '<span class="chip"><b>' + (i + 1) + "</b>" + esc(t) + "</span>"; }).join("");
   table("shTable", ["Proficiência em Hohō", "Distância adicional"], [["1 · Iniciante","5 m"],["2 · Aprendiz","10 m"],["3 · Praticante","15 m"],["4 · Especialista","20 m"],["5 · Mestre","30 m"],["6 · Grande Mestre","40 m"]], [1]);
@@ -2859,7 +2861,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
   });
 
   /* ---- router (páginas por hash) ---- */
-  var ROUTES = { inicio: "Bem-vindo!", regras: "Regras", sistema: "Sistema de Jogo", shinigamis: "Shinigamis", kido: "Kidō · Shinigamis", hollows: "Hollows e Arrancars", fullbringers: "Fullbringers", quincys: "Quincys", mundo: "Mundo de Bleach", forum: "Fórum", sobre: "Sobre o Projeto" , perfil: "Meu perfil", mestre: "Painel do Mestre", ficha: "Ficha" };
+  var ROUTES = { inicio: "Bem-vindo!", regras: "Regras", sistema: "Sistema de Jogo", shinigamis: "Shinigamis", kido: "Kidō", hollows: "Hollows e Arrancars", fullbringers: "Fullbringers", quincys: "Quincys", mundo: "Mundo de Bleach", forum: "Fórum", sobre: "Sobre o Projeto" , perfil: "Meu perfil", mestre: "Painel do Mestre", ficha: "Ficha" };
   var FX_ROTAS = { perfil: 1, mestre: 1, ficha: 1 };
   function go() {
     var r = (location.hash || "").replace("#", "").split("/")[0];
@@ -2907,13 +2909,31 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
     ["Raiva", "+1 em testes de Força e Resistência", "Fúria Crescente: aumenta a capacidade ofensiva conforme a pressão em combate. Gatilhos e valores pendentes.", "Ira Devastadora", "40 Reiatsu · 1 turno", "+3 no ataque e +30% de dano; −2 Controle no turno seguinte."]
   ];
   table("aspTable", ["1d10", "Aspecto", "Bônus de teste"], ASP.map(function (a, i) { return [String(i + 1), a[0], a[1]]; }), [0]);
-  $("aspGrid").innerHTML = ASP.map(function (a, i) {
-    return '<div class="card asp"><img class="asp-ico" src="art/aspectos/' + (i + 1) + '.svg" alt="" width="72" height="72" loading="lazy"><span class="tag">' + (i + 1 < 10 ? "0" : "") + (i + 1) + " · " + esc(a[1]) + "</span><h4>" + esc(a[0]) + "</h4><p><b>Passiva.</b> " + esc(a[2]) + "</p><p><b>" + esc(a[3]) + ".</b> " + esc(a[4]) + "<br>" + esc(a[5]) + "</p></div>";
-  }).join("");
+  function cartaoAspecto(a, i) {
+    var cor = ["#8fa8ff", "#e0a64a", "#ff7a9a", "#b6b0c8", "#7a86ff", "#ff8a3d", "#e86bd8", "#4fe0b8", "#f2c14a", "#ff4d4d"][i];
+    return '<div class="card asp" style="--c:' + cor + '"><img class="asp-ico" src="art/aspectos/' + (i + 1) +
+      '.svg" alt="" width="72" height="72"><span class="tag">' + esc(a[1]) + "</span><h4>" + esc(a[0]) +
+      "</h4><p><b>Passiva.</b> " + esc(a[2]) + "</p><p><b>" + esc(a[3]) + ".</b> " + esc(a[4]) + "<br>" + esc(a[5]) + "</p></div>";
+  }
+  window.SHAsp = {
+    nomes: ASP.map(function (a) { return a[0]; }),
+    cartao: function (nome) {
+      var i = this.nomes.indexOf(nome);
+      return i < 0 ? "" : cartaoAspecto(ASP[i], i);
+    }
+  };
+  $("aspGrid").innerHTML = ASP.map(cartaoAspecto).join("");
+  var aspPick = $("aspPick");
+  ASP.forEach(function (a) { aspPick.add(new Option(a[0], a[0])); });
+  function mostrarAspecto(dado) {
+    $("aspOut").textContent = dado ? "1d10 = " + dado : "";
+    $("aspTxt").innerHTML = SHAsp.cartao(aspPick.value) || "Escolha um aspecto ou role 1d10.";
+  }
+  aspPick.addEventListener("change", function () { mostrarAspecto(); });
   $("aspRoll").addEventListener("click", function () {
-    var d = roll(10), a = ASP[d - 1];
-    $("aspOut").innerHTML = [["1d10", String(d)], ["Aspecto", a[0]], ["Bônus de teste", a[1]]].map(function (x) { return '<div class="stat"><small>' + x[0] + '</small><strong class="txt">' + esc(x[1]) + "</strong></div>"; }).join("");
-    $("aspTxt").innerHTML = "<b>" + esc(a[0]) + ".</b> Habilidade exclusiva: " + esc(a[3]) + " (" + esc(a[4]) + "). " + esc(a[5]);
+    var d = roll(10);
+    aspPick.value = ASP[d - 1][0];
+    mostrarAspecto(d);
   });
 
   var SHRAC = [
@@ -2953,6 +2973,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
 
   var SUM = [
     ["Mistura de cânone com conteúdo original", "Definido", "d"],
+    ["Kidō: aprendizado disponível para todas as raças jogáveis", "Definido", "d"],
     ["Kidō: três categorias e três classificações por técnica (número, poder, complexidade)", "Definido", "d"],
     ["Catálogo de Hadō 1 a 50", "Aprovado; nomes japoneses originais ainda provisórios", "d"],
     ["Catálogo de Hadō 51 a 99", "Aprovado conceitualmente; balanceamento pendente", "p"],
@@ -3137,6 +3158,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
   function kidoCost(power, complexity) { return KIDO_COST[power - 1][complexity - 1]; } (window.SH_DADOS=window.SH_DADOS||{}).kidoCost=kidoCost;
   function kidoMaintenance(cost) { return Math.ceil((cost * .2) / 5) * 5; }
   function concentrationWeight(complexity) { return complexity <= 2 ? 1 : complexity - 1; }
+  Object.assign(window.SH_DADOS, { kidoMaintenance: kidoMaintenance, kidoPeso: concentrationWeight });
   function norm(t) { return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function hdRender() {
     var q = norm($("hdQ").value.trim()), o = $("hdO").value, a = $("hdA").value, p = $("hdP").value, c = $("hdC").value;
@@ -3239,13 +3261,13 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
   function norm(t) { var o = ""; for (var i = 0; i < t.length; i++) { o += t.charAt(i).normalize("NFD").charAt(0).toLowerCase(); } return o; }
 
   var PARTS = [
+    { label: "Fichas", ids: ["perfil", "mestre"] },
     { label: "Introdução", ids: ["inicio"] },
-    { label: "Sistema", ids: ["regras", "sistema"] },
-    { label: "Raças e mundo", ids: ["shinigamis", "kido", "hollows", "fullbringers", "quincys", "mundo"] },
-    { label: "Projeto", ids: ["forum", "sobre"] },
-    { label: "Fichas", ids: ["perfil", "mestre"] }
+    { label: "Sistema", ids: ["regras", "sistema", "kido"] },
+    { label: "Raças e mundo", ids: ["shinigamis", "hollows", "fullbringers", "quincys", "mundo"] },
+    { label: "Projeto", ids: ["forum", "sobre"] }
   ];
-  var TITLES = { inicio: "Início", sistema: "Sistema de Jogo", kido: "Kidō · Shinigamis", regras: "Regras", shinigamis: "Shinigamis", hollows: "Hollows e Arrancars", fullbringers: "Fullbringers", quincys: "Quincys", mundo: "Mundo de Bleach", forum: "Fórum", sobre: "Sobre o Projeto" , perfil: "Meu perfil", mestre: "Painel do Mestre", ficha: "Ficha" };
+  var TITLES = { inicio: "Início", sistema: "Sistema de Jogo", kido: "Kidō", regras: "Regras", shinigamis: "Shinigamis", hollows: "Hollows e Arrancars", fullbringers: "Fullbringers", quincys: "Quincys", mundo: "Mundo de Bleach", forum: "Fórum", sobre: "Sobre o Projeto" , perfil: "Meu perfil", mestre: "Painel do Mestre", ficha: "Ficha" };
   var ORDER = [];
   PARTS.forEach(function (p) { p.ids.forEach(function (id) { ORDER.push(id); }); });
 
@@ -3483,8 +3505,9 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
 })();
 </script>
 <script src="gavetas.js?v=3"></script>
-<script src="catalogos.js?v=1"></script>
-<script src="fichas.js?v=6"></script>
+<script src="catalogos.js?v=4"></script>
+<script src="raciais.js?v=2"></script>
+<script src="fichas.js?v=9"></script>
 <script type="module" src="nuvem.js?v=5"></script>
 </body>
 </html>

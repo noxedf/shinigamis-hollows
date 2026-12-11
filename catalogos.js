@@ -26,11 +26,36 @@
   var GCOR = { "Ofensiva": "#ff6b6b", "Defensiva": "#5cc8ff", "Restritiva": "#b98aff", "Utilitária": "#ffd633", "Suporte": "#7dffc4" };
   var FBCOR = { "I": "#b8c4d6", "II": "#7dffc4", "III": "#5cc8ff", "IV": "#b98aff", "V": "#ffd633" };
   var FBCUSTO = { I: 10, II: 35, III: 75, IV: 140, V: 250 };
+  function arte(titulo, chave) {
+    return {
+      titulo: titulo, f1: "Proficiência", prefixo: "Nº ",
+      dica: "Registre as técnicas aprendidas. O grau indicado vem da proficiência da arte.",
+      linhas: function () {
+        return (dados()[chave] || []).map(function (r) {
+          var grau = "Grau " + r[2];
+          return { i: r[0], nome: r[1], sub: "Proficiência " + r[2], tags: [], efeito: r[3], f1: grau, grau: r[2],
+            icone: '<span class="cat-grau" aria-hidden="true">' + r[2] + '</span>' };
+        });
+      }
+    };
+  }
+  function dadosKido(poder, complexidade, atributo, sustentado) {
+    var d = dados(), custo = d.kidoCost && poder && complexidade ? d.kidoCost(poder, complexidade) : null;
+    var peso = d.kidoPeso && complexidade ? d.kidoPeso(complexidade) : null;
+    var tags = ["Poder " + poder, "Complexidade " + complexidade];
+    if (atributo) tags.push(atributo.replace(/\.$/, ""));
+    if (custo != null) tags.push(custo + " Reiatsu");
+    if (peso != null) tags.push(peso + " CCS");
+    if (sustentado && custo != null && peso != null && d.kidoMaintenance) {
+      tags.push(d.kidoMaintenance(custo) + " Reiatsu/turno", peso + " CC");
+    }
+    return { grau: complexidade, prof: "kido", tags: tags };
+  }
 
   var CATS = {
     tr: {
-      titulo: "Características Hollow", um: "característica", rec: 2,
-      dica: "Cada Hollow tem 2 características raciais, sorteadas em 1d250 no catálogo. O sorteio é sem repetição.",
+      titulo: "Características Hollow", um: "característica", limite: 3,
+      dica: "Todo Hollow começa com três características permanentes de 1d250, sem duplicatas. Os resultados seguem com o Arrancar.",
       f1: "Grupo", f2: null, sortear: true, prefixo: "#",
       linhas: function () {
         var d = dados(), G = d.GRUPOS_TR || [];
@@ -40,8 +65,19 @@
         });
       }
     },
+    holTec: {
+      titulo: "Técnicas Hollow", f1: null, prefixo: "Nº ",
+      dica: "Registre as capacidades que seu Hollow desenvolveu. Requisitos específicos por estágio continuam em definição no Compêndio.",
+      linhas: function () {
+        var grupo = document.querySelector('#p-hollows > .blk[data-t="Habilidades Hollow e Ceros"]');
+        return grupo ? Array.from(grupo.querySelectorAll("[data-hol-tec]"), function (card) {
+          return { i: Number(card.dataset.holTec), nome: card.querySelector("h4").textContent, efeito: card.querySelector("p").textContent,
+            tags: ["Proposta"], icone: '<span class="cat-grau" aria-hidden="true">◆</span>' };
+        }) : [];
+      }
+    },
     an: {
-      titulo: "Anomalias Quincy", um: "anomalia", rec: 1,
+      titulo: "Anomalias Quincy", um: "anomalia", limite: 3,
       dica: "Só o Quincy de natureza Anômala tem anomalia (a Ordinária não tem). Quantidade no sorteio: 85% uma, 13% duas, 2% três. Raridade: 45% Comum, 30% Incomum, 15% Rara, 8% Épica, 2% Lendária, sem duplicatas.",
       f1: "Raridade", f2: "Origem", sortear: true, prefixo: "#",
       linhas: function () {
@@ -54,7 +90,7 @@
       }
     },
     gi: {
-      titulo: "Gintō", um: "Gintō", rec: null,
+      titulo: "Técnicas de Gintō", um: "Gintō",
       dica: "Técnicas de Gintō aprendidas. Os tubos disponíveis ficam no bloco Gintō, acima.",
       f1: "Categoria", f2: "Poder", sortear: false, prefixo: "#",
       linhas: function () {
@@ -66,7 +102,7 @@
       }
     },
     fb: {
-      titulo: "Técnicas Fullbring", um: "técnica", rec: null,
+      titulo: "Técnicas Fullbring", um: "técnica",
       dica: "As 150 técnicas do catálogo Fullbringer. Os custos de Reiatsu seguem o grau: I = 10, II = 35, III = 75, IV = 140, V = 250.",
       f1: "Grau", f2: "Categoria", sortear: false, prefixo: "#",
       linhas: function () {
@@ -77,45 +113,50 @@
         });
       }
     },
+    zanjutsu: arte("Técnicas de Zanjutsu", "ZANJ"),
+    hakuda: arte("Técnicas de Hakuda", "HAKU"),
+    hoho: arte("Técnicas de Hohō", "HOHO"),
     hado: {
-      titulo: "Hadō", um: "Hadō", rec: null, dica: "Feitiços de ataque do Kidō (1 a 99).", f1: "Origem", f2: "Poder", sortear: false, prefixo: "Nº ",
+      titulo: "Hadō", dica: "Feitiços ofensivos.", f1: "Classificação", f2: "Poder", kido: true, prefixo: "Nº ",
       linhas: function () {
-        var d = dados(), X = d.HADOX || [], C = d.kidoCost;
+        var d = dados(), X = d.HADOX || [];
         return (d.HADO || []).map(function (h) {
           var x = X[h[0] - 1] || [];
-          return { i: h[0], nome: h[1], sub: h[2] + " · " + h[5], tags: ["Poder " + h[3], "Complexidade " + h[4]].concat(C ? ["Custo " + ico(function () { return C(h[3], h[4]); }) + " Reiatsu"] : []),
-            efeito: x[1] ? "Tipo: " + x[1] : "", desc: h[6], f1: h[2], f2: "Poder " + h[3],
-            icone: ico(function () { return KIDO.icon("hado", h[0], x[1]); }) };
+          return Object.assign(dadosKido(h[3], h[4], h[5]), { i: h[0], nome: h[1], sub: h[2] + (x[1] ? " · " + x[1] : ""),
+            efeito: h[6], desc: x[2], extra: x[3], f1: h[2], f2: "Poder " + h[3],
+            icone: ico(function () { return KIDO.icon("hado", h[0], x[1]); }) });
         });
       }
     },
     bakudo: {
-      titulo: "Bakudō", um: "Bakudō", rec: null, dica: "Feitiços de contenção e defesa do Kidō (1 a 99).", f1: "Origem", f2: "Poder", sortear: false, prefixo: "Nº ",
+      titulo: "Bakudō", dica: "Feitiços de contenção, defesa e utilidade.", f1: "Classificação", f2: "Poder", kido: true, prefixo: "Nº ",
       linhas: function () {
-        var d = dados(), C = d.kidoCost;
+        var d = dados();
         return (d.BAKUDO || []).map(function (b) {
-          return { i: b[0], nome: b[1], sub: b[2] + " · " + b[6], tags: ["Poder " + b[3], "Complexidade " + b[4], b[5]].concat(C ? ["Custo " + ico(function () { return C(b[3], b[4]); }) + " Reiatsu"] : []),
-            efeito: "", desc: b[7], f1: b[2], f2: "Poder " + b[3],
-            icone: ico(function () { return KIDO.icon("bakudo", b[0], b[6]); }) };
+          return Object.assign(dadosKido(b[3], b[4], b[5], b[12] === "Necessária"), {
+            i: b[0], nome: b[1], sub: b[2] + " · " + b[6], efeito: b[7],
+            desc: [b[11], b[13]].filter(Boolean).join(" "), extra: b[14], f1: b[2], f2: "Poder " + b[3],
+            icone: ico(function () { return KIDO.icon("bakudo", b[0], b[6]); }) });
         });
       }
     },
     kaido: {
-      titulo: "Kaidō", um: "Kaidō", rec: null, dica: "Feitiços de cura e fortalecimento do Kidō.", f1: "Categoria", f2: "Poder", sortear: false, prefixo: "Nº ",
+      titulo: "Kaidō", dica: "Feitiços de cura e fortalecimento.", f1: "Categoria", f2: "Poder", kido: true, prefixo: "Nº ",
       linhas: function () {
-        var d = dados(), C = d.kidoCost;
+        var d = dados();
         return (d.KAIDO || []).map(function (k) {
           var p = num(k["Poder"]), c = num(k["Complexidade"]);
-          return { i: k.n, nome: k.nome, sub: String(k["Categoria"] || "").replace(/\.$/, "") + " · " + String(k["Classificação"] || "").replace(/\.$/, ""),
-            tags: ["Poder " + p, "Complexidade " + c].concat(C && p && c ? ["Custo " + ico(function () { return C(p, c); }) + " Reiatsu"] : []),
-            efeito: String(k["Subtítulo funcional"] || ""), desc: String(k["Descrição"] || ""),
-            f1: String(k["Categoria"] || "").replace(/\.$/, ""), f2: "Poder " + p,
-            icone: ico(function () { return KIDO.icon("kaido", k.n, k["Categoria"]); }) };
+          var categoria = String(k["Categoria"] || "").replace(/\.$/, "");
+          return Object.assign(dadosKido(p, c, k["Atributo principal de execução"], k.Manutenção === "Necessária."), {
+            i: k.n, nome: k.nome, sub: categoria, efeito: k.Descrição,
+            desc: [k["Funcionamento sistemático"], k.Resolução].filter(Boolean).join(" "), extra: k.Limitações,
+            f1: categoria, f2: "Poder " + p,
+            icone: ico(function () { return KIDO.icon("kaido", k.n, k["Categoria"]); }) });
         });
       }
     }
   };
-  var ORDEM = ["tr", "an", "gi", "fb", "hado", "bakudo", "kaido"];
+  var ORDEM = ["tr", "holTec", "an", "gi", "fb", "zanjutsu", "hakuda", "hoho", "hado", "bakudo", "kaido"];
 
   var cache = {};
   function linhas(k) {
@@ -130,44 +171,67 @@
   function achar(k, i) { var l = linhas(k); return l.por ? l.por[i] : null; }
 
   /* ---------- cartão de um item escolhido (dentro da ficha) ---------- */
-  function cartao(k, it, idx) {
+  function cartao(k, it, idx, f) {
     var C = CATS[k], r = achar(k, it.i), p = "cat." + k + "." + idx + ".";
+    var media = window.SHFicha ? SHFicha.imagemHabilidade(it, p.slice(0, -1)) : "";
     if (!r) return '<article class="cat-it sem"><div class="cat-b"><span class="tag">' + esc(C.prefixo + (C.prefixo === "#" ? pad3(it.i) : it.i)) + '</span><h5>Entrada ' + esc(it.i) + '</h5><p class="fx-hint">Não achei essa entrada no catálogo carregado.</p></div>' +
-      '<button type="button" class="fx-x" data-catdel="' + k + ":" + idx + '" aria-label="Remover">×</button></article>';
+      '<button type="button" class="fx-x" data-catdel="' + k + ":" + idx + '" aria-label="Remover">×</button>' + media + '</article>';
     return '<article class="cat-it" style="--c:' + (r.cor || "var(--blood)") + '">' +
       '<div class="cat-ic">' + r.icone + '</div>' +
       '<div class="cat-b"><span class="tag">' + esc(C.prefixo + (C.prefixo === "#" ? pad3(r.i) : r.i)) + (r.sub ? " · " + esc(r.sub) : "") + '</span>' +
       '<h5>' + esc(r.nome) + '</h5>' +
+      (C.kido ? '<p class="fx-hint fx-aviso" data-req-kido="' + r.grau + '"' +
+        (window.SHFicha && SHFicha.grauDe(f.prof.kido) >= r.grau ? " hidden" : "") +
+        '>Esse Kidō requer proficiência de grau ' + r.grau + '.</p>' : "") +
       (r.tags.length ? '<div class="cat-tags">' + r.tags.map(function (t) { return "<i>" + esc(t) + "</i>"; }).join("") + "</div>" : "") +
       (r.efeito ? '<p class="cat-ef">' + esc(r.efeito) + "</p>" : "") +
       ((r.desc || r.extra) ? '<details class="cat-d"><summary>Descrição completa</summary>' + (r.desc ? "<p>" + esc(r.desc) + "</p>" : "") + (r.extra ? '<p class="fx-hint">' + esc(r.extra) + "</p>" : "") + "</details>" : "") +
       '<label class="fx-f cat-n"><span>Anotação</span><input type="text" data-b="' + p + 'n" data-t="s" value="' + esc(it.n) + '" maxlength="300" placeholder="Seu uso, restrições, observações do mestre"></label></div>' +
-      '<button type="button" class="fx-x" data-catdel="' + k + ":" + idx + '" aria-label="Remover ' + esc(r.nome) + '">×</button></article>';
+      '<button type="button" class="fx-x" data-catdel="' + k + ":" + idx + '" aria-label="Remover ' + esc(r.nome) + '">×</button>' + media + '</article>';
   }
   function lista(k, f) {
     var a = (f.cat && f.cat[k]) || [];
-    return a.length ? a.map(function (it, i) { return cartao(k, it, i); }).join("") : '<p class="fx-empty">Nada escolhido ainda. Use o catálogo ou o sorteio abaixo.</p>';
+    return a.length ? a.map(function (it, i) { return cartao(k, it, i, f); }).join("") :
+      '<p class="fx-empty">' + (CATS[k].kido ? "Nenhum feitiço registrado." : "Nada escolhido ainda.") + "</p>";
   }
   function contagem(k, f) {
-    var C = CATS[k], n = ((f.cat && f.cat[k]) || []).length;
-    return C.rec ? n + " de " + C.rec + (n === C.rec ? "" : n > C.rec ? " (acima do recomendado)" : " recomendadas") : String(n);
+    var C = CATS[k], n = f.cat[k].length;
+    return C.limite ? n + " de " + C.limite : String(n);
   }
   /* seção completa: usada por fichas.js dentro do complemento racial */
   function secao(k, f, extra) {
-    var C = CATS[k], n = ((f.cat && f.cat[k]) || []).length;
-    return '<section class="fx-sec" data-cat="' + k + '"><h4 class="st">' + esc(C.titulo) + ' <span class="badge ' + (C.rec && n > C.rec ? "b-todo" : "b-def") + '" id="fx-catn-' + k + '">' + esc(contagem(k, f)) + "</span></h4>" +
+    var C = CATS[k];
+    return '<section class="fx-sec" data-cat="' + k + '"><h4 class="st">' + esc(C.titulo) + ' <span class="badge b-def" id="fx-catn-' + k + '">' + esc(contagem(k, f)) + "</span></h4>" +
       '<div class="cat-list" id="fx-cat-' + k + '">' + lista(k, f) + "</div>" +
-      '<div class="cat-bar fx-noprint"><button type="button" class="go alt" data-catadd="' + k + '">+ Escolher no catálogo</button>' +
-      (C.sortear ? '<button type="button" class="go alt" data-catroll="' + k + '">🎲 Sortear</button>' : "") + "</div>" +
-      '<p class="fx-hint">' + esc(C.dica) + "</p>" + (extra || "") + "</section>";
+      '<div class="cat-bar fx-noprint" id="fx-catbar-' + k + '">' + acoes(k, f) + "</div>" +
+      '<p class="fx-hint">' + esc(C.dica) + "</p>" + arquivo(k, f) + (extra || "") + "</section>";
+  }
+  function arquivo(k, f) {
+    var itens = f.catArquivo && f.catArquivo[k];
+    if (!itens || !itens.length) return "";
+    return '<details class="fx-regra"><summary>Entradas antigas excedentes</summary><ul class="plain">' + itens.map(function (r) {
+      var entrada = achar(k, r.i);
+      return "<li><b>" + esc(entrada ? entrada.nome : "#" + r.i) + "</b>" +
+        (r.n ? " · " + esc(r.n) : "") + (r.img ? '<details><summary>Imagem arquivada</summary><img class="fx-arquivo-img" src="' + esc(r.img) + '" alt="" loading="lazy"></details>' : "") + "</li>";
+    }).join("") + "</ul></details>";
+  }
+  function acoes(k, f) {
+    var C = CATS[k], n = f.cat[k].length;
+    var erro = motivoAdicionar(k, f);
+    return (k === "an" && f.d.qn.nat !== "Anômalo" ? '<p class="fx-hint fx-aviso">Anomalias ficam inativas nesta natureza. Selecione Anômalo para registrar resultados.</p>' : "") +
+      '<button type="button" class="go alt" data-catadd="' + k + '">' + (C.sortear ? "Registrar resultado do catálogo" : C.kido ? "+ Registrar " + C.titulo : "+ Escolher no catálogo") + '</button>' +
+      (C.sortear && !erro && (k !== "an" || n === 0) ? '<button type="button" class="go alt" data-catroll="' + k + '">' +
+      (k === "tr" ? (n === 0 ? "Sortear as três" : "Sortear restantes") : "Sortear anomalias") + "</button>" : "");
   }
   function redesenhar(k, f) {
     var a = $("fx-cat-" + k); if (a) a.innerHTML = lista(k, f);
-    var b = $("fx-catn-" + k); if (b) { b.textContent = contagem(k, f); b.className = "badge " + (CATS[k].rec && ((f.cat[k] || []).length > CATS[k].rec) ? "b-todo" : "b-def"); }
+    var b = $("fx-catn-" + k); if (b) b.textContent = contagem(k, f);
+    var bar = $("fx-catbar-" + k); if (bar) bar.innerHTML = acoes(k, f);
   }
   function texto(k, f) {
     var a = (f.cat && f.cat[k]) || [];
     if (!a.length) return "➤ N/A";
+    if (k === "an" && f.d.qn.nat !== "Anômalo") return "➤ Anomalias registradas estão inativas nesta natureza.";
     return a.map(function (it) {
       var r = achar(k, it.i), C = CATS[k];
       if (!r) return "➤ " + C.prefixo + it.i;
@@ -178,15 +242,40 @@
   /* ---------- sorteio ---------- */
   function ri(n) { return Math.floor(Math.random() * n); }
   function tem(f, k, i) { return ((f.cat && f.cat[k]) || []).some(function (x) { return x.i === i; }); }
+  function motivoAdicionar(k, f, entrada) {
+    var a = f.cat[k], C = CATS[k];
+    if (k === "an" && f.d.qn.nat !== "Anômalo") return "Selecione a natureza Anômalo para registrar anomalias.";
+    if (a.length >= (C.limite || 80)) return "Limite de " + (C.limite || 80) + " entradas atingido.";
+    if (entrada && entrada.grau && window.SHFicha && SHFicha.grauDe(f.prof[entrada.prof || k]) < entrada.grau) {
+      return (C.kido ? "Exige proficiência em Kidō de grau " : "Esta técnica exige proficiência de grau ") + entrada.grau + ".";
+    }
+    if (k === "an" && entrada && entrada.i >= 106 && a.some(function (r) { return r.i >= 106; })) {
+      return "O Quincy pode ter uma única anomalia Épica ou Lendária.";
+    }
+    return "";
+  }
   function sortear(k, f) {
-    var l = linhas(k), pool = l.filter(function (r) { return !tem(f, k, r.i); });
+    var l = linhas(k), pool = l.filter(function (r) { return !tem(f, k, r.i) && !motivoAdicionar(k, f, r); });
     if (!pool.length) return null;
     if (k === "an") {                       /* raridade ponderada: 45/30/15/8/2 */
       var d = ri(100) + 1, rar = d <= 45 ? "Comum" : d <= 75 ? "Incomum" : d <= 90 ? "Rara" : d <= 98 ? "Épica" : "Lendária";
+      if (d >= 91 && f.cat.an.some(function (r) { return r.i >= 106; })) rar = "Rara";
       var p2 = pool.filter(function (r) { return r.f1 === rar; });
       if (p2.length) pool = p2;
     }
     return pool[ri(pool.length)];
+  }
+  function sortearOrigem(k, f) {
+    if (motivoAdicionar(k, f) || (k === "an" && f.cat.an.length)) return;
+    var dado = k === "an" ? ri(100) + 1 : 0;
+    var total = k === "tr" ? CATS[k].limite - f.cat.tr.length : dado <= 85 ? 1 : dado <= 98 ? 2 : 3;
+    var nomes = [];
+    while (nomes.length < total) {
+      var r = sortear(k, f);
+      if (!r) break;
+      f.cat[k].push({ i: r.i, n: "" }); nomes.push(r.nome);
+    }
+    return nomes.length ? (dado ? "1d100 = " + dado + " · " : "") + nomes.join(", ") : "";
   }
 
   /* ---------- janela do seletor ---------- */
@@ -211,7 +300,7 @@
       (C.f1 ? '<label class="fx-f"><span>' + esc(C.f1) + '</span><select id="catA"><option value="">Todos</option>' + oa.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + "</option>"; }).join("") + "</select></label>" : "") +
       (C.f2 ? '<label class="fx-f"><span>' + esc(C.f2) + '</span><select id="catB"><option value="">Todos</option>' + ob.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + "</option>"; }).join("") + "</select></label>" : "") +
       "</div>" +
-      '<div class="cat-ms"><span id="catCnt"></span>' + (C.sortear ? '<button type="button" class="go alt" data-cx="sorteio">🎲 Sortear um</button>' : "") + "</div>" +
+      '<div class="cat-ms"><span id="catCnt"></span></div>' +
       '<div class="cat-mr" id="catRes"></div>' +
       '<footer class="cat-mf"><button type="button" class="go" data-cx="fechar">Concluir</button></footer></div>';
     document.body.appendChild(casca);
@@ -223,8 +312,7 @@
       var x = b.getAttribute("data-cx");
       if (x === "fechar") fechar();
       else if (x === "mais") { est.ate += 40; desenhar(); }
-      else if (x === "sorteio") { var r = sortear(est.k, est.f); if (r) { alternar(r.i, true); desenhar(); var el = modal.querySelector('[data-i="' + r.i + '"]'); if (el) el.scrollIntoView({ block: "center" }); } else if (est.cb.aviso) est.cb.aviso("Todas as entradas já foram escolhidas."); }
-      else if (b.hasAttribute("data-pick")) { alternar(parseInt(b.getAttribute("data-pick"), 10)); desenhar(true); }
+      else if (b.hasAttribute("data-pick") && alternar(parseInt(b.getAttribute("data-pick"), 10))) desenhar(true);
     });
     var t; modal.querySelector("#catQ").addEventListener("input", function (e) { var v = e.target.value; clearTimeout(t); t = setTimeout(function () { est.q = norm(v.trim()); est.ate = 40; desenhar(); }, 120); });
     if ($("catA")) $("catA").addEventListener("change", function (e) { est.a = e.target.value; est.ate = 40; desenhar(); });
@@ -233,11 +321,17 @@
     setTimeout(function () { var q = $("catQ"); if (q && !window.matchMedia("(hover:none)").matches) q.focus(); }, 30);
   }
   function fechar0() { if (modal) { modal._casca.remove(); modal = null; document.removeEventListener("keydown", tecla); } }
-  function alternar(i, soAdd) {
+  function alternar(i) {
     var f = est.f, k = est.k, a = f.cat[k], j = -1;
     a.forEach(function (x, n) { if (x.i === i) j = n; });
-    if (j > -1) { if (soAdd) return; a.splice(j, 1); } else { if (a.length >= 80) { if (est.cb.aviso) est.cb.aviso("Limite de 80 entradas."); return; } a.push({ i: i, n: "" }); }
+    if (j > -1) a.splice(j, 1);
+    else {
+      var erro = motivoAdicionar(k, f, achar(k, i));
+      if (erro) { var el = $("catCnt"); if (el) el.textContent = erro; return false; }
+      a.push({ i: i, n: "" });
+    }
     if (est.cb.mudou) est.cb.mudou(k);
+    return true;
   }
   function desenhar(manter) {
     if (!modal) return;
@@ -249,16 +343,17 @@
     });
     $("catCnt").textContent = r.length + " de " + l.length + " · " + (est.f.cat[est.k] || []).length + " na ficha";
     box.innerHTML = r.slice(0, est.ate).map(function (x) {
-      var on = tem(est.f, est.k, x.i);
+      var on = tem(est.f, est.k, x.i), motivo = on ? "" : motivoAdicionar(est.k, est.f, x);
       return '<article class="cat-r' + (on ? " on" : "") + '" data-i="' + x.i + '" style="--c:' + (x.cor || "var(--blood)") + '"><div class="cat-ic">' + x.icone + '</div><div class="cat-b">' +
         '<span class="tag">' + esc(C.prefixo + (C.prefixo === "#" ? pad3(x.i) : x.i)) + (x.sub ? " · " + esc(x.sub) : "") + "</span><h5>" + esc(x.nome) + "</h5>" +
         (x.tags.length ? '<div class="cat-tags">' + x.tags.map(function (t) { return "<i>" + esc(t) + "</i>"; }).join("") + "</div>" : "") +
         (x.efeito ? '<p class="cat-ef">' + esc(x.efeito) + "</p>" : "") +
         ((x.desc || x.extra) ? '<details class="cat-d"><summary>Descrição completa</summary>' + (x.desc ? "<p>" + esc(x.desc) + "</p>" : "") + (x.extra ? '<p class="fx-hint">' + esc(x.extra) + "</p>" : "") + "</details>" : "") +
-        '</div><button type="button" class="go' + (on ? " alt" : "") + ' cat-pk" data-pick="' + x.i + '" aria-pressed="' + on + '">' + (on ? "✓ Na ficha" : "Adicionar") + "</button></article>";
+        (motivo ? '<p class="fx-hint">' + esc(motivo) + '</p>' : "") +
+        '</div><button type="button" class="go' + (on ? " alt" : "") + ' cat-pk" data-pick="' + x.i + '" aria-pressed="' + on + '"' + (motivo ? " disabled" : "") + ">" + (on ? "✓ Na ficha" : "Adicionar") + "</button></article>";
     }).join("") + (r.length > est.ate ? '<button type="button" class="go alt cat-mais" data-cx="mais">Mostrar mais (' + (r.length - est.ate) + ")</button>" : "") + (!r.length ? '<p class="fx-empty">Nada encontrado com esses filtros.</p>' : "");
     if (manter) box.scrollTop = st;
   }
 
-  window.SHCat = { CATS: CATS, ORDEM: ORDEM, linhas: linhas, achar: achar, secao: secao, lista: lista, redesenhar: redesenhar, texto: texto, sortear: sortear, abrir: abrir, fechar: fechar, tem: tem, limpar: function () { cache = {}; } };
+  window.SHCat = { CATS: CATS, ORDEM: ORDEM, linhas: linhas, achar: achar, secao: secao, lista: lista, redesenhar: redesenhar, texto: texto, sortearOrigem: sortearOrigem, abrir: abrir, fechar: fechar, tem: tem, limpar: function () { cache = {}; } };
 })();

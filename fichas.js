@@ -47,40 +47,44 @@
     Shinigami: ["#shinigamis", "Shinigamis"], Hollow: ["#hollows", "Hollows e Arrancars"],
     Quincy: ["#quincys", "Quincys"], Fullbringer: ["#fullbringers", "Fullbringers"]
   };
-  var PROFS = [["zanjutsu", "Zanjutsu", "Força / Destreza"], ["hakuda", "Hakuda", "Força / Destreza"], ["hoho", "Hohō", "Velocidade / Controle"], ["kido", "Kidō", "Controle / Inteligência / Foco"]];
+  var ARTES_SHINIGAMI = [["zanjutsu", "Zanjutsu", "Força / Destreza"], ["hakuda", "Hakuda", "Força / Destreza"], ["hoho", "Hohō", "Velocidade / Controle"]];
+  var PROF_KIDO = ["kido", "Kidō", "Controle / Inteligência / Foco"];
+  var PROFS = ARTES_SHINIGAMI.concat([PROF_KIDO]);
   var PROF_GRAUS = [[0, "Não treinado"], [100, "Iniciante"], [300, "Aprendiz"], [700, "Praticante"], [1400, "Especialista"], [2500, "Mestre"], [4000, "Grande Mestre"]];
-  var ASPECTOS = [
-    ["Solidão", "+2 Espírito; +2 Foco"], ["Envelhecimento", "+2 Espírito; +2 Resistência"], ["Sacrifício", "+2 Resistência; +2 Vontade"],
-    ["Vazio", "+2 Espírito; +2 Controle"], ["Desespero", "+2 Espírito; +2 Vontade"], ["Destruição", "+2 Força; +2 Velocidade"],
-    ["Embriaguez", "+2 Controle; +2 Foco"], ["Loucura", "+2 Inteligência; +2 Controle"], ["Ganância", "+2 Espírito; +2 Força"], ["Raiva", "+3 Força; +1 Resistência"]
-  ];
-  var ASP_NOMES = [""].concat(ASPECTOS.map(function (a) { return a[0]; }));
-  var XP_GILLIAN = 1000;      /* XP Hollow para Gillian (regras de preenchimento) */
+  var ASP_NOMES = [""].concat(window.SHAsp ? SHAsp.nomes : []);
+  var GRAUS = ["", "I", "II", "III", "IV", "V"];
+  var AFINIDADES = ["", "Fullbring Latente", "Fullbring Incompleto", "Fullbring Completo", "Twin Soul"];
+  var ESTAGIOS_HOLLOW = ["Hollow", "Gillian", "Adjucha", "Vasto Lorde"];
+  var CLASSES_ZAN = [""].concat(((window.SH_DADOS || {}).CLASSES_ZAN || []).map(function (c) { return c[0]; }));
+  var AMBIENTES_HIR = ["0", "0,5", "0,75", "1", "1,25", "1,5", "2"];
+  var LIMITE_HISTORIA = 4500;
 
   /* ---------- campos de texto ---------- */
   /* t = texto curto, l = texto longo, s = lista de opções, c = marcação */
   function T(k, label, def) { return { k: k, label: label, kind: "t", def: def || "" }; }
-  function L(k, label) { return { k: k, label: label, kind: "l", def: "" }; }
+  function L(k, label, max) { return { k: k, label: label, kind: "l", def: "", max: max || 4000 }; }
   function S(k, label, opts, def) { return { k: k, label: label, kind: "s", opts: opts, def: def === undefined ? opts[0] : def }; }
   function C(k, label, def) { return { k: k, label: label, kind: "c", def: !!def }; }
+  function N(k, label, max) { return { k: k, label: label, kind: "n", def: 0, max: max }; }
   var NS = ["Não", "Sim"];
 
   var BLOCOS = {
-    ident:   { t: "Identidade", f: [T("idade", "Idade"), T("altura", "Altura"), T("variacao", "Variação Racial"), T("origem", "Origem"), T("afiliacao", "Afiliação"), T("patente", "Patente"), T("titulo", "Título")] },
+    ident:   { t: "Identidade", f: [T("idade", "Idade"), T("altura", "Altura"), T("variacao", "Variação Racial"), T("afiliacao", "Afiliação"), T("patente", "Patente"), T("titulo", "Título")] },
     status:  { t: "Status espirituais", f: [T("pressao", "Pressão Espiritual"), T("regen", "Regeneração Espiritual")] },
-    combate: { t: "Combate", f: [T("desloc", "Deslocamento", "5 metros"), T("armaP", "Arma Principal"), T("armaS", "Arma Secundária"), T("cond", "Condições Ativas"), T("efeitos", "Efeitos Temporários")] },
-    relacoes:{ t: "Relações", f: [T("aliados", "Aliados"), T("rivais", "Rivais"), T("inimigos", "Inimigos")] },
-    historia:{ t: "História", f: [T("pers", "Personalidade"), T("objetivo", "Objetivo"), L("historia", "História")] },
+    combate: { t: "Combate", f: [T("desloc", "Deslocamento", "5 metros"), T("armaP", "Arma Principal"), T("armaS", "Arma Secundária")] },
+    historia:{ t: "História", f: [T("pers", "Personalidade"), T("objetivo", "Objetivo"), L("historia", "História", LIMITE_HISTORIA)] },
 
     /* Shinigami */
     shin:    { t: "Shinigami", f: [T("divisao", "Divisão"), T("espec", "Especialização"), T("variacao", "Variação")] },
-    zan:     { t: "Zanpakutō", f: [T("nome", "Nome", "Desconhecido"), T("selada", "Forma Selada"), T("espirito", "Espírito da Zanpakutō"), T("mundo", "Mundo Interior"), T("pers", "Personalidade do Espírito")] },
-    shikai:  { t: "Shikai", f: [S("desbl", "Desbloqueada", NS), T("comando", "Comando de Liberação"), T("forma", "Forma Liberada"), L("hab", "Habilidades")] },
-    bankai:  { t: "Bankai", f: [S("desbl", "Desbloqueada", NS), T("nome", "Nome"), T("manif", "Manifestação"), L("hab", "Habilidades")] },
+    zan:     { t: "Zanpakutō", f: [T("nome", "Nome", "Desconhecido"), T("selada", "Forma Selada"), T("espirito", "Espírito da Zanpakutō"), T("mundo", "Mundo Interior"), T("pers", "Personalidade do Espírito"), N("vinculo", "Vínculo com a Zanpakutō", 100)] },
+    shikai:  { t: "Shikai", f: [S("desbl", "Desbloqueada", NS), S("classe", "Classificação da Zanpakutō", CLASSES_ZAN), S("sec", "Classificação secundária", CLASSES_ZAN), S("grau", "Domínio", GRAUS), T("comando", "Comando de Liberação"), T("forma", "Forma Liberada"), L("hab", "Habilidades")] },
+    bankai:  { t: "Bankai", f: [S("desbl", "Desbloqueada", NS), S("classe", "Classificação", ["", "Amplificação", "Expansão", "Transformação", "Especialização", "Manifestação", "Territorial", "Condicional", "Híbrida"]), S("grau", "Domínio", GRAUS), T("nome", "Nome"), T("manif", "Manifestação"), L("hab", "Habilidades")] },
     vaiz:    { t: "Vaizard", f: [S("desbl", "Desbloqueado", NS), T("mascara", "Máscara Hollow"), T("dominio", "Domínio da Máscara"), L("hab", "Habilidades")] },
 
+    shunk:   { t: "Shunkō", f: [S("grau", "Estágio de domínio", GRAUS), L("notas", "Manifestação individual")] },
+
     /* Hollow / Arrancar */
-    hol:     { t: "Hollow", f: [S("variacao", "Variação", ["Hollow", "Arrancar"]), S("estagio", "Estágio Evolutivo", ["Hollow", "Gillian", "Adjucha", "Vasto Lorde"]), S("aspecto", "Aspecto da Morte", ASP_NOMES, ""), T("mascara", "Aparência da Máscara")] },
+    hol:     { t: "Hollow", f: [S("variacao", "Variação", ["Hollow", "Arrancar"]), S("estagio", "Estágio Evolutivo", ESTAGIOS_HOLLOW), S("aspecto", "Aspecto da Morte", ASP_NOMES, ""), T("mascara", "Aparência da Máscara")] },
     carac:   { t: "Características raciais", f: [T("c1", "Característica I"), T("c2", "Característica II")] },
     arr:     { t: "Arrancar", f: [S("classif", "Classificação", ["", "Menoscar", "Adjuchcar", "Vastocar"], ""), T("fragmento", "Fragmento da Máscara"), T("buraco", "Localização do Buraco Hollow")] },
     arrzan:  { t: "Zanpakutō", f: [T("nome", "Nome"), T("selada", "Forma Selada")] },
@@ -88,17 +92,24 @@
     seg:     { t: "Segunda Etapa", f: [S("desbl", "Desbloqueada", NS), T("manif", "Manifestação"), L("hab", "Habilidades")] },
 
     /* Quincy */
-    qn:      { t: "Quincy", f: [S("linh", "Linhagem", ["", "Echt", "Gemischt"], ""), S("nat", "Natureza", ["", "Ordinário", "Anômalo"], ""), T("classif", "Classificação"), T("cruz", "Cruz Quincy")] },
-    arma:    { t: "Arma Espiritual", f: [T("nome", "Nome"), T("forma", "Forma"), L("prop", "Propriedades")] },
+    qn:      { t: "Quincy", f: [S("linh", "Linhagem", ["", "Echt", "Gemischt"], ""), S("nat", "Natureza", ["", "Ordinário", "Anômalo"], ""), S("especial", "Especialização natural", ["", "Armamentos", "Gintō", "Blut", "Hirenkyaku", "Reishi", "Ransōtengai", "Controle espiritual"]), T("classif", "Classificação"), T("cruz", "Cruz Quincy")] },
+    arma:    { t: "Arma Espiritual", f: [T("nome", "Nome"), T("forma", "Forma"), S("grauArma", "Domínio do armamento", GRAUS, "I"), L("prop", "Propriedades individuais")] },
     schrift: { t: "Schrift", f: [S("desp", "Despertada", NS), T("letra", "Letra"), T("poder", "Nome do Poder"), L("hab", "Habilidade Individual")] },
-    blut:    { t: "Blut", f: [T("vene", "Blut Vene"), T("arterie", "Blut Arterie")] },
-    voll:    { t: "Vollständig", f: [S("desbl", "Desbloqueado", NS), T("nome", "Nome"), T("manif", "Manifestação"), L("hab", "Habilidades")] },
-    gin:     { t: "Gintō", f: [T("tubos", "Tubos Disponíveis", "0")] },
+    blut:    { t: "Blut", f: [S("vene", "Domínio de Blut Vene", GRAUS), S("arterie", "Domínio de Blut Arterie", GRAUS), S("modo", "Modo ativo", ["Nenhum", "Vene", "Arterie"]), L("notas", "Anotações de Blut")] },
+    anhaben: { t: "Blut Anhaben", f: [S("grau", "Domínio", GRAUS)] },
+    hir:     { t: "Hirenkyaku", f: [S("grau", "Domínio", GRAUS), S("ambiente", "Multiplicador do ambiente", AMBIENTES_HIR, "1")] },
+    ran:     { t: "Ransōtengai", f: [S("grau", "Domínio", GRAUS)] },
+    letzt:   { t: "Letzt Stil", f: [S("grau", "Preparação", GRAUS.slice(0, 4)), L("notas", "Luva Sanrei e recuperação de poderes")] },
+    skl:     { t: "Sklaverei", f: [S("grau", "Domínio", GRAUS)] },
+    ausw:    { t: "Auswählen", f: [S("variante", "Variante", ["", "Original", "Fragmentado", "Redistribuição"]), S("grau", "Domínio da variante", GRAUS)] },
+    reishi:  { t: "Absorção de Reishi", f: [S("ambiente", "Concentração ambiental", ["Nula", "Muito baixa", "Baixa", "Normal", "Elevada", "Muito elevada", "Excepcional"], "Normal"), C("concentrada", "Aprendeu absorção concentrada")] },
+    voll:    { t: "Vollständig", f: [S("desbl", "Desbloqueado", NS), T("nome", "Nome"), S("grau", "Domínio", GRAUS), T("manif", "Manifestação"), L("hab", "Habilidades individuais")] },
+    gin:     { t: "Gintō", f: [N("tubos", "Tubos disponíveis", 1000000), S("grau", "Grau do tubo consultado", GRAUS, "I")] },
 
     /* Fullbringer */
-    fbr:     { t: "Fullbringer", f: [T("origem", "Origem do Poder"), T("objeto", "Objeto de Afinidade"), T("vinculo", "Vínculo Emocional")] },
-    fb:      { t: "Fullbring", f: [T("nome", "Nome"), S("cat", "Categoria", ["", "Objeto", "Revestimento", "Especial"], ""), T("estagio", "Estágio de Desenvolvimento"), T("manif", "Manifestação"), L("prop", "Propriedades"), L("limit", "Limitações")] },
-    fbc:     { t: "Fullbring Completo", f: [S("desbl", "Desbloqueado", NS), T("manif", "Manifestação"), L("hab", "Habilidades")] }
+    fbr:     { t: "Fullbringer", f: [T("objeto", "Objeto de Afinidade"), T("vinculo", "Vínculo Emocional")] },
+    fb:      { t: "Fullbring", f: [T("nome", "Nome"), S("cat", "Categoria", ["", "Objeto", "Revestimento", "Especial"], ""), S("estagio", "Afinidade anímica", AFINIDADES, AFINIDADES[2]), S("dominio", "Manipulação da alma da matéria", GRAUS.slice(1), "I"), T("manif", "Manifestação"), L("prop", "Propriedades"), L("limit", "Limitações")] },
+    fbc:     { t: "Fullbring Completo e Twin Soul", f: [T("manif", "Manifestação"), L("hab", "Habilidades individuais"), S("twin", "Domínio da Twin Soul", ["", "Incompleta", "Desperta", "Dominada", "Aperfeiçoada", "Perfeita"]), S("atrib1", "Primeiro atributo da Twin Soul", [""].concat(ATTRS.map(function (a) { return a[1]; }))), S("atrib2", "Segundo atributo da Twin Soul", [""].concat(ATTRS.map(function (a) { return a[1]; })))] }
   };
 
   /* listas (➤ item): [chave, título, tem quantidade?] */
@@ -111,14 +122,22 @@
   /* o que cada raça mostra no complemento: nome de bloco, "L:lista" ou "P" (artes Shinigami) */
   /* "C:xx" = seção ligada a um catálogo do Compêndio (catalogos.js) */
   var RACA_SECOES = {
-    Shinigami: ["shin", "zan", "shikai", "bankai", "C:hado", "C:bakudo", "C:kaido", "P", "vaiz", "L:habRac"],
-    Hollow: ["hol", "C:tr", "carac", "L:habRac"],
-    Quincy: ["qn", "arma", "schrift", "blut", "voll", "gin", "C:an", "C:gi", "L:habRac"],
-    Fullbringer: ["fbr", "fb", "C:fb", "fbc", "L:habRac"]
+    Shinigami: ["shin", "zan", "shikai", "bankai", "P", "C:zanjutsu", "C:hakuda", "C:hoho", "shunk", "vaiz", "R:shinRac", "L:habRac"],
+    Hollow: ["hol", "C:tr", "carac", "C:holTec", "R:holConsumo", "L:habRac"],
+    Quincy: ["qn", "C:an", "reishi", "arma", "blut", "anhaben", "hir", "ran", "schrift", "letzt", "voll", "skl", "ausw", "gin", "C:gi", "L:habRac"],
+    Fullbringer: ["fbr", "fb", "fbc", "C:fb", "R:fbTrans", "R:fbUso", "L:habRac"]
   };
+  var TITULOS_GUIAS = {
+    shinRac: "Fundamentos dos Shinigamis", holConsumo: "Consumo de almas",
+    fbTrans: "Transferência Anímica", fbUso: "Resolução das técnicas Fullbring"
+  };
+  var REGRAS_BLOCO = { shikai: "liberacao", fbc: "fbProg", hol: "" };
   /* listas de texto livre que o catálogo substituiu: só aparecem se ainda tiverem linhas antigas */
   var LEGADO = { hado: "hadou", bakudo: "bakudo", kaido: "kaido", gi: "ginTec" };
-  var CATCH = ["tr", "an", "gi", "fb", "hado", "bakudo", "kaido"];
+  var KIDO_CATS = ["hado", "bakudo", "kaido"];
+  var CATCH = ["tr", "holTec", "an", "gi", "fb", "zanjutsu", "hakuda", "hoho"].concat(KIDO_CATS);
+  var LISTAS_COM_IMAGEM = ["hab", "habRac", "hadou", "bakudo", "kaido", "ginTec"];
+  var LIMITE_NOTAS = 12000;
 
   /* galeria: categorias de imagem e em quais seções cada uma aparece */
   var IMG_CATS = ["Capa", "Máscara Hollow", "Aparência", "Zanpakutō", "Shikai", "Bankai", "Ressurreição", "Fullbring", "Arma Quincy", "Vollständig", "Cenário", "Outro"];
@@ -129,7 +148,7 @@
   };
   var IMG_MAX = 16, IMG_ORCAMENTO = 600000;   /* o Firestore aceita ~1 MB por ficha; a conta é feita em caracteres */
 
-  var RECURSOS = [["hp", "HP", "❤️"], ["rei", "Reiatsu", "💠"], ["est", "Estamina", "⚡"], ["con", "CC ocupada", "🔮"]];
+  var RECURSOS = [["hp", "HP", "❤️"], ["rei", "Reiatsu", "💠"], ["con", "CC ocupada", "🔮"]];
 
   /* ---------- utilidades ---------- */
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -167,10 +186,9 @@
     return {
       id: uid(), nome: "Novo personagem", raca: "Shinigami", nivel: 1, xp: 0, xpHollow: 0, retrato: "", ptsIni: origin.sum, dinheiro: 0,
       attrs: at,
-      res: { hp: { a: origin.hp, m: origin.hp }, rei: { a: 55 + origin.values.esp * 5, m: null }, est: { a: 0, m: 0 }, con: { a: 0, m: 0 } },
-      origem: { hpDice: origin.hpDice },
+      res: { hp: { a: origin.hp, m: origin.hp }, rei: { a: 55 + origin.values.esp * 5, m: null }, con: { a: 0, m: 0 } },
       prof: { zanjutsu: 0, hakuda: 0, hoho: 0, kido: 0 },
-      d: d, l: l, cat: novoCat(), imgs: [], criado: Date.now(), atualizado: Date.now()
+      d: d, l: l, cat: novoCat(), catArquivo: { tr: [], an: [] }, imgs: [], notas: "", criado: Date.now(), atualizado: Date.now()
     };
   }
   function novoCat() { var c = {}; CATCH.forEach(function (k) { c[k] = []; }); return c; }
@@ -196,7 +214,6 @@
       var s = (src.res && src.res[r[0]]) || {};
       f.res[r[0]] = { a: clamp(s.a, 0, 1e9), m: r[0] === "rei" ? ((s.m !== null && s.m !== undefined && s.m !== "") ? clamp(s.m, 0, 1e9) : null) : clamp(s.m, 0, 1e9) };
     });
-    f.origem = { hpDice: (src.origem && src.origem.hpDice !== undefined) ? clamp(src.origem.hpDice, 2, 40) : null };
     if (!src.res || !src.res.rei) f.res.rei.a = 50 + f.attrs.esp.b * 5 + f.nivel * 5;
     PROFS.forEach(function (p) { f.prof[p[0]] = clamp(src.prof && src.prof[p[0]], 0, 1e7); });
     Object.keys(BLOCOS).forEach(function (b) {
@@ -204,27 +221,58 @@
       BLOCOS[b].f.forEach(function (c) {
         var v = s[c.k];
         if (c.kind === "c") f.d[b][c.k] = v === undefined ? c.def : !!v;
+        else if (c.kind === "n") f.d[b][c.k] = clamp(v, 0, c.max);
         else if (c.kind === "s") f.d[b][c.k] = pick(v, c.opts, c.def);
-        else f.d[b][c.k] = (typeof v === "string") ? v.slice(0, c.kind === "l" ? 4000 : 160) : c.def;
-      });
-    });
-    Object.keys(LISTAS).forEach(function (k) {
-      var arr = (src.l && Array.isArray(src.l[k])) ? src.l[k] : [];
-      f.l[k] = arr.slice(0, 200).map(function (r) { r = r || {}; return { n: str(r.n, 120), d: str(r.d, 500), q: clamp(r.q === undefined ? 1 : r.q, 0, 1e6) }; });
-    });
-    CATCH.forEach(function (k) {
-      var arr = (src.cat && Array.isArray(src.cat[k])) ? src.cat[k] : [], seen = {};
-      f.cat[k] = [];
-      arr.forEach(function (r) {
-        r = r || {}; var i = parseInt(r.i, 10);
-        if (!(i >= 1 && i <= 9999) || seen[i] || f.cat[k].length >= 80) return;
-        seen[i] = 1; f.cat[k].push({ i: i, n: str(r.n, 300) });
+        else f.d[b][c.k] = (typeof v === "string") ? v.slice(0, c.kind === "l" ? c.max : 160) : c.def;
       });
     });
     f.imgs = [];
     (Array.isArray(src.imgs) ? src.imgs : []).slice(0, IMG_MAX).forEach(function (m) {
       if (!m || typeof m.src !== "string" || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.src) || m.src.length > 300000) return;
       f.imgs.push({ id: (typeof m.id === "string" && /^[\w-]{3,40}$/.test(m.id)) ? m.id : uid(), cat: pick(m.cat, IMG_CATS, "Outro"), leg: str(m.leg, 80), src: m.src });
+    });
+    var saldoImagens = IMG_ORCAMENTO - imgBytes(f);
+    function copiarImagem(destino, origem) {
+      var img = origem && origem.img;
+      if (typeof img !== "string" || img.length > saldoImagens || img.length > 290000 ||
+          !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(img)) return;
+      destino.img = img;
+      saldoImagens -= img.length;
+    }
+    Object.keys(LISTAS).forEach(function (k) {
+      var arr = (src.l && Array.isArray(src.l[k])) ? src.l[k] : [];
+      var comImagem = LISTAS_COM_IMAGEM.indexOf(k) !== -1;
+      f.l[k] = arr.slice(0, 200).map(function (r) {
+        r = r || {};
+        var item = { n: str(r.n, 120), d: str(r.d, 500), q: clamp(r.q === undefined ? 1 : r.q, 0, 1e6) };
+        if (comImagem) copiarImagem(item, r);
+        return item;
+      });
+    });
+    CATCH.forEach(function (k) {
+      var arr = (src.cat && Array.isArray(src.cat[k])) ? src.cat[k] : [], seen = {};
+      arr.forEach(function (r) {
+        r = r || {};
+        var i = parseInt(r.i, 10);
+        if (!(i >= 1 && i <= 9999) || seen[i] || f.cat[k].length >= 80) return;
+        seen[i] = 1;
+        var item = { i: i, n: str(r.n, 300) };
+        copiarImagem(item, r);
+        var excedeu = (k === "tr" || k === "an") && f.cat[k].length >= 3;
+        var raridade = k === "an" && i >= 106 && f.cat.an.some(function (a) { return a.i >= 106; });
+        if (excedeu || raridade) f.catArquivo[k].push(item);
+        else f.cat[k].push(item);
+      });
+    });
+    ["tr", "an"].forEach(function (k) {
+      var antigos = src.catArquivo && src.catArquivo[k];
+      if (!Array.isArray(antigos)) return;
+      antigos.slice(0, 80).forEach(function (r) {
+        if (!r || !Number.isInteger(r.i) || r.i < 1 || r.i > 9999) return;
+        var item = { i: r.i, n: str(r.n, 300) };
+        copiarImagem(item, r);
+        f.catArquivo[k].push(item);
+      });
     });
     migrar(f, src);
     f.criado = typeof src.criado === "number" ? src.criado : Date.now();
@@ -255,7 +303,7 @@
 
   /* Arrancar é uma variação de Hollow: só ela mostra os blocos extras */
   function arrancar(f) { return f.raca === "Hollow" && f.d.hol.variacao === "Arrancar"; }
-  function secs(f) { return arrancar(f) ? ["hol", "carac", "arr", "arrzan", "ress", "seg", "L:habRac"] : RACA_SECOES[f.raca]; }
+  function secs(f) { return arrancar(f) ? ["hol", "C:tr", "carac", "arr", "arrzan", "ress", "seg", "C:holTec", "R:holConsumo", "L:habRac"] : RACA_SECOES[f.raca]; }
   function getPath(o, p) { var k = p.split("."); for (var i = 0; i < k.length; i++) { if (o == null) return undefined; o = o[k[i]]; } return o; }
   function setPath(o, p, v) { var k = p.split("."); for (var i = 0; i < k.length - 1; i++) { o = o[k[i]]; if (o == null) return; } o[k[k.length - 1]] = v; }
 
@@ -276,7 +324,37 @@
   /* leva os dados dos campos repetidos antigos para o campo único */
   function migrar(f, src) {
     var d = src.d || {}, l = src.l || {}, ident = d.ident || {};
-    var est = ["Hollow", "Gillian", "Adjucha", "Vasto Lorde"], ev = d.evol || {};
+    var antecedentes = str(ident.origem, 160).trim(), despertar = str((d.fbr || {}).origem, 160).trim();
+    var partesHistoria = [f.d.historia.historia];
+    if (antecedentes) partesHistoria.push("Antecedentes\n" + antecedentes);
+    if (despertar) partesHistoria.push("Despertar do Fullbring\n" + despertar);
+    f.d.historia.historia = partesHistoria.filter(Boolean).join("\n\n").slice(0, LIMITE_HISTORIA);
+    var combate = d.combate || {}, relacoes = d.relacoes || {};
+    var notasAntigas = [
+      ["Condições ativas", combate.cond], ["Efeitos temporários", combate.efeitos],
+      ["Aliados", relacoes.aliados], ["Rivais", relacoes.rivais], ["Inimigos", relacoes.inimigos]
+    ].map(function (item) {
+      var valor = str(item[1], 160).trim();
+      return valor ? item[0] + ": " + valor : "";
+    }).filter(Boolean).join("\n");
+    f.notas = [str(src.notas, LIMITE_NOTAS), notasAntigas].filter(Boolean).join("\n\n").slice(0, LIMITE_NOTAS);
+    var blut = d.blut || {};
+    ["vene", "arterie"].forEach(function (k) {
+      var original = str(blut[k], 160).trim();
+      if (!original || GRAUS.indexOf(original) !== -1) return;
+      var grau = original.toUpperCase().match(/^(?:GRAU\s+)?(I{1,3}|IV|V|[1-5])$/);
+      if (grau) f.d.blut[k] = GRAUS[Number(grau[1])] || grau[1];
+      else f.d.blut.notas += (f.d.blut.notas ? "\n" : "") + (k === "vene" ? "Blut Vene: " : "Blut Arterie: ") + original;
+    });
+    var fb = d.fb || {};
+    if ((d.fbc || {}).desbl === "Sim" && (!fb.estagio || AFINIDADES.indexOf(fb.estagio) === -1)) f.d.fb.estagio = "Fullbring Completo";
+    if (fb.estagio && AFINIDADES.indexOf(fb.estagio) === -1) {
+      var mapa = { latente: AFINIDADES[1], incompleto: AFINIDADES[2], completo: AFINIDADES[3], "twin soul": AFINIDADES[4] };
+      var antigo = str(fb.estagio, 160);
+      if (mapa[antigo.trim().toLowerCase()]) f.d.fb.estagio = mapa[antigo.trim().toLowerCase()];
+      else f.d.fb.prop = (f.d.fb.prop + (f.d.fb.prop ? "\n" : "") + "Estágio anotado anteriormente: " + antigo).slice(0, 4000);
+    }
+    var est = ESTAGIOS_HOLLOW, ev = d.evol || {};
     ["gillian", "adjucha", "vasto"].forEach(function (k, i) { if (ev[k] && est.indexOf(f.d.hol.estagio) < i + 1) f.d.hol.estagio = est[i + 1]; });
     ["artesHol", "artesQn", "artesFb"].forEach(function (k) {
       (Array.isArray(l[k]) ? l[k] : []).forEach(function (r) {
@@ -294,26 +372,38 @@
   }
   function campo(b, c, f) {
     var path = "d." + b + "." + c.k, v = f.d[b][c.k];
-    if (c.kind === "l") return '<label class="fx-f wide"><span>' + esc(c.label) + '</span><textarea data-b="' + path + '" data-t="s" rows="3" maxlength="4000">' + esc(v) + "</textarea></label>";
+    if (c.kind === "l") return '<label class="fx-f wide"><span>' + esc(c.label) + '</span><textarea data-b="' + path + '" data-t="s" rows="3" maxlength="' + c.max + '">\n' + esc(v) + "</textarea></label>";
+    if (c.kind === "n") return inpN(path, v, c.label, 0, c.max);
     if (c.kind === "s") return sel(path, v, c.label, c.opts);
     if (c.kind === "c") return '<label class="fx-chk"><input type="checkbox" data-b="' + path + '" data-t="c"' + (v ? " checked" : "") + "><span>" + esc(c.label) + "</span></label>";
     return inpT(path, v, c.label);
   }
   function blocoHtml(b, f, extra) {
     var B = BLOCOS[b], chk = B.f.every(function (c) { return c.kind === "c"; });
-    return '<section class="fx-sec" data-bloco="' + b + '"><h4 class="st">' + esc(B.t) + '</h4><div class="' + (chk ? "fx-checks" : "fx-grid") + '">' + B.f.map(function (c) { return campo(b, c, f); }).join("") + "</div>" + (extra || "") + miniGal(b, f) + "</section>";
+    var regra = window.SHRacial ? SHRacial.guia(Object.prototype.hasOwnProperty.call(REGRAS_BLOCO, b) ? REGRAS_BLOCO[b] : b) : "";
+    return '<section class="fx-sec" data-bloco="' + b + '"><h4 class="st">' + esc(B.t) + '</h4><div class="' + (chk ? "fx-checks" : "fx-grid") + '">' + B.f.map(function (c) { return campo(b, c, f); }).join("") + "</div>" +
+      '<dl class="fx-resumo-racial" data-resumo-racial="' + b + '" hidden></dl>' + (extra || "") + regra + miniGal(b, f) + "</section>";
+  }
+
+  function notasHtml(f) {
+    return '<section class="fx-sec"><h4 class="st" id="fxNotasTitulo">Anotações</h4>' +
+      '<div class="fx-notas"><span class="fx-notas-espelho" aria-hidden="true">' + esc(f.notas) + ' </span>' +
+      '<textarea data-b="notas" data-t="s" aria-labelledby="fxNotasTitulo" rows="5" maxlength="' + LIMITE_NOTAS +
+      '" placeholder="Condições, efeitos, relações e outras anotações…">\n' + esc(f.notas) + '</textarea></div></section>';
   }
 
   function listRows(f, k) {
     var rows = f.l[k], q = LISTAS[k][1];
+    var comImagem = LISTAS_COM_IMAGEM.indexOf(k) !== -1;
     if (!rows.length) return '<p class="fx-empty">Nada aqui ainda.</p>';
     return rows.map(function (r, i) {
       var p = "l." + k + "." + i + ".";
-      return '<div class="fx-row lst' + (q ? " q" : "") + '">' +
+      return '<div class="fx-row lst' + (q ? " q" : "") + (comImagem ? " fx-hab" : "") + '">' +
         '<label class="fx-f"><span>Nome</span><input type="text" data-b="' + p + 'n" data-t="s" value="' + esc(r.n) + '" maxlength="120"></label>' +
         (q ? '<label class="fx-f qtd"><span>Qtd.</span><input type="number" inputmode="numeric" data-b="' + p + 'q" data-t="n" data-min="0" data-max="1000000" min="0" value="' + r.q + '"></label>' : "") +
         '<label class="fx-f wide"><span>Detalhes</span><input type="text" data-b="' + p + 'd" data-t="s" value="' + esc(r.d) + '" maxlength="500"></label>' +
-        '<button type="button" class="fx-x" data-del="' + k + ":" + i + '" aria-label="Remover">×</button></div>';
+        '<button type="button" class="fx-x" data-del="' + k + ":" + i + '" aria-label="Remover item">×</button>' +
+        (comImagem ? imagemHabilidade(r, p.slice(0, -1)) : "") + '</div>';
     }).join("");
   }
   function listaHtml(k, f, titulo) {
@@ -322,7 +412,14 @@
 
 
   /* ---------- galeria de imagens ---------- */
-  function imgBytes(f) { return f.imgs.reduce(function (n, m) { return n + m.src.length; }, 0); }
+  function imgBytes(f) {
+    var total = f.imgs.reduce(function (n, m) { return n + m.src.length; }, 0);
+    function somar(r) { if (r.img) total += r.img.length; }
+    LISTAS_COM_IMAGEM.forEach(function (k) { f.l[k].forEach(somar); });
+    CATCH.forEach(function (k) { f.cat[k].forEach(somar); });
+    if (f.catArquivo) ["tr", "an"].forEach(function (k) { f.catArquivo[k].forEach(somar); });
+    return total;
+  }
   function kb(n) { return Math.round(n / 1024).toLocaleString("pt-BR") + " KB"; }
   function thumb(m) {
     return '<figure class="gal-i" data-img="' + m.id + '"><button type="button" class="gal-v" data-ver="' + m.id + '" aria-label="Ampliar imagem' + (m.leg ? ": " + esc(m.leg) : "") + '"><img src="' + m.src + '" alt="' + esc(m.leg || m.cat) + '" loading="lazy"></button>' +
@@ -337,7 +434,7 @@
       '<p class="fx-hint" id="galInfo">' + galInfo(f) + "</p></section>";
   }
   function galInfo(f) {
-    return "Cada imagem é reduzida para até 900 px e fica salva junto da ficha (" + kb(imgBytes(f)) + " de " + kb(IMG_ORCAMENTO) + "). A categoria Capa vira o fundo do topo da ficha; as outras aparecem nas seções ligadas a elas (máscara, Zanpakutō, Fullbring…).";
+    return "As imagens da galeria ficam salvas na ficha e dividem o espaço com as imagens das habilidades (" + kb(imgBytes(f)) + " de " + kb(IMG_ORCAMENTO) + "). A categoria Capa vira o fundo do topo da ficha; as outras aparecem nas seções ligadas a elas (máscara, Zanpakutō, Fullbring…).";
   }
   function galGrade(f) {
     if (!f.imgs.length) return '<p class="fx-empty">Nenhuma imagem ainda. Adicione a máscara Hollow, a aparência de uma forma liberada, a Zanpakutō ou o que quiser dar vida à ficha.</p>';
@@ -381,7 +478,7 @@
     else { h.removeAttribute("data-capa"); h.style.removeProperty("--capa"); }
   }
   /* reduz a imagem (lado maior 900 px, JPEG) e tenta caber em ~140 KB */
-  function reduzirImg(file, cb) {
+  function reduzirImg(file, cb, compacto) {
     if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { msg("Use PNG, JPG ou WebP."); return cb(null); }
     var rd = new FileReader();
     rd.onerror = function () { cb(null); };
@@ -389,13 +486,13 @@
       var im = new Image();
       im.onerror = function () { msg("Não consegui abrir essa imagem."); cb(null); };
       im.onload = function () {
-        var lado = 900, q = 0.8, out = "";
+        var lado = compacto ? 640 : 900, alvo = compacto ? 65000 : 190000, q = 0.8, out = "";
         for (var t = 0; t < 5; t++) {
           var r = Math.min(1, lado / Math.max(im.width, im.height)), c = document.createElement("canvas");
           c.width = Math.max(1, Math.round(im.width * r)); c.height = Math.max(1, Math.round(im.height * r));
           var x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
           out = c.toDataURL("image/jpeg", q);
-          if (out.length <= 190000) break;
+          if (out.length <= alvo) break;
           q = Math.max(0.5, q - 0.08); lado = Math.round(lado * 0.82);
         }
         cb(out.length <= 290000 ? out : null);
@@ -408,10 +505,12 @@
     var f = cur(); if (!f || !files || !files.length) return;
     var lista = Array.prototype.slice.call(files), feitas = 0, recusadas = 0;
     (function prox() {
+      if (cur() !== f) return;
       var file = lista.shift();
       if (!file) { if (feitas) { touch(f); save(); galRefresh(); msg(feitas + (feitas === 1 ? " imagem adicionada." : " imagens adicionadas.") + (recusadas ? " " + recusadas + " não coube(ram)." : "")); } else if (recusadas) msg("Não coube: a ficha já está no limite de imagens."); return; }
       if (f.imgs.length >= IMG_MAX) { recusadas += 1 + lista.length; lista = []; return prox(); }
       reduzirImg(file, function (url) {
+        if (cur() !== f) return;
         if (!url) { recusadas++; return prox(); }
         if (imgBytes(f) + url.length > IMG_ORCAMENTO) { recusadas++; msg("Limite de tamanho da ficha atingido. Remova uma imagem para colocar outra."); return prox(); }
         f.imgs.push({ id: uid(), cat: cat, leg: "", src: url }); feitas++; prox();
@@ -420,13 +519,57 @@
   }
   function ver(id) {
     var f = cur(), m = f && f.imgs.filter(function (x) { return x.id === id; })[0]; if (!m) return;
+    ampliar(m);
+  }
+  function ampliar(m) {
     var o = document.createElement("div"); o.className = "fxs gal-lb"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Imagem ampliada");
     if (root.closest(".fxs")) o.setAttribute("data-tema", root.closest(".fxs").getAttribute("data-tema") || "");
     o.innerHTML = '<figure><img src="' + m.src + '" alt="' + esc(m.leg || m.cat) + '"><figcaption><span class="tag">' + esc(m.cat) + "</span>" + (m.leg ? " <b>" + esc(m.leg) + "</b>" : "") + '</figcaption></figure><button type="button" class="fx-x" aria-label="Fechar">×</button>';
-    function fim() { o.remove(); document.removeEventListener("keydown", tk); }
+    var anterior = document.activeElement;
+    function fim() { o.remove(); document.removeEventListener("keydown", tk); if (anterior && anterior.isConnected) anterior.focus(); }
     function tk(e) { if (e.key === "Escape") fim(); }
     o.addEventListener("click", fim); document.addEventListener("keydown", tk);
     document.body.appendChild(o);
+    o.querySelector("button").focus();
+  }
+
+  /* ---------- imagens das habilidades ---------- */
+  function imagemHabilidade(r, p) {
+    var acao = r.img ? "Trocar imagem" : "+ Adicionar imagem";
+    return '<div class="fx-hab-media" data-hab-media="' + p + '">' +
+      (r.img ? '<button type="button" class="fx-hab-preview" data-hab-ver="' + p + '" aria-label="Ampliar imagem da habilidade">' +
+        '<img src="' + esc(r.img) + '" alt="" loading="lazy"></button>' : "") +
+      '<div class="fx-hab-acoes fx-noprint"><label class="go alt fx-file fx-hab-file">' + acao +
+      '<input type="file" accept="image/png,image/jpeg,image/webp" data-hab-file="' + p + '"></label>' +
+      (r.img ? '<button type="button" class="go alt" data-hab-remover="' + p + '">Remover imagem</button>' : "") +
+      '</div></div>';
+  }
+  function atualizarImagemHabilidade(f, r, p, url) {
+    if (url) r.img = url;
+    else delete r.img;
+    touch(f); save();
+    setT("galInfo", galInfo(f));
+    var media = root.querySelector('[data-hab-media="' + p + '"]');
+    if (media) media.outerHTML = imagemHabilidade(r, p);
+  }
+  var uploadsHabilidade = new WeakMap();
+  function carregarImagemHabilidade(file, p) {
+    var f = cur(), r = f && getPath(f, p);
+    if (!file || !r) return;
+    var upload = {};
+    uploadsHabilidade.set(r, upload);
+    reduzirImg(file, function (url) {
+      if (cur() !== f || uploadsHabilidade.get(r) !== upload) return;
+      uploadsHabilidade.delete(r);
+      var partes = p.split("."), pos = f[partes[0]][partes[1]].indexOf(r);
+      if (pos < 0) return;
+      if (!url) { msg("Não foi possível adicionar a imagem. Use um arquivo PNG, JPG ou WebP válido."); return; }
+      if (imgBytes(f) - (r.img || "").length + url.length > IMG_ORCAMENTO) {
+        msg("O espaço para imagens da ficha está cheio. Remova uma imagem ou escolha um arquivo menor."); return;
+      }
+      atualizarImagemHabilidade(f, r, partes[0] + "." + partes[1] + "." + pos, url);
+      msg("Imagem da habilidade salva na ficha.");
+    }, true);
   }
 
   /* ---------- editor ---------- */
@@ -453,37 +596,55 @@
       '<div class="fx-quick fx-noprint"><button type="button" data-adj="' + k + ':-10">−10</button><button type="button" data-adj="' + k + ':-1">−1</button><button type="button" data-adj="' + k + ':1">+1</button><button type="button" data-adj="' + k + ':10">+10</button><button type="button" data-adj="' + k + ':full">Cheio</button></div></div>';
   }
 
+  function profHtml(f, p) {
+    return '<div class="fx-prof"><b>' + p[1] + "</b><small>" + p[2] + "</small>" +
+      inpN("prof." + p[0], f.prof[p[0]], "XP de proficiência", 0, 10000000) +
+      '<span class="fx-grau" id="fx-grau-' + p[0] + '"></span></div>';
+  }
+
+  function catalogoHtml(k, f, extra) {
+    var legado = LEGADO[k];
+    return (window.SHCat ? SHCat.secao(k, f, extra) : "") +
+      (legado && f.l[legado].length ? listaHtml(legado, f, "Registros antigos · " + LISTAS[legado][0]) : "");
+  }
+
+  function kidoHtml(f) {
+    return '<section class="fx-sec fx-kido"><h4 class="st">Kidō</h4>' +
+      '<p class="fx-hint">Shinigamis, Hollows e Arrancars, Quincys e Fullbringers podem aprender Hadō, Bakudō e Kaidō. ' +
+      'Para registrar uma técnica aprendida, o grau de proficiência em Kidō deve alcançar a complexidade dela.</p>' +
+      profHtml(f, PROF_KIDO) +
+      (window.SHRacial ? SHRacial.guia("kido") : "") +
+      '<p class="fx-hint"><a href="#kido">Consultar o Compêndio de Kidō</a></p></section>' +
+      KIDO_CATS.map(function (k) { return catalogoHtml(k, f); }).join("");
+  }
+
   function racaHtml(f) {
     var h = "";
     secs(f).forEach(function (s) {
       if (s === "P") {
         h += '<section class="fx-sec"><h4 class="st">Artes Shinigami <span class="badge b-prop">Proposta</span></h4><div class="fx-profs">' +
-          PROFS.map(function (p) { return '<div class="fx-prof"><b>' + p[1] + "</b><small>" + p[2] + "</small>" + inpN("prof." + p[0], f.prof[p[0]], "XP de proficiência", 0, 10000000) + '<span class="fx-grau" id="fx-grau-' + p[0] + '"></span></div>'; }).join("") +
-          '</div><p class="fx-hint">O grau (0 a 6) vem do XP acumulado: 100, 300, 700, 1.400, 2.500 e 4.000. A proficiência não concede pontos de atributo.</p></section>';
+          ARTES_SHINIGAMI.map(function (p) { return profHtml(f, p); }).join("") +
+          '</div><dl class="fx-resumo-racial" data-resumo-racial="artes" hidden></dl><p class="fx-hint">O grau (0 a 6) vem do XP acumulado: 100, 300, 700, 1.400, 2.500 e 4.000. A proficiência não concede pontos de atributo.</p></section>';
       } else if (s.indexOf("C:") === 0) {
-        var ck = s.slice(2), lg = LEGADO[ck];
-        h += window.SHCat ? SHCat.secao(ck, f, ck === "an" && f.d.qn.nat === "Ordinário" ? '<p class="fx-hint fx-aviso">A natureza deste Quincy está como Ordinária, que não tem anomalia. Mude a Natureza no bloco Quincy ou deixe esta seção vazia.</p>' : "") : "";
-        if (lg && f.l[lg].length) h += listaHtml(lg, f, "Anotações antigas · " + LISTAS[lg][0]);
+        var ck = s.slice(2);
+        h += catalogoHtml(ck, f, ck === "holTec" && window.SHRacial ? SHRacial.guia("holHab") : "");
+      } else if (s.indexOf("R:") === 0) {
+        var regra = s.slice(2);
+        if (window.SHRacial) h += '<section class="fx-sec"><h4 class="st">' + esc(TITULOS_GUIAS[regra]) + '</h4>' + SHRacial.guia(regra) + '</section>';
       } else if (s === "carac") {
         if (f.d.carac.c1 || f.d.carac.c2) h += blocoHtml("carac", f, '<p class="fx-hint">Campos antigos de texto livre. Use a seção do catálogo acima e apague estes quando migrar.</p>');
       } else if (s.indexOf("L:") === 0) h += listaHtml(s.slice(2), f);
       else if (s === "hol") {
-        h += blocoHtml("hol", f, '<div class="fx-grid" style="margin-top:12px">' + inpN("xpHollow", f.xpHollow, "XP Hollow", 0, 1000000000) +
-          '<div class="fx-box"><span>XP Hollow para Gillian</span><b id="fx-xph">—</b></div></div><p class="fx-hint" id="fx-asp"></p><p class="fx-hint">O XP Hollow é separado do XP Espiritual. Cada Hollow tem 2 características raciais.</p>');
-      } else if (s === "gin") h += blocoHtml("gin", f);
+        h += blocoHtml("hol", f, '<div class="fx-grid fx-subgrid">' + inpN("xpHollow", f.xpHollow, "XP Hollow", 0, 1000000000) + '</div>' +
+          '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="aspecto" id="fxAspDado">Sortear Aspecto · 1d10</button></div>' +
+          '<div id="fxAsp" class="fx-asp" aria-live="polite"></div><p class="fx-hint">O Aspecto é permanente, inclusive após virar Arrancar. O XP Hollow é separado do XP Espiritual.</p>');
+      }
       else h += blocoHtml(s, f);
     });
     var link = RACA_LINK[f.raca];
     return h + '<p class="fx-hint"><a href="' + link[0] + '">Abrir a página ' + esc(link[1]) + "</a> para consultar regras e catálogos.</p>" +
       (arrancar(f) ? '<p class="fx-hint">A Ressurreição é obtida automaticamente ao se tornar Arrancar.</p>' : "");
   }
-
-  document.addEventListener("change", function (e) {
-    var f = cur();
-    if (!f || e.target.getAttribute("data-b") !== "d.hol.variacao") return;
-    f.d.hol.variacao = e.target.value;
-    setTimeout(function () { renderEditor(); }, 0);
-  });
 
   function renderEditor() {
     var box = $("fxEditor"), f = cur();
@@ -540,7 +701,7 @@
       '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="origin">Rolar novamente os valores iniciais</button></div>' +
       '<p class="fx-hint">Cada atributo inicial usa 2d4 + 2. Modificador = piso((atributo − 10) ÷ 5). Bônus temporários podem elevar o valor efetivo até 450.</p></section>' +
 
-      blocoHtml("status", f) + blocoHtml("combate", f) +
+      blocoHtml("status", f) + blocoHtml("combate", f) + notasHtml(f) +
 
       '<section class="fx-sec fx-noprint"><h4 class="st">Testes e rolagens</h4>' +
       '<div class="fx-combat">' + COMBATE.map(function (c) {
@@ -549,10 +710,9 @@
       '<div class="fx-dice"><label class="fx-f"><span>Rolagem livre (ex.: 2d6+3)</span><input type="text" id="fxDice" value="1d20" maxlength="14" autocomplete="off"></label><button type="button" class="go" data-act="dice">Rolar</button></div>' +
       '<div class="fx-log" id="fxLog" aria-live="polite"><p class="fx-empty">As rolagens aparecem aqui. Elas não ficam salvas.</p></div></section>' +
 
-      listaHtml("prof", f, f.raca === "Shinigami" ? "Outras proficiências" : "") + listaHtml("hab", f) + listaHtml("equip", f) + listaHtml("inv", f) +
-      blocoHtml("relacoes", f) + blocoHtml("historia", f) +
-
-      '<h3 class="fx-race-h"><span>Complemento racial</span> ' + esc(f.raca) + "</h3>" + racaHtml(f);
+      listaHtml("prof", f, "Outras proficiências") + listaHtml("hab", f) + kidoHtml(f) +
+      listaHtml("equip", f) + listaHtml("inv", f) +
+      '<h3 class="fx-race-h"><span>Complemento racial</span> ' + esc(f.raca) + "</h3>" + racaHtml(f) + blocoHtml("historia", f);
     buildNav(box);
     derive();
     capa(f);
@@ -644,6 +804,7 @@
       var bar = $("fx-" + k + "-bar"); if (bar) bar.style.width = pct(a, m) + "%";
       if (m > 0 && a > m) flags.push(r[1] + " atual acima do máximo");
     });
+    if (f.raca === "Hollow" && f.cat.tr.length < 3) flags.push("Registre as três características raciais do Hollow");
     setT("fxHeroNome", f.nome || "Sem nome");
     setT("fxHeroRaca", f.raca + (arrancar(f) ? " · Arrancar" : ""));
     setT("fxHeroSub", fmt(f.xp) + " XP espiritual" + (f.nivel < 100 ? " · próximo nível em " + fmt(need) : ""));
@@ -663,11 +824,25 @@
       var g = grauDe(f.prof[p[0]]), nxt = PROF_GRAUS[g + 1];
       el.textContent = "Grau " + g + " · " + PROF_GRAUS[g][1] + (nxt ? " (próximo: " + fmt(nxt[0]) + " XP)" : "");
     });
-    if ($("fx-asp")) {
-      var as = ASPECTOS.filter(function (a) { return a[0] === f.d.hol.aspecto; })[0];
-      setT("fx-asp", as ? "Bônus fixos do Aspecto " + as[0] + ": " + as[1] + ". Some-os na coluna Bônus dos atributos." : "");
+    var grauKido = grauDe(f.prof.kido);
+    root.querySelectorAll("[data-req-kido]").forEach(function (el) {
+      el.hidden = grauKido >= Number(el.dataset.reqKido);
+    });
+    var aspecto = $("fxAsp");
+    if (aspecto && window.SHAsp && aspecto.dataset.nome !== f.d.hol.aspecto) {
+      aspecto.dataset.nome = f.d.hol.aspecto;
+      aspecto.innerHTML = SHAsp.cartao(f.d.hol.aspecto);
+      $("fxAspDado").hidden = !!f.d.hol.aspecto;
     }
-    if ($("fx-xph")) setT("fx-xph", fmt(f.xpHollow) + " / " + fmt(XP_GILLIAN));
+    if (window.SHRacial) root.querySelectorAll("[data-resumo-racial]").forEach(function (el) {
+      SHRacial.mostrarResumo(el, el.dataset.resumoRacial, f, { mod: mod, reiMax: resMax(f, "rei"), grau: grauDe });
+    });
+    var especialidade = root.querySelector('[data-b="d.qn.especial"]');
+    if (especialidade) especialidade.closest("label").hidden = f.d.qn.nat !== "Ordinário";
+    var tiposZan = root.querySelector('[data-bloco="shikai"]');
+    if (tiposZan) tiposZan.querySelectorAll('[data-b="d.shikai.classe"], [data-b="d.shikai.sec"], [data-b="d.shikai.grau"]').forEach(function (el) {
+      el.closest("label").hidden = f.d.shikai.desbl !== "Sim";
+    });
     var fl = $("fxFlags");
     if (fl) { fl.hidden = !flags.length; fl.innerHTML = flags.length ? "<b>Conferir:</b> " + flags.map(esc).join(" · ") : ""; }
     }
@@ -688,45 +863,52 @@
       }).join("\n");
     };
     var sec = [], d = f.d, ni = xpNeed(f.nivel), cap = attrCap(f.nivel), soma = 0;
+    function profTexto(p) {
+      var xp = f.prof[p[0]], g = grauDe(xp);
+      return kv(p[1], "Grau " + g + " · " + PROF_GRAUS[g][1] + " (" + xp + " XP)");
+    }
+    function catalogoTexto(k) {
+      var legado = LEGADO[k];
+      if (window.SHCat) sec.push(H(SHCat.CATS[k].titulo.toUpperCase()) + "\n\n" + SHCat.texto(k, f));
+      if (legado && f.l[legado].length) sec.push(H("REGISTROS ANTIGOS · " + LISTAS[legado][0].toUpperCase()) + "\n\n" + items(legado));
+    }
     ATTRS.forEach(function (a) { soma += f.attrs[a[0]].b; });
     var disp = f.ptsIni + 3 * (f.nivel - 1) - soma;
     var pad = function (s, n) { while (s.length < n) s += " "; return s; };
     var two = function (n) { return n < 10 ? "0" + n : String(n); };
 
     sec.push("╔══════════════════════════════════╗\n       SHINIGAMIS & HOLLOWS\n          Ficha de Personagem\n╚══════════════════════════════════╝");
-    sec.push(H("IDENTIDADE") + "\n\n" + [["Nome", f.nome], ["Idade", d.ident.idade], ["Altura", d.ident.altura], ["Raça", f.raca], ["Origem", d.ident.origem], ["Afiliação", d.ident.afiliacao], ["Patente", d.ident.patente], ["Título", d.ident.titulo]].concat(d.ident.variacao ? [["Variação Racial", d.ident.variacao]] : []).map(function (r) { return "| " + r[0] + " | " + N(r[1]); }).join("\n"));
+    sec.push(H("IDENTIDADE") + "\n\n" + [["Nome", f.nome], ["Idade", d.ident.idade], ["Altura", d.ident.altura], ["Raça", f.raca], ["Afiliação", d.ident.afiliacao], ["Patente", d.ident.patente], ["Título", d.ident.titulo]].concat(d.ident.variacao ? [["Variação Racial", d.ident.variacao]] : []).map(function (r) { return "| " + r[0] + " | " + N(r[1]); }).join("\n"));
     sec.push(H("PROGRESSÃO") + "\n\n{Nível Espiritual-✨}《" + f.nivel + "/100》\n{XP Espiritual-📈}《" + f.xp + "/" + (f.nivel >= 100 ? "máx." : ni) + "》\n{Pontos de Atributo-🔹}《" + Math.max(0, disp) + "》\n{Limite Permanente}《" + cap + "》");
     sec.push(H("RECURSOS") + "\n\n" + RECURSOS.map(function (r) { var k = r[0]; return "{" + r[1] + "-" + r[2] + "}《" + two(f.res[k].a) + "/" + two(resMax(f, k)) + "》"; }).join("\n") + "\n{Dinheiro-💴}《" + two(f.dinheiro) + "》");
     sec.push(H("ATRIBUTOS") + "\n\n                 Base | Bônus | Mod.\n\n" + ATTRS.map(function (a) {
       var v = f.attrs[a[0]]; return pad("{" + a[1] + "}", 16) + "《" + two(v.b) + "》|《" + v.x + "》|《" + mod(v.b + v.x) + "》";
     }).join("\n"));
     sec.push(H("STATUS ESPIRITUAIS") + "\n\n" + kv("Pressão Espiritual", d.status.pressao) + "\n" + kv("Regeneração Espiritual", d.status.regen));
-    sec.push(H("COMBATE") + "\n\n" + kv("Deslocamento", d.combate.desloc) + "\n" + kv("Arma Principal", d.combate.armaP) + "\n" + kv("Arma Secundária", d.combate.armaS) + "\n" + kv("Condições Ativas", d.combate.cond) + "\n" + kv("Efeitos Temporários", d.combate.efeitos));
+    sec.push(blk("combate"));
+    sec.push(H("ANOTAÇÕES") + "\n\n" + N(f.notas));
     ["prof:PROFICIÊNCIAS", "hab:HABILIDADES", "equip:EQUIPAMENTOS", "inv:INVENTÁRIO"].forEach(function (s) { var p = s.split(":"); sec.push(H(p[1]) + "\n\n" + items(p[0])); });
-    sec.push(H("RELAÇÕES") + "\n\n" + kv("Aliados", d.relacoes.aliados) + "\n" + kv("Rivais", d.relacoes.rivais) + "\n" + kv("Inimigos", d.relacoes.inimigos));
-    sec.push(H("HISTÓRIA") + "\n\n" + kv("Personalidade", d.historia.pers) + "\n" + kv("Objetivo", d.historia.objetivo) + "\n" + kv("História", d.historia.historia));
+    sec.push(H("KIDŌ") + "\n\n" + profTexto(PROF_KIDO));
+    KIDO_CATS.forEach(catalogoTexto);
 
     sec.push("◆ COMPLEMENTO · " + f.raca.toUpperCase());
     secs(f).forEach(function (s) {
+      if (s.indexOf("R:") === 0) return;
       if (s === "P") {
-        sec.push(H("ARTES SHINIGAMI") + "\n\n" + PROFS.map(function (p) { var g = grauDe(f.prof[p[0]]); return kv(p[1], f.prof[p[0]] ? "Grau " + g + " · " + PROF_GRAUS[g][1] + " (" + f.prof[p[0]] + " XP)" : ""); }).join("\n"));
+        sec.push(H("ARTES SHINIGAMI") + "\n\n" + ARTES_SHINIGAMI.map(profTexto).join("\n"));
       } else if (s.indexOf("C:") === 0) {
-        var ck = s.slice(2), lg = LEGADO[ck];
-        sec.push(H(SHCat.CATS[ck].titulo.toUpperCase()) + "\n\n" + SHCat.texto(ck, f));
-        if (lg && f.l[lg].length) sec.push(H(LISTAS[lg][0].toUpperCase()) + "\n\n" + items(lg));
+        catalogoTexto(s.slice(2));
       } else if (s.indexOf("L:") === 0) {
         var k = s.slice(2);
-        if (k === "hadou" || k === "bakudo" || k === "kaido") sec.push((k === "hadou" ? H("KIDŌ") + "\n\n" : "") + "{" + LISTAS[k][0] + "}\n" + items(k));
-        else sec.push(H(LISTAS[k][0].toUpperCase()) + "\n\n" + items(k));
+        sec.push(H(LISTAS[k][0].toUpperCase()) + "\n\n" + items(k));
       } else if (s === "hol") {
-        sec.push(H("HOLLOW") + "\n\n" + kv("Estágio Evolutivo", d.hol.estagio) + "\n" + kv("XP Hollow", f.xpHollow + "/" + XP_GILLIAN) + "\n" + kv("Aspecto da Morte", d.hol.aspecto) + "\n" + kv("Aparência da Máscara", d.hol.mascara));
+        sec.push(blk("hol") + "\n" + kv("XP Hollow", f.xpHollow));
       } else if (s === "carac") { if (d.carac.c1 || d.carac.c2) sec.push(H("CARACTERÍSTICAS RACIAIS") + "\n\n" + kv("Característica I", d.carac.c1) + "\n" + kv("Característica II", d.carac.c2)); }
-      else if (s === "gin") sec.push(H("GINTŌ") + "\n\n" + kv("Tubos Disponíveis", d.gin.tubos));
       else if (s === "shikai" || s === "bankai" || s === "vaiz" || s === "seg" || s === "voll" || s === "fbc") sec.push(blk(s));
       else if (s === "arrzan") sec.push(blk(s, "ZANPAKUTŌ"));
       else sec.push(blk(s));
     });
-    sec.push("╚══════════════════════════════════╝");
+    sec.push(blk("historia"), "╚══════════════════════════════════╝");
     return sec;
   }
   /* junta as seções em partes de até 1.900 caracteres (limite de 2.000 do Discord) */
@@ -734,7 +916,16 @@
     var out = [], cur = "";
     sections.forEach(function (s) {
       var add = (cur ? "\n\n" : "") + s;
-      if (cur && (cur + add).length > 1900) { out.push(cur); cur = s; } else cur += add;
+      if ((cur + add).length <= 1900) { cur += add; return; }
+      if (cur) out.push(cur);
+      while (s.length > 1900) {
+        var quebra = s.lastIndexOf("\n", 1899);
+        var fim = quebra >= 950 ? quebra + 1 : 1900;
+        if (/[\uD800-\uDBFF]/.test(s.charAt(fim - 1))) fim--;
+        out.push(s.slice(0, fim));
+        s = s.slice(fim);
+      }
+      cur = s;
     });
     if (cur) out.push(cur);
     return out;
@@ -866,7 +1057,6 @@
     f.ptsIni = origin.sum;
     f.res.hp = { a: origin.hp, m: origin.hp };
     f.res.rei.a = 55 + origin.values.esp * 5;
-    f.origem = { hpDice: origin.hpDice };
     touch(f); save(); renderEditor(); msg("Novos valores iniciais aplicados. HP: " + origin.hpDice + " nos dados + " + origin.values.res + " de Resistência = " + origin.hp + ".");
   }
   function adjust(k, how) {
@@ -888,7 +1078,13 @@
     else if (type === "c") v = t.checked;
     else v = t.value;
     setPath(f, p, v); touch(f); save();
+    if (p === "notas") { t.previousElementSibling.textContent = v + " "; return; }
     if (p === "raca") { save(true); renderEditor(); return; }
+    if ((p === "d.qn.nat" || p === "d.hol.variacao") && window.SHCat) {
+      if (p === "d.qn.nat") { SHCat.redesenhar("an", f); }
+      else { renderEditor(); return; }
+    }
+    if (p === "d.hol.estagio") galRefresh(true);
     derive();
   });
   root.addEventListener("change", function (e) {
@@ -901,6 +1097,7 @@
     if (t.id === "fxPhoto") { photo(t.files && t.files[0]); t.value = ""; }
     if (t.id === "galFile") { galAdd(t.files, ($("galCat") || {}).value || "Aparência"); t.value = ""; }
     if (t.hasAttribute && t.hasAttribute("data-galadd")) { galAdd(t.files, t.getAttribute("data-galadd")); t.value = ""; }
+    if (t.hasAttribute("data-hab-file")) { carregarImagemHabilidade(t.files && t.files[0], t.getAttribute("data-hab-file")); t.value = ""; }
     if (p && /^imgs\.\d+\.cat$/.test(p)) galRefresh();
     else if (p && /^imgs\.\d+\.leg$/.test(p)) galRefresh(true);
   });
@@ -910,25 +1107,43 @@
     if (b.hasAttribute("data-roll")) { rollAttr(b.getAttribute("data-roll"), b.getAttribute("data-label")); return; }
     if (b.hasAttribute("data-adj")) { var a = b.getAttribute("data-adj").split(":"); adjust(a[0], a[1]); return; }
     if (b.hasAttribute("data-ver")) { ver(b.getAttribute("data-ver")); return; }
+    if (b.hasAttribute("data-hab-ver")) {
+      var p = b.getAttribute("data-hab-ver"), r = f && getPath(f, p);
+      if (r && r.img) {
+        var partes = p.split("."), entrada = partes[0] === "cat" && window.SHCat && SHCat.achar(partes[1], r.i);
+        ampliar({ src: r.img, cat: "Habilidade", leg: entrada ? entrada.nome : partes[0] === "l" ? r.n : "" });
+      }
+      return;
+    }
+    if (b.hasAttribute("data-hab-remover")) {
+      var caminho = b.getAttribute("data-hab-remover"), habilidade = f && getPath(f, caminho);
+      if (habilidade && habilidade.img) {
+        uploadsHabilidade.delete(habilidade);
+        atualizarImagemHabilidade(f, habilidade, caminho, "");
+        var seletor = root.querySelector('[data-hab-file="' + caminho + '"]');
+        if (seletor) seletor.focus();
+      }
+      return;
+    }
     if (b.hasAttribute("data-imgdel")) {
       if (!f) return; var iid = b.getAttribute("data-imgdel");
       f.imgs = f.imgs.filter(function (m) { return m.id !== iid; }); touch(f); save(); galRefresh(); return;
     }
     if (b.hasAttribute("data-catadd")) {
       if (!f || !window.SHCat) return;
-      SHCat.abrir(b.getAttribute("data-catadd"), f, { mudou: function (k) { touch(f); save(); SHCat.redesenhar(k, f); }, aviso: msg });
+      SHCat.abrir(b.getAttribute("data-catadd"), f, { mudou: function (k) { touch(f); save(); SHCat.redesenhar(k, f); setT("galInfo", galInfo(f)); derive(); } });
       return;
     }
     if (b.hasAttribute("data-catroll")) {
-      if (!f || !window.SHCat) return; var rk = b.getAttribute("data-catroll"), rr = SHCat.sortear(rk, f);
-      if (!rr) { msg("Todas as entradas do catálogo já estão na ficha."); return; }
-      if (f.cat[rk].length >= 80) { msg("Limite de 80 entradas."); return; }
-      f.cat[rk].push({ i: rr.i, n: "" }); touch(f); save(); SHCat.redesenhar(rk, f); msg("Sorteado: " + rr.nome + ".");
+      if (!f || !window.SHCat) return;
+      var rk = b.getAttribute("data-catroll"), rr = SHCat.sortearOrigem(rk, f);
+      if (!rr) { msg("Nenhum sorteio disponível para este catálogo."); return; }
+      touch(f); save(); SHCat.redesenhar(rk, f); derive(); msg(rr);
       return;
     }
     if (b.hasAttribute("data-catdel")) {
       if (!f) return; var cd = b.getAttribute("data-catdel").split(":");
-      f.cat[cd[0]].splice(parseInt(cd[1], 10), 1); touch(f); save(); SHCat.redesenhar(cd[0], f); return;
+      f.cat[cd[0]].splice(parseInt(cd[1], 10), 1); touch(f); save(); SHCat.redesenhar(cd[0], f); setT("galInfo", galInfo(f)); derive(); return;
     }
     if (b.hasAttribute("data-copy")) { copyChunk(parseInt(b.getAttribute("data-copy"), 10), b); return; }
     if (b.hasAttribute("data-add")) {
@@ -941,7 +1156,7 @@
     }
     if (b.hasAttribute("data-del")) {
       if (!f) return; var d = b.getAttribute("data-del").split(":");
-      f.l[d[0]].splice(parseInt(d[1], 10), 1); touch(f); save(); $("fx-list-" + d[0]).innerHTML = listRows(f, d[0]); return;
+      f.l[d[0]].splice(parseInt(d[1], 10), 1); touch(f); save(); $("fx-list-" + d[0]).innerHTML = listRows(f, d[0]); setT("galInfo", galInfo(f)); return;
     }
     switch (b.getAttribute("data-act")) {
       case "dup": duplicate(); break;
@@ -951,6 +1166,14 @@
       case "lvup": levelUp(); break;
       case "origin": rerollOrigin(b); break;
       case "dice": rollFree(); break;
+      case "aspecto":
+        if (f && f.raca === "Hollow" && !f.d.hol.aspecto && ASP_NOMES.length === 11) {
+          var dado = roll(10);
+          f.d.hol.aspecto = ASP_NOMES[dado];
+          root.querySelector('[data-b="d.hol.aspecto"]').value = f.d.hol.aspecto;
+          touch(f); save(); derive(); msg("1d10 = " + dado + " · " + f.d.hol.aspecto);
+        }
+        break;
       case "discord": showDiscord(); break;
       case "closetxt": $("fxTxtBox").hidden = true; break;
       case "nophoto": if (f) { f.retrato = ""; touch(f); save(); $("fxPic").innerHTML = "<span>Sem retrato</span>"; b.hidden = true; } break;
@@ -958,7 +1181,7 @@
   });
   root.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "fxDice") { e.preventDefault(); rollFree(); } });
   window.addEventListener("beforeprint", function () {
-    Array.prototype.forEach.call(root.querySelectorAll("textarea"), function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; });
+    Array.prototype.forEach.call(root.querySelectorAll('textarea:not([data-b="notas"])'), function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; });
   });
   window.addEventListener("pagehide", function () { flush(); });
 
@@ -981,6 +1204,6 @@
     pendente: function () { return state.pendente; },
     salvarAgora: flush,
     fechar: function () { flush(); state.f = null; state.hooks = {}; $("fxEditor").innerHTML = ""; setTema(null); },
-    baixar: download, msg: msg
+    baixar: download, msg: msg, imagemHabilidade: imagemHabilidade, grauDe: grauDe
   };
 })();

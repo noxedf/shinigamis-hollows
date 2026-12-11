@@ -122,7 +122,7 @@
 .fxs .fx-actions .fx-f{min-width:220px}
 .fxs #fxXpBar{background:var(--gold-grad)}
 .fxs .fx-sec>.fx-bar2{margin-top:12px}
-.fxs .fx-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.fxs .fx-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
 .fxs .fx-meter{padding:14px;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.28)}
 .fxs .fx-meter-h{display:flex;justify-content:space-between;margin-bottom:8px}
 .fxs .fx-meter-h span{font-family:var(--f-mono);font-size:.82rem;color:var(--bone)}
@@ -607,4 +607,76 @@ html.fx-trava{overflow:hidden}
   .fxs .gal-mini .gal-i{width:calc(50% - 6px)}
   .fxs .gal-mini .fx-file{flex:1 1 100%;text-align:center}
   .fxs .fxbar{padding:6px 6px 6px 12px}
+}
+
+/* O texto invisível calcula a altura também durante a mudança de largura. */
+.fxs .fx-notas{display:grid;grid-template-columns:minmax(0,1fr)}
+.fxs .fx-notas>textarea,.fxs .fx-notas-espelho{
+  grid-area:1/1;min-width:0;min-height:8.5rem;margin:0;padding:.65rem .8rem;
+  border:1px solid var(--line);font:500 1rem/1.5 var(--f-body);
+  white-space:pre-wrap;overflow-wrap:anywhere
+}
+.fxs .fx-notas>textarea{align-self:stretch;resize:none;overflow:hidden}
+.fxs .fx-notas-espelho{visibility:hidden;pointer-events:none}
+
+.fxs .fx-row.fx-hab{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto}
+.fxs .fx-hab .fx-f>span{display:block}
+.fxs .fx-hab>.fx-x{grid-column:-2;grid-row:1;align-self:end;min-height:42px}
+.fxs .fx-hab-media{grid-column:1/-1;display:grid;gap:8px;min-width:0;justify-items:start}
+.fxs .fx-hab-preview{
+  width:min(100%,440px);padding:0;overflow:hidden;border:1px solid var(--line);
+  border-radius:10px;background:#08070d;cursor:zoom-in
+}
+.fxs .fx-hab-preview img{display:block;width:100%;height:auto;max-height:220px;object-fit:contain}
+.fxs .fx-hab-acoes{display:flex;flex-wrap:wrap;gap:6px}
+.fxs .fx-hab-acoes .go{min-height:40px;margin:0;padding:.3rem .75rem;font-size:.82rem}
+.fxs .fx-hab-file{position:relative;overflow:hidden}
+.fxs .fx-hab-file input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+.fxs .fx-hab-file:focus-within{outline:2px solid var(--blood-l);outline-offset:2px}
+
+@media(max-width:760px){
+  .fxs .fx-row.fx-hab{grid-template-columns:minmax(0,1fr) auto}
+  .fxs .fx-hab-acoes .go{min-height:44px}
+  .fxs .fx-hab-preview{width:100%}
+}
+@media print{
+  .fxs .fx-notas{display:block}
+  .fxs .fx-notas>textarea{display:none}
+  .fxs .fx-notas-espelho{display:block;visibility:visible;min-height:0;border:0;padding:0}
+  .fxs .fx-hab-media:has(.fx-hab-preview){break-inside:avoid}
+}
+
+/* Regras raciais e parâmetros do personagem */
+.fxs .fx-subgrid,.fxs .fx-asp:not(:empty){margin-top:12px}
+.fxs .fx-asp .card{margin:0;min-width:0}
+.fxs .fx-regra{
+  margin-top:12px;border:1px solid var(--line);border-radius:12px;
+  background:rgba(0,0,0,.22);min-width:0;overflow:hidden
+}
+.fxs .fx-regra>summary{cursor:pointer;padding:10px 12px;color:var(--blood-l);font-weight:700}
+.fxs .fx-regra-corpo,.fxs .fx-regra>ul{padding:0 12px 12px;min-width:0;overflow-wrap:anywhere}
+.fxs .fx-regra .scroll{max-width:100%;overflow-x:auto}
+.fxs .fx-regra .two,.fxs .fx-regra .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.fxs .fx-resumo-racial{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,154px),1fr));
+  gap:1px;margin:12px 0 0;border:1px solid var(--line);border-radius:12px;overflow:hidden
+}
+.fxs .fx-resumo-racial div{padding:9px 11px;min-width:0;background:rgba(var(--acc),.08);overflow-wrap:anywhere}
+.fxs .fx-resumo-racial dt{margin:0;color:var(--muted);font-size:.8rem}
+.fxs .fx-resumo-racial dd{margin:2px 0 0;color:var(--bone);font-weight:700}
+.fxs .cat-grau{display:grid;place-items:center;height:100%;border:1px solid var(--line);border-radius:12px;font:700 1.15rem var(--f-head);color:var(--blood-l)}
+.fxs .fx-arquivo-img{max-width:240px;width:100%;height:auto}
+.fxs .cat-bar>.fx-aviso{flex-basis:100%}
+#aspTxt:has(.card.asp){display:block;text-align:left}
+@media print{.fxs .fx-regra{display:none}.fxs .fx-resumo-racial dd{color:#000}}
+
+/* Proficiência comum de Kidō */
+.fxs .fx-kido .fx-prof{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;
+  max-width:560px;border-left:3px solid var(--blood);align-items:center
+}
+.fxs .fx-kido .fx-prof>b,.fxs .fx-kido .fx-prof>small{grid-column:1/-1}
+.fxs .fx-kido .fx-prof .fx-grau{align-self:end;overflow-wrap:anywhere}
+@media(max-width:480px){
+  .fxs .fx-kido .fx-prof{grid-template-columns:minmax(0,1fr)}
 }
