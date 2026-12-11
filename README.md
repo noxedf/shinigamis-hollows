@@ -221,3 +221,9 @@ Só `ficha.css` (bloco "MOBILE · LEVA 2" no fim) e o `?v=10` do `ficha.css` em 
 - `ficha4.css` (novo, depois de `ficha3.css`; `index.html` carrega `ficha4.css?v=1` e `icones-tecnicas.js?v=4`): só CSS, anima apenas transform e opacity. Todos os ícones ganham entrada com pulinho, halo colorido que respira, flutuação leve e um brilho que passa de tempos em tempos; ao tocar ou passar o mouse dão um pulo. Cada ícone começa num ponto diferente (`--d`).
 - Movimentos próprios, por classe `k-<chave>` no ícone de status: coração e Pressão batem (HP, Recursos), chamas tremem (Espírito, Status, Ressurreição, Bankai), Reishi, Regeneração e Auswählen giram só o desenho, XP, Habilidades, Nível e Autorais brilham, as asas (Letzt Stil e Vollständig) batem, raios dão um tranco (Shunkō, Iniciativa, Cero, Velocidade).
 - Respeita "reduzir movimento" do sistema e some na impressão. Para desfazer, remova o `<link>` de `ficha4.css`.
+
+### Ícones no compêndio, leva 10 (11/12/2026)
+
+- `icones-compendio.js` (novo, depois de `icones-tecnicas.js`; `index.html` carrega `icones-compendio.js?v=1`): reaproveita `SH_ICO.st` no compêndio. Menu lateral: um ícone por capítulo (13) e por item de bloco (102, escolhido pelo título na tabela `KW`; sem correspondência, vale o ícone do capítulo). Páginas: ícone no título de cada bloco (`h3.bt`, 103) e no cabeçalho da página (`#pageTitle`, que troca ao mudar de rota). Um `MutationObserver` recoloca os ícones quando o menu é reconstruído.
+- `compendio.css` (novo, `?v=1`): tamanhos, halo e as mesmas animações da ficha, mas **só nos ícones visíveis na tela** (classe `.vivo`, via `IntersectionObserver`), para não pesar no celular. Respeita "reduzir movimento" e some na impressão.
+- Para mudar o ícone de um item, edite a tabela `KW` (por título) ou `CH` (por capítulo). Para desfazer, remova o `<link>` e o `<script>` novos.

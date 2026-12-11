@@ -14,20 +14,17 @@
 
 /* halo colorido que respira atrás do ícone */
 .fxs .ico2::before{content:"";position:absolute;inset:-18%;z-index:0;pointer-events:none;border-radius:50%;
-  background:radial-gradient(circle,color-mix(in srgb,var(--ic) 42%,transparent),transparent 68%)}
+  background:radial-gradient(circle,color-mix(in srgb,var(--ic) 42%,transparent),transparent 68%);opacity:.4}
 .fxs .ico2 svg{position:relative;z-index:1}
 .fxs .ico2 svg .gl{transform-box:view-box;transform-origin:24px 24px}
 
-/* brilho que passa pelo ícone de tempos em tempos */
-.fxs .ico2::after{content:"";position:absolute;inset:6%;z-index:2;pointer-events:none;border-radius:50%;
+/* brilho que passa pelo ícone: REMOVIDO (leva 10) */
+.fxs .ico2::after{display:none!important;content:"";position:absolute;inset:6%;z-index:2;pointer-events:none;border-radius:50%;
   background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.5) 50%,transparent 62%);background-size:250% 100%;background-repeat:no-repeat;background-position:180% 0}
 .fxs .ico-st::after{border-radius:0;inset:4%;clip-path:polygon(50% 4%,92% 27%,92% 73%,50% 96%,8% 73%,8% 27%)}
 
 @media (prefers-reduced-motion:no-preference){
   .fxs .ico2{animation:ico-pop .6s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--d) * -.12)}
-  .fxs .ico2::before{animation:ico-halo 3.6s ease-in-out infinite;animation-delay:var(--d)}
-  .fxs .ico2::after{animation:ico-sheen 6s ease-in-out infinite;animation-delay:var(--d)}
-  .fxs .ico2 svg{animation:ico-float 4.4s ease-in-out infinite;animation-delay:var(--d)}
 
   /* ao passar o dedo ou o mouse: pulinho */
   .fxs .ico2:hover{transform:scale(1.2) rotate(-7deg)}
@@ -54,3 +51,5 @@
 @keyframes ico-zap{0%,86%,100%{transform:translateX(0) scale(1)}90%{transform:translateX(-1.5px) scale(1.12)}94%{transform:translateX(1.5px) scale(1.12)}98%{transform:translateX(0) scale(1.06)}}
 
 @media print{.fxs .ico2::before,.fxs .ico2::after{display:none}.fxs .ico2,.fxs .ico2 svg{animation:none!important}}
+.fxs .fx-subsec{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.fxs .fx-subsec>h5{margin:0 0 6px;font-size:.95rem}

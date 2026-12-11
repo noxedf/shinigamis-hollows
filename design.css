@@ -348,7 +348,7 @@ body[data-page="inicio"]       { --kj: "死神と虚"; }
 @keyframes ki-rise { from { opacity:0; transform:translateY(10px); } }
 
 /* ---- Animações, leva 2 ---- */
-body:not([data-page="inicio"]) .page-head { animation:cena 14s ease-in-out infinite alternate; }
+body:not([data-page="inicio"]) .page-head { animation:cena 6s ease-out both; }
 .index a::before { transition:transform .5s ease; } .index a:hover::before, .index a:active::before { transform:scale(1.08); }
 .index a .ib { animation:flutua 4s ease-in-out infinite; }
 .surge { animation:surge .6s ease both; }

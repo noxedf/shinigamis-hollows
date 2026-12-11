@@ -247,17 +247,24 @@
     return a.length ? a.map(function (it, i) { return cartao(k, it, i, f); }).join("") :
       '<p class="fx-empty">' + (CATS[k].kido ? "Nenhum feitiço registrado." : "Nada escolhido ainda.") + "</p>";
   }
+  /* limite de entradas: o Hollow tem 3 características; o Vaizard (Shinigami) tem até 2 */
+  function limiteDe(k, f) {
+    var C = CATS[k];
+    if (k === "tr" && f && f.raca === "Shinigami") return 2;
+    return C.limite;
+  }
   function contagem(k, f) {
-    var C = CATS[k], n = f.cat[k].length;
-    return C.limite ? n + " de " + C.limite : String(n);
+    var C = CATS[k], n = f.cat[k].length, lim = limiteDe(k, f);
+    return lim ? n + " de " + lim : String(n);
   }
   /* seção completa: usada por fichas.js dentro do complemento racial */
-  function secao(k, f, extra) {
-    var C = CATS[k];
-    return '<section class="fx-sec" data-cat="' + k + '"><h4 class="st">' + esc(C.titulo) + ' <span class="badge b-def" id="fx-catn-' + k + '">' + esc(contagem(k, f)) + "</span></h4>" +
+  function secao(k, f, extra, embutido) {
+    var C = CATS[k], vaiz = k === "tr" && f.raca === "Shinigami";
+    var tag = embutido ? "div" : "section", cab = embutido ? "h5" : "h4";
+    return '<' + tag + ' class="' + (embutido ? "fx-subsec" : "fx-sec") + '" data-cat="' + k + '"><' + cab + (embutido ? "" : ' class="st"') + '>' + esc(vaiz ? "Características Hollow do Vaizard" : C.titulo) + ' <span class="badge b-def" id="fx-catn-' + k + '">' + esc(contagem(k, f)) + "</span></h4>" +
       '<div class="cat-list" id="fx-cat-' + k + '">' + lista(k, f) + "</div>" +
       '<div class="cat-bar fx-noprint" id="fx-catbar-' + k + '">' + acoes(k, f) + "</div>" +
-      '<p class="fx-hint">' + esc(C.dica) + "</p>" + arquivo(k, f) + (extra || "") + "</section>";
+      '<p class="fx-hint">' + esc(vaiz ? "O Vaizard pode ter até duas características Hollow, sorteadas com 1d250 (sem duplicatas). Registre aqui as que o mestre liberou." : C.dica) + "</p>" + arquivo(k, f) + (extra || "") + "</" + tag + ">";
   }
   function arquivo(k, f) {
     var itens = f.catArquivo && f.catArquivo[k];
@@ -274,7 +281,7 @@
     return (k === "an" && f.d.qn.nat !== "Anômalo" ? '<p class="fx-hint fx-aviso">Anomalias ficam inativas nesta natureza. Selecione Anômalo para registrar resultados.</p>' : "") +
       '<button type="button" class="go alt" data-catadd="' + k + '">' + (C.sortear ? "Registrar resultado do catálogo" : C.kido ? "+ Registrar " + C.titulo : "+ Escolher no catálogo") + '</button>' +
       (C.sortear && !erro && (k !== "an" || n === 0) ? '<button type="button" class="go alt" data-catroll="' + k + '">' +
-      (k === "tr" ? (n === 0 ? "Sortear as três" : "Sortear restantes") : "Sortear anomalias") + "</button>" : "");
+      (k === "tr" ? (n === 0 ? (limiteDe(k, f) === 2 ? "Sortear as duas" : "Sortear as três") : "Sortear restantes") : "Sortear anomalias") + "</button>" : "");
   }
   function redesenhar(k, f) {
     var a = $("fx-cat-" + k); if (a) a.innerHTML = lista(k, f);
@@ -300,7 +307,8 @@
   function motivoAdicionar(k, f, entrada) {
     var a = f.cat[k], C = CATS[k];
     if (k === "an" && f.d.qn.nat !== "Anômalo") return "Selecione a natureza Anômalo para registrar anomalias.";
-    if (a.length >= (C.limite || 80)) return "Limite de " + (C.limite || 80) + " entradas atingido.";
+    var lim = limiteDe(k, f) || 80;
+    if (a.length >= lim) return "Limite de " + lim + " entradas atingido.";
     if (entrada && entrada.hollow) return motivoHollow(entrada, f);
     if (entrada && entrada.grau && window.SHFicha && SHFicha.grauDe(f.prof[entrada.prof || k]) < entrada.grau) {
       return (C.kido ? "Exige proficiência em Kidō de grau " : "Esta técnica exige proficiência de grau ") + entrada.grau + ".";
@@ -324,7 +332,7 @@
   function sortearOrigem(k, f) {
     if (motivoAdicionar(k, f) || (k === "an" && f.cat.an.length)) return;
     var dado = k === "an" ? ri(100) + 1 : 0;
-    var total = k === "tr" ? CATS[k].limite - f.cat.tr.length : dado <= 85 ? 1 : dado <= 98 ? 2 : 3;
+    var total = k === "tr" ? limiteDe(k, f) - f.cat.tr.length : dado <= 85 ? 1 : dado <= 98 ? 2 : 3;
     var nomes = [];
     while (nomes.length < total) {
       var r = sortear(k, f);
@@ -413,5 +421,5 @@
   }
 
   window.SHCat = { CATS: CATS, ORDEM: ORDEM, linhas: linhas, achar: achar, secao: secao, lista: lista, redesenhar: redesenhar, texto: texto,
-    resumoCarac: resumoCarac, atualizarGrauHollow: atualizarGrauHollow, sortearOrigem: sortearOrigem, abrir: abrir, fechar: fechar, tem: tem, limpar: function () { cache = {}; } };
+    resumoCarac: resumoCarac, atualizarGrauHollow: atualizarGrauHollow, sortearOrigem: sortearOrigem, limiteDe: limiteDe, abrir: abrir, fechar: fechar, tem: tem, limpar: function () { cache = {}; } };
 })();

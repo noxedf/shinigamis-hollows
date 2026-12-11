@@ -274,7 +274,7 @@
         if (k === "tr") item.treino = clamp(r.treino, 0, 6);
         if (k === "holTec") item.grau = clamp(r.grau, 0, 5);
         copiarImagem(item, r);
-        var excedeu = (k === "tr" || k === "an") && f.cat[k].length >= 3;
+        var excedeu = (k === "tr" || k === "an") && f.cat[k].length >= (k === "tr" && f.raca === "Shinigami" ? 2 : 3);
         var raridade = k === "an" && i >= 106 && f.cat.an.some(function (a) { return a.i >= 106; });
         if (excedeu || raridade) f.catArquivo[k].push(item);
         else f.cat[k].push(item);
@@ -738,7 +738,7 @@
       } else if (s.indexOf("C:") === 0) {
         var ck = s.slice(2);
         var extra = ck === "holTec" && window.SHRacial ? SHRacial.guia("holHab") : "";
-        if (ck === "tr") extra = '<h5>Aprimoramentos corporais</h5><div id="fxEvolCarac">' + evolCaracHtml(f) + '</div>' +
+        if (ck === "tr" && f.raca === "Hollow") extra = '<h5>Aprimoramentos corporais</h5><div id="fxEvolCarac">' + evolCaracHtml(f) + '</div>' +
           (window.SHRacial ? SHRacial.guia("holCarac") : "");
         h += catalogoHtml(ck, f, extra);
       } else if (s.indexOf("R:") === 0) {
@@ -752,6 +752,7 @@
           '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="aspecto" id="fxAspDado">Sortear Aspecto · 1d10</button></div>' +
           '<div id="fxAsp" class="fx-asp" aria-live="polite"></div><p class="fx-hint">O Aspecto é permanente, inclusive após virar Arrancar. O XP Hollow é separado do XP Espiritual.</p>');
       }
+      else if (s === "vaiz") h += blocoHtml("vaiz", f, window.SHCat ? SHCat.secao("tr", f, "", true) : "");
       else h += blocoHtml(s, f, s === "fbc" && window.SHRacial ? SHRacial.guia("fbIndividual", "Regras do Fullbring individual") : "");
     });
     var link = RACA_LINK[f.raca];
@@ -1102,7 +1103,7 @@
       var legado = LEGADO[k];
       if (window.SHCat) sec.push(H(SHCat.CATS[k].titulo.toUpperCase()) + "\n\n" + SHCat.texto(k, f));
       if (legado && f.l[legado].length) sec.push(H("REGISTROS ANTIGOS · " + LISTAS[legado][0].toUpperCase()) + "\n\n" + items(legado));
-      if (k !== "tr" || !window.SHHollow || !window.SHCat) return;
+      if (k !== "tr" || f.raca !== "Hollow" || !window.SHHollow || !window.SHCat) return;
       var mudancas = f.evolCarac.slice(0, SHHollow.totalMarcos(f)).map(function (e, i) {
         var t = e.i && SHCat.achar("tr", e.i);
         return t ? "➤ " + SHHollow.marcos[i] + " · " + t.nome + (e.n ? " — " + e.n : "") : "";
@@ -1143,7 +1144,8 @@
         sec.push(blk("hol") + "\n" + kv("XP Hollow", f.xpHollow));
         if (window.SHAsp && SHAsp.texto && d.hol.aspecto) sec.push(H("ASPECTO DA MORTE") + "\n\n" + SHAsp.texto(d.hol.aspecto));
       } else if (s === "carac") { if (d.carac.c1 || d.carac.c2) sec.push(H("CARACTERÍSTICAS RACIAIS") + "\n\n" + kv("Característica I", d.carac.c1) + "\n" + kv("Característica II", d.carac.c2)); }
-      else if (s === "shikai" || s === "bankai" || s === "vaiz" || s === "seg" || s === "voll" || s === "fbc") sec.push(blk(s));
+      else if (s === "shikai" || s === "bankai" || s === "seg" || s === "voll" || s === "fbc") sec.push(blk(s));
+      else if (s === "vaiz") { sec.push(blk("vaiz")); catalogoTexto("tr"); }
       else if (s === "arrzan") sec.push(blk(s, "ZANPAKUTŌ"));
       else sec.push(blk(s));
     });
