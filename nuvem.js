@@ -235,7 +235,7 @@ function mestre() {
 }
 function mestreLista() {
   const todas = [...fichas.values()], q = flt.q.trim().toLowerCase();
-  const eff = (f, k) => f.attrs[k].b + f.attrs[k].x;
+  const eff = F.attrEfetivo;
   let l = todas.filter(f => (!flt.raca || f.raca === flt.raca) && (!q || (f.nome + " " + nomeDe((dono[f.id] || {}).uid)).toLowerCase().includes(q)));
   l.sort(flt.ord === "niv" ? (a, b) => b.nivel - a.nivel : flt.ord === "nom" ? (a, b) => a.nome.localeCompare(b.nome) : (a, b) => b.atualizado - a.atualizado);
   const por = RACAS.map(r => [r, todas.filter(f => f.raca === r).length]);

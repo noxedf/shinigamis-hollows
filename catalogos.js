@@ -25,7 +25,6 @@
   var RCOR = { "Comum": "#b8c4d6", "Incomum": "#7dffc4", "Rara": "#5cc8ff", "Épica": "#b98aff", "Lendária": "#ffd633" };
   var GCOR = { "Ofensiva": "#ff6b6b", "Defensiva": "#5cc8ff", "Restritiva": "#b98aff", "Utilitária": "#ffd633", "Suporte": "#7dffc4" };
   var FBCOR = { "I": "#b8c4d6", "II": "#7dffc4", "III": "#5cc8ff", "IV": "#b98aff", "V": "#ffd633" };
-  var FBCUSTO = { I: 10, II: 35, III: 75, IV: 140, V: 250 };
   function arte(titulo, chave) {
     return {
       titulo: titulo, f1: "Proficiência", prefixo: "Nº ",
@@ -67,7 +66,7 @@
     },
     holTec: {
       titulo: "Técnicas Hollow", f1: "Categoria", prefixo: "Nº ",
-      dica: "Registre as técnicas que o personagem aprendeu. O cartão mostra os valores do estágio Hollow ou da classificação Arrancar atual.",
+      dica: "Registre as técnicas aprendidas e escolha o grau de execução. O estágio Hollow ou a classificação Arrancar limita o grau máximo.",
       linhas: function () {
         return window.SHHollow ? SHHollow.tecnicas.map(function (t) {
           return { i: t.id, nome: t.nome, sub: t.tipo + " · " + t.acao, f1: t.tipo,
@@ -94,8 +93,10 @@
       dica: "Técnicas de Gintō aprendidas. Os tubos disponíveis ficam no bloco Gintō, acima.",
       f1: "Categoria", f2: "Poder", sortear: false, prefixo: "#",
       linhas: function () {
-        return (dados().GI || []).map(function (g) {
-          return { i: g[0], nome: g[1], sub: g[3] + " · " + g[2], tags: ["Poder " + g[6], "Complexidade " + g[7], g[8], g[9] + " de energia", g[10] + (g[10] === 1 ? " tubo" : " tubos"), g[11], g[12]].filter(Boolean),
+        var d = dados();
+        return (d.GI || []).map(function (g) {
+          var peso = d.kidoPeso && d.kidoPeso(g[7]);
+          return { i: g[0], nome: g[1], sub: g[3] + " · " + g[2], tags: ["Poder " + g[6], "Complexidade " + g[7], peso && peso + " CCS base", g[8], g[9] + " de energia", g[10] + (g[10] === 1 ? " tubo" : " tubos"), g[11], g[12]].filter(Boolean),
             efeito: g[5], desc: "", f1: g[3], f2: "Poder " + g[6], cor: GCOR[g[3]],
             icone: ico(function () { return SH_ICO.gi(g[3], g[6], g[0]); }) };
         });
@@ -103,11 +104,13 @@
     },
     fb: {
       titulo: "Técnicas Fullbring", um: "técnica",
-      dica: "As 150 técnicas do catálogo Fullbringer. Os custos de Reiatsu seguem o grau: I = 10, II = 35, III = 75, IV = 140, V = 250.",
+      dica: "As 150 técnicas do catálogo Fullbringer. Cada cartão indica Reiatsu, CCS e o peso de CC se o efeito for sustentado.",
       f1: "Grau", f2: "Categoria", sortear: false, prefixo: "#",
       linhas: function () {
-        return (dados().FB || []).map(function (t) {
-          return { i: t[0], nome: t[1], sub: "Grau " + t[3] + " · " + t[4], tags: ["Custo " + FBCUSTO[t[3]] + " Reiatsu"],
+        var d = dados();
+        return (d.FB || []).map(function (t) {
+          var p = d.fbParametros(t[3]);
+          return { i: t[0], nome: t[1], sub: "Grau " + t[3] + " · " + t[4], tags: [p.custo + " Reiatsu", p.peso + " CCS", p.peso + " CC se sustentada"],
             efeito: t[2], desc: t[5], f1: "Grau " + t[3], f2: t[4], cor: FBCOR[t[3]],
             icone: ico(function () { return SH_ICO.fb(t[4], t[3]); }) };
         });
@@ -170,14 +173,36 @@
   }
   function achar(k, i) { var l = linhas(k); return l.por ? l.por[i] : null; }
 
-  function tagsDaFicha(r, f) {
+  function tagsDaFicha(r, f, item) {
     if (!r.hollow) return r.tags;
-    var t = r.hollow, g = SHHollow.nivel(t, f);
-    return g ? [SHHollow.nomeGrau(t, g)].concat(t.niveis[g - 1]) : ["Indisponível no estágio atual"];
+    var t = r.hollow, g = SHHollow.grauUsado(t, f, item);
+    return g ? [SHHollow.nomeGrau(g)].concat(t.niveis[g - 1]) : ["Indisponível no estágio atual"];
+  }
+  function tagHtml(tags) {
+    return tags.map(function (t) { return "<i>" + esc(t) + "</i>"; }).join("");
+  }
+  function seletorGrau(r, f, item, caminho) {
+    var teto = SHHollow.nivel(r.hollow, f);
+    if (!teto) return "";
+    var escolhido = item.grau ? SHHollow.grauUsado(r.hollow, f, item) : 0;
+    var opcoes = '<option value="0">Máximo disponível (' + SHHollow.graus[teto] + ')</option>' +
+      SHHollow.graus.slice(1, teto + 1).map(function (nome, i) {
+        var grau = i + 1;
+        return '<option value="' + grau + '"' + (escolhido === grau ? " selected" : "") + '>Grau ' + nome + '</option>';
+      }).join("");
+    return '<label class="fx-f cat-n"><span>Grau de execução</span><select data-b="' + caminho +
+      'grau" data-t="n" data-min="0" data-max="' + teto + '">' + opcoes + '</select></label>';
+  }
+  function atualizarGrauHollow(f, idx) {
+    var item = f.cat.holTec[idx], el = $("hol-tags-" + idx);
+    if (el && item) el.innerHTML = tagHtml(tagsDaFicha(achar("holTec", item.i), f, item));
   }
   function motivoHollow(r, f) {
     if (!SHHollow.nivel(r.hollow, f)) return "Disponível em " + SHHollow.acesso(r.hollow) + ".";
-    if (r.i >= 10 && r.i <= 12 && !tem(f, "holTec", 1)) return "Registre o Cero fundamental antes de aprender a variante.";
+    var requisito = r.hollow.ceroMin;
+    if (requisito && (!tem(f, "holTec", 1) || SHHollow.nivel(achar("holTec", 1).hollow, f) < requisito)) {
+      return "Registre o Cero fundamental com domínio de grau " + SHHollow.graus[requisito] + " ou superior.";
+    }
     return "";
   }
   function resumoCarac(f, it) {
@@ -195,7 +220,7 @@
     var media = window.SHFicha ? SHFicha.imagemHabilidade(it, p.slice(0, -1)) : "";
     if (!r) return '<article class="cat-it sem"><div class="cat-b"><span class="tag">' + esc(C.prefixo + (C.prefixo === "#" ? pad3(it.i) : it.i)) + '</span><h5>Entrada ' + esc(it.i) + '</h5><p class="fx-hint">Não achei essa entrada no catálogo carregado.</p></div>' +
       '<button type="button" class="fx-x" data-catdel="' + k + ":" + idx + '" aria-label="Remover">×</button>' + media + '</article>';
-    var tags = tagsDaFicha(r, f);
+    var tags = tagsDaFicha(r, f, it);
     var motivo = r.hollow ? motivoHollow(r, f) : "";
     return '<article class="cat-it" style="--c:' + (r.cor || "var(--blood)") + '">' +
       '<div class="cat-ic">' + r.icone + '</div>' +
@@ -204,7 +229,8 @@
       (C.kido ? '<p class="fx-hint fx-aviso" data-req-kido="' + r.grau + '"' +
         (window.SHFicha && SHFicha.grauDe(f.prof.kido) >= r.grau ? " hidden" : "") +
         '>Esse Kidō requer proficiência de grau ' + r.grau + '.</p>' : "") +
-      (tags.length ? '<div class="cat-tags">' + tags.map(function (t) { return "<i>" + esc(t) + "</i>"; }).join("") + "</div>" : "") +
+      (r.hollow ? seletorGrau(r, f, it, p) : "") +
+      (tags.length ? '<div class="cat-tags"' + (r.hollow ? ' id="hol-tags-' + idx + '" aria-live="polite"' : "") + '>' + tagHtml(tags) + "</div>" : "") +
       (motivo ? '<p class="fx-hint fx-aviso">' + esc(motivo) + "</p>" : "") +
       (r.efeito ? '<p class="cat-ef">' + esc(r.efeito) + "</p>" : "") +
       ((r.desc || r.extra) ? '<details class="cat-d"><summary>Descrição completa</summary>' + (r.desc ? "<p>" + esc(r.desc) + "</p>" : "") + (r.extra ? '<p class="fx-hint">' + esc(r.extra) + "</p>" : "") + "</details>" : "") +
@@ -259,7 +285,7 @@
     return a.map(function (it) {
       var r = achar(k, it.i), C = CATS[k];
       if (!r) return "➤ " + C.prefixo + it.i;
-      var parametros = r.hollow ? " [" + tagsDaFicha(r, f).join(" · ") + "]" :
+      var parametros = r.hollow ? " [" + tagsDaFicha(r, f, it).join(" · ") + "]" :
         k === "tr" && window.SHHollow ? " [" + resumoCarac(f, it) + "]" : "";
       return "➤ " + C.prefixo + (C.prefixo === "#" ? pad3(r.i) : r.i) + " " + r.nome + (r.sub ? " (" + r.sub + ")" : "") + parametros + (r.efeito ? " — " + r.efeito : "") + (it.n ? " [" + it.n + "]" : "");
     }).join("\n");
@@ -384,5 +410,5 @@
   }
 
   window.SHCat = { CATS: CATS, ORDEM: ORDEM, linhas: linhas, achar: achar, secao: secao, lista: lista, redesenhar: redesenhar, texto: texto,
-    resumoCarac: resumoCarac, sortearOrigem: sortearOrigem, abrir: abrir, fechar: fechar, tem: tem, limpar: function () { cache = {}; } };
+    resumoCarac: resumoCarac, atualizarGrauHollow: atualizarGrauHollow, sortearOrigem: sortearOrigem, abrir: abrir, fechar: fechar, tem: tem, limpar: function () { cache = {}; } };
 })();

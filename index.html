@@ -569,10 +569,10 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
 @media print{.sidebar,.topbar,.reading-progress,.sidebar-toggle,.scrim{display:none!important}.app{display:block}.col-c{zoom:1}}
 @media(prefers-reduced-motion:reduce){.app,.sidebar,.nav-sub,.sidebar-toggle,.sidebar-toggle svg{transition:none}}
 </style>
-<link rel="stylesheet" href="design.css?v=3">
+<link rel="stylesheet" href="design.css?v=4">
 <link rel="stylesheet" href="ficha.css?v=8">
 <script src="kido.js"></script>
-<script src="hollow.js?v=3"></script>
+<script src="hollow.js?v=5"></script>
 <script src="icones.js"></script>
 <script src="icones-quincy.js"></script>
 </head>
@@ -811,12 +811,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <p class="small" style="margin-top:.5rem">A afinidade pode ser definida de forma narrativa.</p>
     <h4 class="st">Estágios</h4>
     <div class="scroll" style="max-width:620px"><table id="shkTable"></table></div>
-    <ul class="plain">
-      <li>Bônus provisórios em <b>até dois atributos pertinentes</b>.</li>
-      <li>Exige manutenção de Reiatsu.</li>
-      <li>Não concede ações extras.</li>
-    </ul>
-    <div class="note warn">Os percentuais de 5 a 25% são <b>propostas</b> e ainda precisam de aprovação e balanceamento, inclusive a interação com o divisor 5 e com o teto permanente de atributo 300.</div>
+    <p>Ative por Ação Principal. O Shunkō ocupa 0 CC e permanece enquanto a manutenção for paga a partir do turno seguinte. Os atributos escolhidos se aplicam apenas aos testes que usam o Shunkō em Hakuda ou Hohō. As técnicas individuais usam suas próprias ações e seus custos. O bônus segue a predominância das liberações simultâneas.</p>
   </div>
 
   <div class="blk" data-t="Zanpakutō">
@@ -897,7 +892,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
 
   <div class="blk" data-t="Shikai e Bankai">
     <p class="ref">§ 13 · Progressão</p>
-    <h3 class="bt">Shikai e Bankai <span class="badge b-def">Definido</span><span class="badge b-todo">Mecânica pendente</span></h3>
+    <h3 class="bt">Shikai e Bankai <span class="badge b-def">Progressão narrativa</span></h3>
     <p>Shikai e Bankai representam etapas de reconhecimento e domínio da Zanpakutō. Ambas exigem desenvolvimento da relação com o espírito da arma, e nenhuma é obtida automaticamente por nível.</p>
     <div class="two">
       <div class="card"><span class="tag">Shikai</span><h4>Primeira liberação</h4>
@@ -905,7 +900,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
       </div>
       <div class="card"><span class="tag">Bankai</span><h4>Liberação completa</h4>
         <ul class="plain"><li>Conhecer profundamente o espírito.</li><li>Dominar a Zanpakutō.</li><li>Alcançar o reconhecimento necessário.</li><li>Conquista muito mais difícil que a Shikai.</li></ul>
-        <p>Requisitos mecânicos e sorteios próprios da Bankai ainda não foram definidos.</p>
+        <p>A forma deriva dos poderes da Shikai. Os detalhes de cada Bankai são desenvolvidos com o mestre.</p>
       </div>
     </div>
   </div>
@@ -913,7 +908,45 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
   <div class="blk" data-t="Vínculo, Shikai e Bankai">
     <p class="ref">Adições 09/12/2026 · Progressão</p>
     <h3 class="bt">Vínculo, Shikai e Bankai <span class="badge b-prop">Proposta</span></h3>
-<h4 class="st">Vínculo, de 0 a 100</h4><div class="scroll"><table><tr><th>Faixa</th><th>Estado</th></tr><tr><td>0–19</td><td>Desconhecido</td></tr><tr><td>20–39</td><td>Reconhecimento</td></tr><tr><td>40–59</td><td>Familiaridade</td></tr><tr><td>60–79</td><td>Confiança</td></tr><tr><td>80–99</td><td>Harmonia</td></tr><tr><td>100</td><td>União</td></tr></table></div><p class="small">Ganhos: meditação significativa +1 a +3; comunicação +2 a +5; compreensão +3 a +8; provação +5 a +15; evento excepcional +10 a +20. Conflito: −2 a −10. O vínculo não garante a liberação automaticamente.</p><div class="two"><div class="card"><span class="tag">Shikai</span><ul class="plain"><li>Requisitos: identidade desenvolvida, espírito reconhecido, nome verdadeiro, vínculo recomendado 40+ e provação. Sem nível espiritual mínimo.</li><li>Nome e comando personalizados; aparência definida por jogador ou mestre.</li><li>Poder fundamental sorteado; habilidades derivadas, limitações e consumo individuais.</li><li>Domínio I despertada, II familiarizada, III dominada, IV aperfeiçoada, V maestria, com 1 a 5 habilidades sugeridas.</li><li>Bônus provisório de 5/10/15/20/25% em até dois atributos pertinentes.</li></ul></div><div class="card"><span class="tag">Bankai</span><ul class="plain"><li>Requisitos: Shikai avançada, vínculo recomendado 80+, materialização do espírito, provação e reconhecimento. Deriva da Shikai.</li><li>Classificações: amplificação, expansão, transformação, especialização, manifestação, territorial, condicional e híbrida.</li><li>Domínio I incompleta, II despertada, III dominada, IV aperfeiçoada, V verdadeira.</li><li>Bônus provisório de 15/20/25/30/35% em até dois atributos; substitui o bônus da Shikai.</li></ul></div></div><div class="note warn">Proposta ainda não balanceada em campanha. Custos, CDs, dano, duração e limites de acúmulo seguem pendentes.</div>
+<h4 class="st">Vínculo, de 0 a 100</h4><div class="scroll"><table><tr><th>Faixa</th><th>Estado</th></tr><tr><td>0–19</td><td>Desconhecido</td></tr><tr><td>20–39</td><td>Reconhecimento</td></tr><tr><td>40–59</td><td>Familiaridade</td></tr><tr><td>60–79</td><td>Confiança</td></tr><tr><td>80–99</td><td>Harmonia</td></tr><tr><td>100</td><td>União</td></tr></table></div><p class="small">Ganhos: meditação significativa +1 a +3; comunicação +2 a +5; compreensão +3 a +8; provação +5 a +15; evento excepcional +10 a +20. Conflito: −2 a −10. O vínculo não garante a liberação automaticamente.</p><div class="two"><div class="card"><span class="tag">Shikai</span><ul class="plain"><li>Requisitos: identidade desenvolvida, espírito reconhecido, nome verdadeiro, vínculo recomendado 40+ e provação. Sem nível espiritual mínimo.</li><li>Nome e comando personalizados; aparência definida por jogador ou mestre.</li><li>Poder fundamental sorteado; habilidades derivadas, limitações e consumo individuais.</li><li>O domínio aprofunda o uso da arma e permite desenvolver habilidades derivadas do poder fundamental.</li></ul></div><div class="card"><span class="tag">Bankai</span><ul class="plain"><li>Requisitos: Shikai avançada, vínculo recomendado 80+, materialização do espírito, provação e reconhecimento. Deriva da Shikai.</li><li>Classificações: amplificação, expansão, transformação, especialização, manifestação, territorial, condicional e híbrida.</li><li>O domínio estabelece o custo da liberação e quantos desdobramentos da técnica central podem ser desenvolvidos.</li></ul></div></div><div class="note warn">As tabelas das liberações detalham custos e amplificações da forma. As técnicas individuais ainda recebem seus próprios efeitos, custos e limites.</div>
+  </div>
+
+  <div class="blk" data-t="Shikai: graus e benefícios">
+    <p class="ref">Shinigamis · Primeira liberação</p>
+    <h3 class="bt">Shikai <span class="badge b-prop">Valores para teste</span></h3>
+    <p>A Shikai revela o poder fundamental da Zanpakutō. O Shinigami usa o comando de liberação por uma Ação de Suporte. A forma pode permanecer aberta e ser selada livremente. Cada uso de um poder da arma segue a ação, o custo de Reiatsu e a CCS da própria habilidade. Se um poder sustentar um efeito, aplique a manutenção e a CC indicadas na ficha dele.</p>
+    <div class="scroll"><table id="shikaiGraus">
+      <thead><tr><th>Grau</th><th>Domínio</th><th>Bônus com a Zanpakutō</th><th>Ativação</th><th>Manutenção por turno</th><th>Habilidades que pode desenvolver</th></tr></thead>
+      <tbody>
+        <tr><th>I</th><td>Despertada</td><td>5%</td><td>0 Reiatsu</td><td>0 Reiatsu</td><td>1</td></tr>
+        <tr><th>II</th><td>Familiarizada</td><td>7%</td><td>0 Reiatsu</td><td>0 Reiatsu</td><td>2</td></tr>
+        <tr><th>III</th><td>Dominada</td><td>10%</td><td>0 Reiatsu</td><td>0 Reiatsu</td><td>3</td></tr>
+        <tr><th>IV</th><td>Aperfeiçoada</td><td>12%</td><td>0 Reiatsu</td><td>0 Reiatsu</td><td>4</td></tr>
+        <tr><th>V</th><td>Maestria</td><td>15%</td><td>0 Reiatsu</td><td>0 Reiatsu</td><td>5</td></tr>
+      </tbody>
+    </table></div>
+    <h4 class="st">Afinidade com a arma</h4>
+    <p>Escolha com o mestre até dois atributos pertinentes à Zanpakutō. Na Shikai, o percentual é aplicado ao valor permanente desses atributos apenas em testes que usam a arma liberada diretamente. As reservas e os limites de CC e CCS seguem o cálculo geral. Aplique o teto efetivo de 450 e as regras de predominância. A coluna de habilidades indica o total que pode ser desenvolvido em jogo, começando pelo poder fundamental.</p>
+    <p>O comando apenas libera a forma. Um ataque ou efeito de dano exige o uso da habilidade correspondente e a ação dela, conforme a regra geral de Suporte.</p>
+  </div>
+
+  <div class="blk" data-t="Bankai: graus e benefícios">
+    <p class="ref">Shinigamis · Liberação completa</p>
+    <h3 class="bt">Bankai <span class="badge b-prop">Valores para teste</span></h3>
+    <p>A Bankai expande o mesmo poder da Shikai em uma manifestação completa. Escolha uma técnica central que represente essa mudança e desenvolva seus desdobramentos conforme o grau. Uma vez conquistada, a Bankai pode ser liberada direto da forma selada ou a partir da Shikai com uma Ação Principal.</p>
+    <div class="scroll"><table id="bankaiGraus">
+      <thead><tr><th>Grau</th><th>Domínio</th><th>Bônus em até dois atributos</th><th>Ativação</th><th>Manutenção por turno</th><th>CCS exigida</th><th>Técnica central e refinamentos</th></tr></thead>
+      <tbody>
+        <tr><th>I</th><td>Incompleta</td><td>15%</td><td>20%</td><td>8%</td><td>2</td><td>1 técnica central</td></tr>
+        <tr><th>II</th><td>Despertada</td><td>18%</td><td>18%</td><td>7%</td><td>2</td><td>1 técnica central e 1 refinamento</td></tr>
+        <tr><th>III</th><td>Dominada</td><td>22%</td><td>16%</td><td>6%</td><td>3</td><td>1 técnica central e 2 refinamentos</td></tr>
+        <tr><th>IV</th><td>Aperfeiçoada</td><td>26%</td><td>14%</td><td>5%</td><td>3</td><td>1 técnica central e 3 refinamentos</td></tr>
+        <tr><th>V</th><td>Verdadeira</td><td>30%</td><td>12%</td><td>5%</td><td>4</td><td>1 técnica central e 4 refinamentos</td></tr>
+      </tbody>
+    </table></div>
+    <h4 class="st">Ativação e sustentação</h4>
+    <p>A Bankai amplifica temporariamente os mesmos atributos escolhidos para a Shikai e substitui os bônus dela. Os percentuais de ativação e manutenção incidem sobre a Reiatsu máxima da forma selada, com arredondamento para cima e mínimo de 5 Reiatsu por pagamento. A ativação cobre o primeiro turno e precisa caber na CCS indicada. Pague a manutenção no começo de cada turno seguinte, ou em intervalos equivalentes fora de combate. A Bankai dura enquanto for sustentada. Ao encerrar voluntariamente ou por falta de Reiatsu, a arma volta à forma selada.</p>
+    <p>A forma ocupa 0 CC por padrão. Cada habilidade mantém sua própria ação, custo, alcance e efeito. Os refinamentos são desenvolvidos com o mestre e podem mudar aspectos como alcance, controle ou aplicação da técnica central.</p>
   </div>
 
   <div class="blk" data-t="Academia Shin'ō">
@@ -933,8 +966,8 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <h3 class="bt">Vaizards <span class="badge b-prop">Proposta</span></h3>
     <p>O Vaizard é uma variação do Shinigami que passa a conviver com uma segunda natureza espiritual. Seu desenvolvimento exige reconhecer e dominar o poder Hollow interior, sem abandonar a Zanpakutō ou as artes de combate já aprendidas. A Hollowficação acontece por <b>evento raro</b> e deixa um Hollow interior vinculado à alma. O Vaizard recebe <b>uma característica Hollow</b>, sorteada com <b>1d250</b> no <a href="#hollows">catálogo de características dos Hollows</a>. A máscara tem aparência livre.</p>
     <h4 class="st">Domínio da máscara</h4>
-    <div class="scroll"><table><tr><th>Domínio</th><th>Estado</th><th>Duração</th><th>Bônus provisório</th></tr><tr><td>I</td><td>Instável</td><td>1 turno</td><td>5%</td></tr><tr><td>II</td><td>Parcial</td><td>2 turnos</td><td>10%</td></tr><tr><td>III</td><td>Controlada</td><td>4 turnos</td><td>15%</td></tr><tr><td>IV</td><td>Dominada</td><td>6 turnos</td><td>20%</td></tr><tr><td>V</td><td>Harmonizada</td><td>Manutenção</td><td>25%</td></tr></table></div>
-    <p class="small">O bônus vale para até dois atributos pertinentes. Não há acumulação ilimitada de bônus.</p>
+    <div class="scroll"><table id="mascaraGraus"><thead><tr><th>Grau</th><th>Estado</th><th>Bônus em até dois atributos</th><th>Ativação</th><th>Manutenção por turno</th><th>CCS exigida</th></tr></thead><tbody><tr><th>I</th><td>Instável</td><td>5%</td><td>12%</td><td>5%</td><td>1</td></tr><tr><th>II</th><td>Parcial</td><td>8%</td><td>11%</td><td>5%</td><td>1</td></tr><tr><th>III</th><td>Controlada</td><td>12%</td><td>10%</td><td>4%</td><td>2</td></tr><tr><th>IV</th><td>Dominada</td><td>16%</td><td>9%</td><td>4%</td><td>2</td></tr><tr><th>V</th><td>Harmonizada</td><td>20%</td><td>8%</td><td>3%</td><td>3</td></tr></tbody></table></div>
+    <p>Vista a máscara por uma Ação de Suporte. A forma ocupa 0 CC, fica ativa enquanto for sustentada e se encerra livremente ou por falta de Reiatsu. Escolha até dois atributos pertinentes com o mestre. Aplique os custos sobre a Reiatsu máxima anterior à forma. A ativação cobre o primeiro turno.</p>
     <h4 class="st">O que o Vaizard desbloqueia, por domínio</h4>
     <ul class="plain">
       <li><b>Desde a Hollowficação:</b> a característica sorteada.</li>
@@ -1278,9 +1311,37 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <div class="scroll"><table><thead><tr><th>Poder</th><th>Referência de alvo único</th><th>Referência de área ou persistência</th><th>CD resistida</th></tr></thead><tbody><tr><td><b>I</b></td><td>2d6–3d6</td><td>2d4–2d6</td><td>10 + ½ Mod. + 1</td></tr><tr><td><b>II</b></td><td>4d6–5d8</td><td>3d6–4d8</td><td>10 + ½ Mod. + 2</td></tr><tr><td><b>III</b></td><td>6d8–8d8</td><td>5d8–6d8</td><td>10 + ½ Mod. + 3</td></tr><tr><td><b>IV</b></td><td>8d10–12d10</td><td>7d10–9d10</td><td>10 + ½ Mod. + 4</td></tr><tr><td><b>V</b></td><td>14d10–20d10</td><td>10d10–14d10</td><td>10 + ½ Mod. + 5</td></tr></tbody></table></div>
     <div class="note"><b>Esta tabela não é uma regra de cálculo.</b> Ela não estabelece dano mínimo, dano máximo, redução obrigatória, compensação por área ou limite para uma habilidade. O dano verdadeiro permanece escrito individualmente em cada técnica e pode ser menor, maior ou completamente diferente da referência. O Grau de Poder indica somente a ordem de grandeza esperada.</div>
     <code class="formula">CD resistida = 10 + piso(Modificador principal ÷ 2) + Grau de Poder</code>
-    <div class="grid"><div class="card"><h4>HP por nível</h4><p>Ao subir de nível, recebe <b>5 + Mod. Resistência</b> em HP máximo. A contribuição do modificador fica entre 0 e 10; portanto, o ganho varia de 5 a 15.</p></div><div class="card"><h4>Cura</h4><p>Regeneração contínua: máximo 2% do HP por turno. Cura emergencial: máximo 15% por uso. Cura em área divide a reserva entre os alvos.</p></div><div class="card"><h4>Redução</h4><p>Fontes equivalentes não acumulam. Redução normal máxima 50%; uma Reação pode elevá-la a 70% contra um único evento.</p></div><div class="card"><h4>Transformações</h4><p>Liberação inicial 10%, desenvolvida 15%, superior 20%, máxima 25% e excepcional limitada 30%. Amplificações de formas diferentes não se somam.</p></div></div>
+    <div class="grid"><div class="card"><h4>HP por nível</h4><p>Ao subir de nível, recebe <b>5 + Mod. Resistência</b> em HP máximo. A contribuição do modificador fica entre 0 e 10; portanto, o ganho varia de 5 a 15.</p></div><div class="card"><h4>Cura</h4><p>Regeneração contínua: máximo 2% do HP por turno. Cura emergencial: máximo 15% por uso. Cura em área divide a reserva entre os alvos.</p></div><div class="card"><h4>Redução</h4><p>Fontes equivalentes não acumulam. Redução normal máxima 50%; uma Reação pode elevá-la a 70% contra um único evento.</p></div><div class="card"><h4>Transformações</h4><p>Liberação inicial 10%, desenvolvida 15%, superior 20%, máxima 25% e excepcional limitada a 30%. Letzt Stil III tem uma exceção sacrificial própria. Amplificações de formas diferentes não se somam.</p></div></div>
     <h4 class="st">Custos e economia</h4><div class="scroll"><table><thead><tr><th>Poder</th><th>Custo racial/Fullbring de referência</th><th>Manutenção de referência</th></tr></thead><tbody><tr><td>I</td><td>10</td><td>5/turno</td></tr><tr><td>II</td><td>35</td><td>10/turno</td></tr><tr><td>III</td><td>75</td><td>15/turno</td></tr><tr><td>IV</td><td>140</td><td>30/turno</td></tr><tr><td>V</td><td>250</td><td>50/turno</td></tr></tbody></table></div><ul class="plain"><li>Os custos raciais e de Fullbring são referências iniciais e não obrigam todas as habilidades do mesmo Poder a custarem o mesmo. Kidō mantém a matriz de Poder e Complexidade; Gintō usa seus tubos.</li><li>Custo percentual mínimo: 5 de Reiatsu. Nenhuma técnica pode recuperar mais energia do que gastou por meio do próprio efeito.</li><li>Dano, custo, alcance, área, duração e efeitos são definidos individualmente na descrição de cada habilidade.</li><li>Nenhuma habilidade concede outra Ação Principal completa sem recarga, limitação e regra expressa.</li></ul>
     <h4 class="st">Combinações raciais</h4><ul class="plain"><li>Um Quincy pode ter no máximo uma anomalia Épica ou Lendária. Com duas anomalias, efeitos iguais usam predominância. Com três, apenas uma habilidade ativa de anomalia funciona por vez.</li><li>Os 5 pontos do Quincy Ordinário respeitam o máximo 10 na criação, com no máximo 2 deles no mesmo atributo.</li><li>Shikai, Bankai, Ressurreição, Segunda Etapa, Vollständig, Twin Soul, Hollowficação e Shunkō não somam amplificações percentuais: aplica-se apenas a maior, salvo exceção racial explícita.</li><li>Regeneração, redução, absorção e recuperação raciais obedecem à predominância e aos limites universais.</li></ul>
+  </div>
+  <div class="blk" data-t="Balanceamento das transformações">
+    <p class="ref">Regras · Comparação entre raças</p>
+    <h3 class="bt">Transformações em combate</h3>
+    <p>Compare formas da mesma função. Shikai e Fullbring básico disponibilizam o poder pessoal. Ressurreição, Fullbring Completo e as técnicas complementares oferecem opções intermediárias. Bankai, Segunda Etapa, Twin Soul e Vollständig são as liberações superiores usuais. Letzt Stil é uma exceção sacrificial de curta duração.</p>
+    <h4 class="st" data-open>Referência no domínio máximo</h4>
+    <div class="scroll"><table id="revisaoFormas">
+      <thead><tr><th>Forma</th><th>Ativação</th><th>Manutenção</th><th>Atributos</th><th>Custo de 6 turnos</th><th>Vantagem ou limite</th></tr></thead>
+      <tbody>
+        <tr><th>Shikai V</th><td>0</td><td>0</td><td>Até +15% em dois, com a arma</td><td>0%</td><td>Cada técnica da arma paga o próprio custo.</td></tr>
+        <tr><th>Bankai V</th><td>12%</td><td>5%</td><td>+30% em até dois</td><td>37%</td><td>Técnica central com refinamentos.</td></tr>
+        <tr><th>Shunkō V</th><td>8%</td><td>3%</td><td>Até +25% em dois, em Hakuda ou Hohō</td><td>23%</td><td>Fortalece testes ligados ao Shunkō.</td></tr>
+        <tr><th>Máscara Vaizard V</th><td>8%</td><td>3%</td><td>Até +20% em dois</td><td>23%</td><td>Acesso às expressões Hollow treinadas.</td></tr>
+        <tr><th>Ressurreição V</th><td>8%</td><td>2%</td><td>+25% em dois</td><td>18%</td><td>Liberação econômica com proteção corporal.</td></tr>
+        <tr><th>Segunda Etapa V</th><td>16%</td><td>5%</td><td>+30% em dois</td><td>41%</td><td>Maior dano das técnicas Hollow e redução corporal.</td></tr>
+        <tr><th>Fullbring Completo</th><td>8% se amplificar</td><td>2% se amplificar</td><td>Até +15% em dois</td><td>18% se amplificar</td><td>A manifestação básica da âncora custa 0.</td></tr>
+        <tr><th>Twin Soul V</th><td>14%</td><td>5%</td><td>+30% em até dois</td><td>39%</td><td>Economia nas técnicas da âncora e risco de colapso.</td></tr>
+        <tr><th>Vollständig V</th><td>15%</td><td>5%</td><td>+25% em seis; +30% em Controle</td><td>40%</td><td>Voo, absorção e alcance; 20 turnos estáveis.</td></tr>
+        <tr><th>Letzt Stil III</th><td>10%</td><td>10%</td><td>+45% em Força/Destreza/Velocidade; +55% em Foco/Espírito; +35% em Resistência; +65% em Controle</td><td>50% em 5 turnos</td><td>+65% de dano espiritual; ao encerrar, perde os poderes raciais.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small">A estimativa soma uma ativação e as manutenções seguintes, sem contar técnicas, recuperação, custo mínimo ou arredondamento. Segunda Etapa V e Bankai V entram pela liberação direta. O Hollow que ainda não virou Arrancar progride pelo estágio e pelos graus de suas técnicas. Sua comparação é feita pelo que aprendeu no estágio atual, junto das características já aprimoradas.</p>
+    <h4 class="st">Custos e combinações</h4>
+    <ul class="plain">
+      <li>Capture a Reiatsu máxima antes da primeira liberação para calcular o custo percentual durante toda a sequência de formas. Arredonde os pagamentos para cima, com mínimo de 5 Reiatsu quando houver custo percentual. A ativação cobre o primeiro turno. A sustentação é cobrada a partir do turno seguinte.</li>
+      <li>Formas que substituem a etapa anterior dispensam sua sustentação a partir da troca. Quando duas formas puderem coexistir, pague a ativação, a CCS e a sustentação de cada uma. Aplique apenas um conjunto de amplificações de atributos por vez e use a predominância para outros benefícios equivalentes.</li>
+      <li>O teto geral de amplificação de atributo é 30%. O Letzt Stil III usa os percentuais de sua tabela como exceção sacrificial. O atributo efetivo continua limitado a 450. Recuperação e absorção respeitam os tetos por rodada. Descontos de técnicas se aplicam ao custo das técnicas descritas na forma. A ativação e a manutenção da própria transformação seguem seus valores na tabela.</li>
+    </ul>
   </div>
   <div class="blk" data-t="Pressão espiritual">
     <p class="ref">§ 7 · Pressão espiritual</p>
@@ -1530,7 +1591,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <p class="ref">Hollows e Arrancars · Disponibilidade racial</p>
     <h3 class="bt">Habilidades raciais por estágio</h3>
     <p>O estágio permite aprender as técnicas indicadas na tabela. O personagem desenvolve cada uma com treino ou em jogo. Quando evolui, as técnicas que já conhece passam ao grau da nova coluna. Ao virar Arrancar, use a coluna da sua classificação, determinada pelo estágio de origem. A Ressurreição e a Segunda Etapa só alteram uma técnica quando a regra dela indicar.</p>
-    <p class="small">I, II e III são graus de desenvolvimento da técnica racial. O travessão indica capacidade indisponível. As técnicas com condições próprias ainda exigem os pré-requisitos dos cartões.</p>
+    <p class="small">A tabela mostra o grau máximo disponível, de I a V. O travessão indica capacidade indisponível. Antes de usar uma técnica aprendida, o jogador escolhe qualquer grau até o máximo alcançado e resolve custo, requisitos de CC e CCS, alcance e efeito pelo grau escolhido. As condições próprias continuam nos cartões.</p>
     <div class="scroll"><table id="hAbTable"></table></div>
   </div>
 
@@ -1651,7 +1712,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <p class="ref">Hollows e Arrancars · Regras de mesa</p>
     <h3 class="bt">Hierro, Sonído, Ceros e outras técnicas</h3>
     <p>O custo em Reiatsu é pago na ativação. Compare a técnica com a CCS do personagem nesse instante. Efeitos com CC indicada ocupam esse espaço até terminar. Só há gasto de Reiatsu por turno quando a técnica indicar sustentação paga. As regras gerais de defesa e predominância continuam aplicáveis.</p>
-    <div class="note"><b>Exemplo.</b> Um Adjuchas com Sonído I gasta 10 Reiatsu e usa 1 CCS para percorrer até 10 m na Ação de Movimento. Se sofrer um ataque depois, pode usar Hierro I, desde que tenha aprendido a técnica e ainda tenha Reação. A redução será de 15% se o dano for físico direto.</div>
+    <div class="note"><b>Exemplo.</b> Um Adjuchas que domina Sonído II pode escolher o grau I, gastar 10 Reiatsu e usar 1 CCS para percorrer até 10 m na Ação de Movimento. Se sofrer um ataque depois, pode usar Hierro I, desde que tenha aprendido a técnica e ainda tenha Reação. A redução será de 15% se o dano for físico direto.</div>
     <h4 class="st" data-open>Custos, alcance e resolução</h4>
     <div class="grid" id="hollowTecnicas"></div>
     <h4 class="st">Cero personalizado e sincrético</h4>
@@ -1687,7 +1748,33 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <div class="scroll"><table id="parTable"></table></div>
     <p class="small" style="margin-top:.6rem">O funcionamento não precisa ser idêntico.</p>
     <h4 class="st">O que o Hollow perde e ganha ao virar Arrancar <span class="badge b-todo">Pendente</span></h4>
-    <p class="small">As características treinadas e aprimoradas acompanham o personagem ao virar Arrancar. A tabela de habilidades raciais indica o que cada classificação pode aprender. O domínio próprio da Ressurreição, além das técnicas raciais, continua em desenvolvimento.</p>
+    <p class="small">As características treinadas e aprimoradas acompanham o personagem ao virar Arrancar. A tabela de habilidades raciais indica o que cada classificação pode aprender. A Ressurreição e a Segunda Etapa têm tabelas próprias de domínio, separadas das técnicas raciais.</p>
+  </div>
+
+  <div class="blk" data-t="Ressurreição: graus e benefícios">
+    <p class="ref">Arrancars · Primeira liberação</p>
+    <h3 class="bt">Ressurreição <span class="badge b-prop">Valores para teste</span></h3>
+    <p>A liberação faz a anatomia espiritual guardada na Zanpakutō voltar a se manifestar no corpo. As características que moldaram o Hollow reaparecem como partes da forma e orientam suas técnicas particulares.</p>
+    <p>Todo Arrancar recebe a Ressurreição selada. Uma vez que aprende a liberá-la, começa no grau I. Treinamento e provações conduzem o domínio até o grau V. Ao registrar a forma, escolha com o mestre dois atributos que ela amplifica. Arredonde os aumentos para baixo e respeite o teto temporário de 450.</p>
+    <div class="scroll"><table id="ressGraus"></table></div>
+    <h4 class="st">Dano, proteção e economia</h4>
+    <p>O bônus de dano é aplicado ao dano espiritual direto das técnicas raciais Hollow e Arrancar e das habilidades próprias da Ressurreição. O desconto vale para a Reiatsu gasta ao ativar essas técnicas. Use o maior desconto equivalente e arredonde o custo final para cima, com mínimo de 5 Reiatsu. A redução corporal vale para dano físico ou espiritual direto. Quando Hierro ou outra fonte oferecer uma proteção equivalente, aplique a maior redução.</p>
+    <h4 class="st">Ativação e duração</h4>
+    <p>A ativação usa Ação Principal e exige a CCS da tabela. A forma ocupa 0 CC por padrão. Técnicas sustentadas durante a forma pagam seus custos e ocupam a própria CC. Calcule a ativação e a sustentação sobre a Reiatsu máxima fora da liberação, arredondando para cima, com mínimo de 5 Reiatsu por pagamento. A ativação cobre o primeiro turno. Pague a sustentação no início de cada turno seguinte. Fora de combate, o mestre conta intervalos equivalentes a rodadas para cobrar a manutenção. A Ressurreição pode durar por quantos turnos o Arrancar conseguir sustentar. Ela termina por escolha do usuário ou quando a manutenção deixa de ser paga.</p>
+    <p>O último campo da tabela indica quantas técnicas particulares o Arrancar pode desenvolver até esse grau. Cada técnica exige desenvolvimento em jogo e tem ficha própria. O domínio da forma também preserva os graus já aprendidos das artes raciais de origem.</p>
+  </div>
+
+  <div class="blk" data-t="Segunda Etapa: graus e benefícios">
+    <p class="ref">Arrancars · Segunda liberação</p>
+    <h3 class="bt">Segunda Etapa <span class="badge b-prop">Valores para teste</span></h3>
+    <p>A Segunda Etapa aprofunda a Ressurreição. O corpo reorganiza as mesmas características numa manifestação mais intensa, e o Arrancar aprende a combinar ou refinar técnicas que já fazem parte dela. Menoscar, Adjuchcar e Vastocar podem conquistá-la pela história e pelo treinamento conduzido pelo mestre. Ao conquistá-la, começa no grau I.</p>
+    <div class="scroll"><table id="segGraus"></table></div>
+    <h4 class="st">Liberação e sustentação da Segunda Etapa</h4>
+    <p>Uma vez conquistada, a Segunda Etapa pode ser liberada da forma selada em uma Ação Principal, pagando o custo e a CCS da segunda forma. O corpo passa pela primeira manifestação na própria liberação. Se a Ressurreição já estiver ativa, o Arrancar também pode usar uma Ação Principal para trocar de forma, pagando a ativação da Segunda Etapa. A partir da troca, aplicam-se os benefícios e a sustentação da nova forma.</p>
+    <p>A Segunda Etapa amplifica os mesmos dois atributos escolhidos na Ressurreição. Use as mesmas regras de predominância, arredondamento, base de Reiatsu e limite temporário. A transformação ocupa 0 CC por padrão. A ativação cobre o primeiro turno e a forma continua enquanto a sustentação for paga a cada turno. Ao encerrar, o Arrancar volta à forma selada.</p>
+    <p>A coluna de aprimoramentos indica quantas variações de suas técnicas originais podem ser desenvolvidas até o grau registrado. O mestre valida o efeito, os requisitos e os custos de cada uma.</p>
+    <h4 class="st">Referência de equilíbrio no grau V</h4>
+    <p>Os 20 turnos estáveis do Vollständig V servem de referência. Contando a ativação e 19 pagamentos de sustentação, antes dos arredondamentos, dos custos das técnicas e de qualquer recuperação de energia, a Ressurreição V gasta 46% da Reiatsu máxima, a Segunda Etapa V gasta 111% e o Vollständig V gasta 110%. A Ressurreição é a forma de menor custo. Já a Segunda Etapa precisa de recuperação de Reiatsu para passar por toda essa janela, mesmo começando com a reserva cheia.</p>
   </div>
 
   <div class="blk" data-t="Progressão Hollow e Arrancar">
@@ -1733,15 +1820,52 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
   </div>
   <div class="blk" data-t="Progressão">
     <p class="ref">§ 18 · Fullbringers</p>
-    <h3 class="bt">Progressão <span class="badge b-def">Definido</span></h3>
-    <h4 class="st">Manipulação da Alma da Matéria</h4>
-<div class="scroll"><table><thead><tr><th>Grau</th><th>Nome</th><th>Bringer Light (soma ao movimento base de 5 m)</th></tr></thead><tbody><tr><td>I</td><td>Básico</td><td>+5 m</td></tr><tr><td>II</td><td>Intermediário</td><td>+10 m</td></tr><tr><td>III</td><td>Avançado</td><td>+20 m</td></tr><tr><td>IV</td><td>Especialista</td><td>+30 m</td></tr><tr><td>V</td><td>Mestre</td><td>+40 m</td></tr></tbody></table></div>    <p>A manipulação representa o domínio das propriedades espirituais da matéria e é distinta da evolução do poder individual. Todo Fullbringer começa no grau I; o método de avanço ainda está pendente. O Bringer Light acompanha o grau automaticamente e não concede ações adicionais, teletransporte ou voo permanente.</p>
-    <h4 class="st">Afinidade Anímica</h4>
-<div class="scroll"><table><thead><tr><th>Nível</th><th>Estágio</th></tr></thead><tbody><tr><td>0</td><td>Fullbring Latente</td></tr><tr><td>1</td><td>Fullbring Incompleto (estágio inicial)</td></tr><tr><td>2</td><td>Fullbring Completo</td></tr><tr><td>3</td><td>Twin Soul</td></tr></tbody></table></div>    <p>O desenvolvimento é narrativo, sem XP numérico. Limitações individuais são superadas pela história; limitações naturais permanecem. O Fullbring Completo pode amplificar até dois atributos em até 25%, quando o poder justifica, sem obrigatoriedade. Ativação e manutenção são individuais.</p>
-    <h4 class="st">Twin Soul (Alma Gêmea)</h4>
-    <p>Liberação superior temporária, original do RPG, equivalente funcional à Bankai e à Segunda Etapa. Preserva o tipo e a âncora e deriva do poder original. Escolhem-se dois atributos fixos com o mestre; o bônus pode ultrapassar o limite temporariamente e não acumula com as amplificações do Fullbring Completo. Não tem duração fixa: exige manutenção espiritual, entra em colapso por falta de Reiatsu e pode ser encerrada voluntariamente sem penalidade.</p>
-<div class="scroll"><table><thead><tr><th>Grau</th><th>Bônus</th><th>Penalidade em Controle e Espírito</th><th>Duração da penalidade</th><th>Bloqueio da Twin Soul</th></tr></thead><tbody><tr><td>Incompleta</td><td>15%</td><td>−25%</td><td>4 turnos</td><td>5 turnos</td></tr><tr><td>Desperta</td><td>20%</td><td>−20%</td><td>3 turnos</td><td>4 turnos</td></tr><tr><td>Dominada</td><td>25%</td><td>−15%</td><td>2 turnos</td><td>3 turnos</td></tr><tr><td>Aperfeiçoada</td><td>30%</td><td>−10%</td><td>2 turnos</td><td>2 turnos</td></tr><tr><td>Perfeita</td><td>35%</td><td>−5%</td><td>1 turno</td><td>1 turno</td></tr></tbody></table></div>    <div class="note">As penalidades são proposta. Custos de Reiatsu e a regra do maior bônus (quando o Fullbring Completo supera uma Twin Soul inicial) ainda estão pendentes.</div>
-
+    <h3 class="bt">Manipulação da alma da matéria <span class="badge b-prop">Valores para teste</span></h3>
+    <p>O Fullbringer começa no grau I. Para avançar, domine o grau anterior e demonstre, com validação do mestre, a aplicação indicada. Essa progressão mede o uso da matéria e segue seu próprio ritmo em relação ao desenvolvimento do Fullbring individual.</p>
+    <h4 class="st" data-open>Bringer Light</h4>
+    <div class="scroll"><table id="bringerLight">
+      <thead><tr><th>Grau</th><th>Domínio</th><th>Deslocamento total</th><th>Reiatsu</th><th>CCS</th><th>Marco de aprendizado</th></tr></thead>
+      <tbody>
+        <tr><th>I</th><td>Básico</td><td>10 m</td><td>8</td><td>1</td><td>Reconhecer a alma da matéria e influenciar uma superfície em contato.</td></tr>
+        <tr><th>II</th><td>Intermediário</td><td>15 m</td><td>14</td><td>1</td><td>Repetir a manipulação em materiais diferentes sob pressão.</td></tr>
+        <tr><th>III</th><td>Avançado</td><td>20 m</td><td>22</td><td>2</td><td>Controlar a trajetória em terreno irregular sem perder o equilíbrio.</td></tr>
+        <tr><th>IV</th><td>Especialista</td><td>25 m</td><td>32</td><td>3</td><td>Correr por até 5 m de superfície vertical dentro do trajeto total, terminando em apoio.</td></tr>
+        <tr><th>V</th><td>Mestre</td><td>30 m</td><td>42</td><td>4</td><td>Conectar superfícies distintas num trajeto apoiado, com até 10 m verticais dentro do total.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Use uma Ação de Movimento e uma superfície material utilizável para se impulsionar. A distância da tabela já inclui os 5 m básicos. Uma vez por turno, escolha qualquer grau que domine e pague a Reiatsu e a CCS correspondentes. Quando o trajeto exigir teste, use Velocidade. Termine o deslocamento sobre um apoio.</p>
+  </div>
+  <div class="blk" data-t="Fullbring individual: estágios e custos">
+    <p class="ref">Fullbringers · Afinidade anímica</p>
+    <h3 class="bt">Fullbring individual <span class="badge b-prop">Valores para teste</span></h3>
+    <p>A âncora e o tipo sorteado orientam o poder individual. O avanço depende de desenvolvimento narrativo, uso significativo e validação do mestre. As três categorias usam os mesmos estágios.</p>
+    <div class="scroll"><table id="fullbringEstagios">
+      <thead><tr><th>Estágio</th><th>Manifestação</th><th>Amplificação</th><th>Ativação</th><th>Manutenção por turno</th><th>CCS exigida</th></tr></thead>
+      <tbody>
+        <tr><th>Fullbring Latente</th><td>Reconhece a âncora e percebe manifestações iniciais do vínculo.</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><th>Fullbring Incompleto</th><td>Manifesta a forma básica e usa a primeira habilidade da âncora.</td><td>—</td><td>0 Reiatsu</td><td>0 Reiatsu</td><td>—</td></tr>
+        <tr><th>Fullbring Completo</th><td>Manifesta a forma plena e pode desenvolver aplicações derivadas.</td><td>Até +15% em dois atributos</td><td>8%</td><td>2%</td><td>2</td></tr>
+      </tbody>
+    </table></div>
+    <p>Manifestar ou recolher a forma básica da âncora usa Suporte e custa 0 Reiatsu. No Fullbring Completo, os percentuais e a CCS da tabela valem apenas para ativar a amplificação opcional, que usa Ação Principal. Escolha com o mestre até dois atributos pertinentes e a intensidade, até +15%. A amplificação pode ser sustentada enquanto o custo for pago. Cada técnica tem sua própria ação, custo e efeito.</p>
+  </div>
+  <div class="blk" data-t="Twin Soul: graus e benefícios">
+    <p class="ref">Fullbringers · Liberação superior</p>
+    <h3 class="bt">Twin Soul <span class="badge b-prop">Valores para teste</span></h3>
+    <p>A Twin Soul é conquistada após completar o Fullbring, por desenvolvimento narrativo. Ela aprofunda a relação com a mesma âncora. Use os atributos definidos no Fullbring Completo, ou escolha até dois com o mestre se o poder ainda não usava amplificação. A Twin Soul substitui a amplificação do Fullbring Completo enquanto estiver ativa.</p>
+    <div class="scroll"><table id="twinGraus">
+      <thead><tr><th>Domínio</th><th>Bônus em até dois atributos</th><th>Ativação</th><th>Manutenção por turno</th><th>CCS exigida</th><th>Desconto nas técnicas da âncora</th><th>Penalidade em Controle e Espírito</th><th>Duração da penalidade</th><th>Bloqueio da Twin Soul</th></tr></thead>
+      <tbody>
+        <tr><th>Incompleta</th><td>18%</td><td>22%</td><td>8%</td><td>2</td><td>—</td><td>−20%</td><td>3 turnos</td><td>4 turnos</td></tr>
+        <tr><th>Desperta</th><td>21%</td><td>20%</td><td>7%</td><td>2</td><td>5%</td><td>−15%</td><td>3 turnos</td><td>3 turnos</td></tr>
+        <tr><th>Dominada</th><td>24%</td><td>18%</td><td>6%</td><td>3</td><td>10%</td><td>−12%</td><td>2 turnos</td><td>2 turnos</td></tr>
+        <tr><th>Aperfeiçoada</th><td>27%</td><td>16%</td><td>5%</td><td>3</td><td>15%</td><td>−8%</td><td>2 turnos</td><td>2 turnos</td></tr>
+        <tr><th>Perfeita</th><td>30%</td><td>14%</td><td>5%</td><td>4</td><td>20%</td><td>−5%</td><td>1 turno</td><td>1 turno</td></tr>
+      </tbody>
+    </table></div>
+    <h4 class="st">Ativação, sustentação e colapso</h4>
+    <p>Ative com uma Ação Principal enquanto estiver apto a usar a âncora. A ativação cobre o primeiro turno. Pague a manutenção no início dos turnos seguintes, enquanto quiser manter a forma. Tanto a amplificação do Completo quanto a Twin Soul usam a Reiatsu máxima anterior à amplificação como base, arredondamento para cima e mínimo de 5 Reiatsu por cobrança. Fora do combate, o mestre conta intervalos equivalentes. A forma ocupa 0 CC por padrão. Técnicas sustentadas continuam usando os custos e a CC próprios. Aplique o desconto apenas à ativação de uma técnica individual da âncora, com predominância e custo mínimo de 5 Reiatsu.</p>
+    <p>Você pode encerrar a forma voluntariamente antes da próxima cobrança. Se a Reiatsu zerar enquanto a forma estiver ativa ou se faltar energia para pagar a manutenção após optar por mantê-la, ocorre colapso. Aplique a penalidade de Controle e Espírito aos testes que usam esses atributos, com redução arredondada para baixo sobre o valor permanente e mínimo de 1 para o atributo efetivo. A penalidade e o bloqueio contam os turnos próprios seguintes, em paralelo. Volte ao Fullbring Completo básico, com a amplificação desligada, quando a Twin Soul encerrar.</p>
   </div>
   <div class="blk" data-t="Transferência Anímica">
     <p class="ref">§ 19 · Fullbringers</p>
@@ -1768,7 +1892,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <h3 class="bt">Regras de revisão <span class="badge b-prop">Proposta</span></h3>
     <p>A manipulação anímica utiliza os testes universais disponíveis em <a href="#regras">Regras</a>. Quando existe dificuldade relevante, escolha o atributo conforme a finalidade do uso e aplique as limitações próprias do Fullbring.</p>
 <h4 class="st">Atributo de cada uso</h4>
-<div class="scroll"><table><thead><tr><th>Uso</th><th>Atributo</th></tr></thead><tbody><tr><td>Manipulação, reforço, alteração, restauração e transferência</td><td>Controle</td></tr><tr><td>Deslocamento</td><td>Velocidade</td></tr><tr><td>Percepção</td><td>Foco</td></tr><tr><td>Interpretação de vestígios</td><td>Inteligência</td></tr><tr><td>Resistência espiritual</td><td>Espírito ou Vontade</td></tr></tbody></table></div>    <p><b>Manutenção simultânea</b> (proposta): 1/2/3/4/5 técnicas ativas nos graus I a V, sem contar efeitos instantâneos, autônomos, o Fullbring individual e a Twin Soul.</p>
+<div class="scroll"><table><thead><tr><th>Uso</th><th>Atributo</th></tr></thead><tbody><tr><td>Manipulação, reforço, alteração, restauração e transferência</td><td>Controle</td></tr><tr><td>Deslocamento</td><td>Velocidade</td></tr><tr><td>Percepção</td><td>Foco</td></tr><tr><td>Interpretação de vestígios</td><td>Inteligência</td></tr><tr><td>Resistência espiritual</td><td>Espírito ou Vontade</td></tr></tbody></table></div>    <p><b>Manutenção simultânea:</b> efeitos sustentados ocupam a própria CC. A ativação usa a CCS e respeita o limite universal de técnicas na mesma ação. Cada forma tem a ocupação de CC descrita em sua regra.</p>
     <h4 class="st">Limites</h4>
     <ul class="plain">
       <li>Sem criação de matéria, controle direto de almas alheias, duplicação de poderes individuais, acúmulo de bônus equivalentes ou restauração de âncoras definitivamente destruídas.</li>
@@ -1791,7 +1915,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
   <div class="blk" data-t="Catálogo de 150 técnicas">
     <p class="ref">§ 23 · Técnicas dos Fullbringers</p>
     <h3 class="bt">Catálogo de 150 técnicas <span class="badge b-prop">Versão de trabalho</span></h3>
-    <p>Alcance, duração e efeitos são propostas anteriores, não revisão definitiva. Os custos de Reiatsu foram deixados de fora de propósito, para definição do autor.</p>
+    <p>Os cartões mostram Reiatsu, CC e CCS conforme o grau. Alcance, duração e efeitos individuais continuam sujeitos a teste em campanha.</p>
     <h4 class="st" data-sub="150 técnicas">Lista completa, busca e filtros</h4>
     <div class="fields"><label for="fbQ">Buscar<input id="fbQ" type="search" placeholder="Nome, efeito ou número" style="font-family:var(--f-body)"></label><label for="fbG">Grau<select id="fbG"><option value="">Todos</option><option value="I">Grau I</option><option value="II">Grau II</option><option value="III">Grau III</option><option value="IV">Grau IV</option><option value="V">Grau V</option></select></label><label for="fbC">Categoria<select id="fbC"><option value="">Todas</option><option>Manipulação</option><option>Reforço</option><option>Alteração</option><option>Movimentação</option><option>Percepção</option><option>Restauração</option><option>Transferência</option></select></label></div>
     <p class="small" id="fbCount"></p>
@@ -1803,9 +1927,11 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
 var q=document.getElementById("fbQ"),g=document.getElementById("fbG"),c=document.getElementById("fbC"),L=document.getElementById("fbList"),N=document.getElementById("fbCount");
 function e(t){return String(t).replace(/[&<>"]/g,function(x){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[x]})}
 function n(t){return t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
-function draw(){var s=n(q.value.trim()),r=D.filter(function(d){return(!g.value||d[3]===g.value)&&(!c.value||d[4]===c.value)&&(!s||n(d[0]+" "+d[1]+" "+d[2]+" "+d[5]).indexOf(s)>-1)}),cost={I:10,II:35,III:75,IV:140,V:250};
+var custos={I:10,II:35,III:75,IV:140,V:250}, pesos={I:1,II:1,III:2,IV:3,V:4};
+window.SH_DADOS.fbParametros=function(grau){return {custo:custos[grau],peso:pesos[grau]}};
+function draw(){var s=n(q.value.trim()),r=D.filter(function(d){return(!g.value||d[3]===g.value)&&(!c.value||d[4]===c.value)&&(!s||n(d[0]+" "+d[1]+" "+d[2]+" "+d[5]).indexOf(s)>-1)});
 N.textContent=r.length+" de 150 técnicas";
-L.innerHTML=r.map(function(d){var peso={I:1,II:1,III:2,IV:3,V:4}[d[3]];return '<div class="card tec">'+SH_ICO.fb(d[4],d[3])+'<span class="tag">'+String(d[0]).padStart(3,"0")+' · Grau '+d[3]+' · '+e(d[4])+'</span><h4>'+e(d[1])+'</h4><p><b>Custo.</b> '+cost[d[3]]+' Reiatsu.</p><p><b>Concentração.</b> Exige '+peso+' CCS. Se o efeito permanecer ativo, ocupa '+peso+' CC enquanto durar, salvo valor específico.</p><p><b>Descrição.</b> '+e(d[5])+'</p><p><b>Funcionamento.</b> '+e(d[2])+'</p></div>'}).join("")||'<p>Nenhuma técnica encontrada.</p>'}
+L.innerHTML=r.map(function(d){var parametros=window.SH_DADOS.fbParametros(d[3]),peso=parametros.peso;return '<div class="card tec">'+SH_ICO.fb(d[4],d[3])+'<span class="tag">'+String(d[0]).padStart(3,"0")+' · Grau '+d[3]+' · '+e(d[4])+'</span><h4>'+e(d[1])+'</h4><p><b>Custo.</b> '+parametros.custo+' Reiatsu.</p><p><b>Concentração.</b> Exige '+peso+' CCS. Se o efeito permanecer ativo, ocupa '+peso+' CC enquanto durar, salvo valor específico.</p><p><b>Descrição.</b> '+e(d[5])+'</p><p><b>Funcionamento.</b> '+e(d[2])+'</p></div>'}).join("")||'<p>Nenhuma técnica encontrada.</p>'}
 [q,g,c].forEach(function(x){x.addEventListener("input",draw)});draw();})();
 /* sorteio do tipo de Fullbringer (1d6) */
 (function(){var btn=document.getElementById("fbTipoRoll"),clr=document.getElementById("fbTipoClear"),face=document.getElementById("fbFace"),res=document.getElementById("fbRes");if(!btn)return;
@@ -1891,12 +2017,12 @@ clr.addEventListener("click",function(){if(busy)return;mark(null);face.textConte
   <div class="blk" data-t="Letzt Stil">
     <p class="ref">§ 8 · Quincys</p>
     <h3 class="bt">Letzt Stil <span class="badge b-def">Definido</span></h3>
-<p>Liberação sacrificial da luva Sanrei. A preparação possui <b>três graus</b>, sem exigir perdas repetidas de poder. Ação Principal; sustentação sem CC; incompatível com Vollständig e Sklaverei.</p><div class="note">Ao terminar, mesmo voluntariamente, o Quincy <b>perde os poderes raciais</b>, mas mantém atributos, níveis e domínio. A recuperação exige procedimento tradicional, treinamento ou intervenção extraordinária conduzida pelo mestre, nunca apenas descanso.</div><div class="scroll"><table><thead><tr><th>Propriedade</th><th>I</th><th>II</th><th>III</th></tr></thead><tbody><tr><td><b>Força/Destreza/Velocidade</b></td><td>+30%</td><td>+40%</td><td>+50%</td></tr><tr><td><b>Foco/Espírito</b></td><td>+45%</td><td>+60%</td><td>+75%</td></tr><tr><td><b>Resistência</b></td><td>+15%</td><td>+20%</td><td>+25%</td></tr><tr><td><b>Controle</b></td><td>+60%</td><td>+80%</td><td>+100%</td></tr><tr><td><b>Absorção</b></td><td>×3</td><td>×4</td><td>×5</td></tr><tr><td><b>Dano espiritual</b></td><td>+30%</td><td>+40%</td><td>+50%</td></tr><tr><td><b>Redução de custo convencional</b></td><td>30%</td><td>40%</td><td>50%</td></tr><tr><td><b>Hirenkyaku</b></td><td>×1,5</td><td>×1,75</td><td>×2</td></tr><tr><td><b>Sustentação</b></td><td>15%</td><td>12%</td><td>10%</td></tr><tr><td><b>Duração máxima</b></td><td>3 turnos</td><td>4 turnos</td><td>5 turnos</td></tr></tbody></table></div><p>Sem bônus em Inteligência e Vontade. Os custos de sustentação sacrificial não recebem desconto.</p>
+<p>Liberação sacrificial da luva Sanrei. A preparação possui <b>três graus</b>, sem exigir perdas repetidas de poder. No grau III, a liberação sacrificial supera os limites normais de amplificação enquanto durar. Ative com uma Ação Principal e a CCS da tabela. A forma ocupa 0 CC. É incompatível com Vollständig e Sklaverei.</p><div class="note">Ao terminar, mesmo voluntariamente, o Quincy <b>perde os poderes raciais</b>, mas mantém atributos, níveis e domínio. A recuperação exige procedimento tradicional, treinamento ou intervenção extraordinária conduzida pelo mestre, nunca apenas descanso.</div><div class="scroll"><table><thead><tr><th>Propriedade</th><th>I</th><th>II</th><th>III</th></tr></thead><tbody><tr><td><b>Força/Destreza/Velocidade</b></td><td>+25%</td><td>+28%</td><td>+45%</td></tr><tr><td><b>Foco/Espírito</b></td><td>+25%</td><td>+28%</td><td>+55%</td></tr><tr><td><b>Resistência</b></td><td>+15%</td><td>+20%</td><td>+35%</td></tr><tr><td><b>Controle</b></td><td>+25%</td><td>+28%</td><td>+65%</td></tr><tr><td><b>Absorção</b></td><td>×3</td><td>×4</td><td>×5</td></tr><tr><td><b>Dano espiritual</b></td><td>+30%</td><td>+40%</td><td>+65%</td></tr><tr><td><b>Redução de custo convencional</b></td><td>30%</td><td>40%</td><td>50%</td></tr><tr><td><b>Hirenkyaku</b></td><td>×1,5</td><td>×1,75</td><td>×2</td></tr><tr><td><b>CCS exigida</b></td><td>3</td><td>4</td><td>5</td></tr><tr><td><b>Ativação</b></td><td>15%</td><td>12%</td><td>10%</td></tr><tr><td><b>Manutenção por turno</b></td><td>15%</td><td>12%</td><td>10%</td></tr><tr><td><b>Duração máxima</b></td><td>3 turnos</td><td>4 turnos</td><td>5 turnos</td></tr></tbody></table></div><p>No grau III, os bônus acima de 30% são a exceção sacrificial ao teto percentual. O teto de atributo efetivo de 450 e a predominância ainda se aplicam. A ativação cobre o primeiro turno. Nos demais turnos, pague a manutenção até o encerramento ou até atingir a duração máxima. Calcule o custo na Reiatsu máxima anterior à transformação. A absorção usa os limites universais, e o desconto convencional não se aplica aos custos da própria transformação.</p>
   </div>
   <div class="blk" data-t="Vollständig">
     <p class="ref">§ 9 · Quincys</p>
     <h3 class="bt">Vollständig <span class="badge b-def">Definido</span></h3>
-<p>Transformação superior que combina base racial universal, manifestação personalizada e eventual amplificação da Schrift (não é requisito possuir uma). Ação Principal para ativar, encerramento livre, sem CC, incompatível com Letzt Stil.</p><div class="scroll"><table><thead><tr><th>Propriedade</th><th>I</th><th>II</th><th>III</th><th>IV</th><th>V</th></tr></thead><tbody><tr><td><b>Força/Destreza/Resistência</b></td><td>5%</td><td>10%</td><td>15%</td><td>20%</td><td>25%</td></tr><tr><td><b>Foco/Espírito/Velocidade</b></td><td>10%</td><td>20%</td><td>30%</td><td>40%</td><td>50%</td></tr><tr><td><b>Controle</b></td><td>15%</td><td>30%</td><td>45%</td><td>60%</td><td>75%</td></tr><tr><td><b>Absorção</b></td><td>×1,5</td><td>×1,75</td><td>×2</td><td>×2,5</td><td>×3</td></tr><tr><td><b>Dano espiritual</b></td><td>10%</td><td>15%</td><td>20%</td><td>25%</td><td>30%</td></tr><tr><td><b>Desconto convencional</b></td><td>10%</td><td>15%</td><td>20%</td><td>25%</td><td>30%</td></tr><tr><td><b>Voo base</b></td><td>5 m</td><td>7 m</td><td>10 m</td><td>12 m</td><td>15 m</td></tr><tr><td><b>Alcance à distância</b></td><td>5%</td><td>10%</td><td>15%</td><td>20%</td><td>25%</td></tr><tr><td><b>Manipulação ambiental</b></td><td>+1</td><td>+2</td><td>+3</td><td>+4</td><td>+5</td></tr><tr><td><b>Ativação (% máx.)</b></td><td>25%</td><td>22%</td><td>20%</td><td>17%</td><td>15%</td></tr><tr><td><b>Sustentação (% máx.)</b></td><td>9%</td><td>8%</td><td>7%</td><td>6%</td><td>5%</td></tr><tr><td><b>Duração estável</b></td><td>5</td><td>8</td><td>12</td><td>16</td><td>20</td></tr></tbody></table></div><p><b>I:</b> voo e base. <b>II:</b> estabilidade. <b>III:</b> primeira propriedade individual e aprendizado de Sklaverei. <b>IV:</b> aprimoramento e amplificação opcional de Schrift. <b>V:</b> segunda propriedade e refinamento. Sem bônus em Inteligência e Vontade.</p><div class="tool" style="margin-top:.6rem"><h4>Calculadora de Vollständig</h4><p class="sub">Custos em energia e duração, a partir da energia máxima e do grau.</p><div class="fields"><label for="qVolG">Grau<select id="qVolG"><option value="0">Grau I</option><option value="1">Grau II</option><option value="2" selected>Grau III</option><option value="3">Grau IV</option><option value="4">Grau V</option></select></label><label for="qVolE">Energia máxima<input id="qVolE" type="number" min="1" max="9999999" value="1000" inputmode="numeric"></label><label for="qVolT">Turnos adicionais (0 a 5)<input id="qVolT" type="number" min="0" max="5" value="0" inputmode="numeric"></label></div><div class="out"><div class="stat"><small>Ativação</small><strong id="qVolA">0</strong><em>energia</em></div><div class="stat"><small>Sustentação por turno</small><strong id="qVolS">0</strong><em>energia</em></div><div class="stat"><small>Custo extra por turno de sobrecarga</small><strong id="qVolX">0</strong><em id="qVolXp">sem sobrecarga</em></div><div class="stat"><small>Duração estável / máxima</small><strong id="qVolD">0</strong><em>turnos</em></div></div></div><h4 class="st" data-sub="turnos além da duração estável">Sobrecarga espiritual</h4><div class="scroll"><table><thead><tr><th>Turno adicional</th><th>Custo adicional (% máx.)</th><th>Penalidade em testes</th></tr></thead><tbody><tr><td><b>1</b></td><td>+2%</td><td>−1</td></tr><tr><td><b>2</b></td><td>+4%</td><td>−2</td></tr><tr><td><b>3</b></td><td>+6%</td><td>−3</td></tr><tr><td><b>4</b></td><td>+8%</td><td>−4</td></tr><tr><td><b>5</b></td><td>+10%</td><td>−5</td></tr></tbody></table></div><p>Após o quinto turno adicional, o Vollständig encerra obrigatoriamente. A duração máxima é 10/13/17/21/25 turnos (graus I a V).</p><p><span class="badge b-todo">Pendente</span> A regra de reativação após sobrecarga ainda precisa de definição.</p>
+<p>Transformação superior que combina base racial universal, manifestação personalizada e eventual amplificação da Schrift (não é requisito possuir uma). Ação Principal para ativar, com a CCS da tabela e 0 CC de forma. A ativação cobre o primeiro turno. Pague a sustentação nos turnos seguintes com base na Reiatsu máxima anterior à liberação. O Quincy pode encerrar livremente. Vollständig e Letzt Stil são incompatíveis.</p><div class="scroll"><table><thead><tr><th>Propriedade</th><th>I</th><th>II</th><th>III</th><th>IV</th><th>V</th></tr></thead><tbody><tr><td><b>Força/Destreza/Resistência</b></td><td>5%</td><td>10%</td><td>15%</td><td>20%</td><td>25%</td></tr><tr><td><b>Foco/Espírito/Velocidade</b></td><td>5%</td><td>10%</td><td>15%</td><td>20%</td><td>25%</td></tr><tr><td><b>Controle</b></td><td>10%</td><td>15%</td><td>20%</td><td>25%</td><td>30%</td></tr><tr><td><b>Absorção</b></td><td>×1,5</td><td>×1,75</td><td>×2</td><td>×2,5</td><td>×3</td></tr><tr><td><b>Dano espiritual</b></td><td>10%</td><td>15%</td><td>20%</td><td>25%</td><td>30%</td></tr><tr><td><b>Desconto convencional</b></td><td>10%</td><td>15%</td><td>20%</td><td>25%</td><td>30%</td></tr><tr><td><b>Voo base</b></td><td>5 m</td><td>7 m</td><td>10 m</td><td>12 m</td><td>15 m</td></tr><tr><td><b>Alcance à distância</b></td><td>5%</td><td>10%</td><td>15%</td><td>20%</td><td>25%</td></tr><tr><td><b>Manipulação ambiental</b></td><td>+1</td><td>+2</td><td>+3</td><td>+4</td><td>+5</td></tr><tr><td><b>Ativação (% máx.)</b></td><td>25%</td><td>22%</td><td>20%</td><td>17%</td><td>15%</td></tr><tr><td><b>Sustentação (% máx.)</b></td><td>9%</td><td>8%</td><td>7%</td><td>6%</td><td>5%</td></tr><tr><td><b>CCS exigida</b></td><td>1</td><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><td><b>Duração estável</b></td><td>5</td><td>8</td><td>12</td><td>16</td><td>20</td></tr></tbody></table></div><p><b>I:</b> voo e base. <b>II:</b> estabilidade. <b>III:</b> primeira propriedade individual e aprendizado de Sklaverei. <b>IV:</b> aprimoramento e amplificação opcional de Schrift. <b>V:</b> segunda propriedade e refinamento. Sem bônus em Inteligência e Vontade.</p><div class="tool" style="margin-top:.6rem"><h4>Calculadora de Vollständig</h4><p class="sub">Custos em energia e duração, a partir da energia máxima e do grau.</p><div class="fields"><label for="qVolG">Grau<select id="qVolG"><option value="0">Grau I</option><option value="1">Grau II</option><option value="2" selected>Grau III</option><option value="3">Grau IV</option><option value="4">Grau V</option></select></label><label for="qVolE">Energia máxima<input id="qVolE" type="number" min="1" max="9999999" value="1000" inputmode="numeric"></label><label for="qVolT">Turnos adicionais (0 a 5)<input id="qVolT" type="number" min="0" max="5" value="0" inputmode="numeric"></label></div><div class="out"><div class="stat"><small>Ativação</small><strong id="qVolA">0</strong><em>energia</em></div><div class="stat"><small>Sustentação por turno</small><strong id="qVolS">0</strong><em>energia</em></div><div class="stat"><small>Custo extra por turno de sobrecarga</small><strong id="qVolX">0</strong><em id="qVolXp">sem sobrecarga</em></div><div class="stat"><small>Duração estável / máxima</small><strong id="qVolD">0</strong><em>turnos</em></div></div></div><h4 class="st" data-sub="turnos além da duração estável">Sobrecarga espiritual</h4><div class="scroll"><table><thead><tr><th>Turno adicional</th><th>Custo adicional (% máx.)</th><th>Penalidade em testes</th></tr></thead><tbody><tr><td><b>1</b></td><td>+2%</td><td>−1</td></tr><tr><td><b>2</b></td><td>+4%</td><td>−2</td></tr><tr><td><b>3</b></td><td>+6%</td><td>−3</td></tr><tr><td><b>4</b></td><td>+8%</td><td>−4</td></tr><tr><td><b>5</b></td><td>+10%</td><td>−5</td></tr></tbody></table></div><p>Após o quinto turno adicional, o Vollständig encerra obrigatoriamente. A duração máxima é 10/13/17/21/25 turnos (graus I a V).</p><p>Após encerrar um Vollständig que entrou em sobrecarga, o Quincy só pode reativá-lo depois da cena. Os custos extras da sobrecarga somam-se à manutenção de cada turno.</p>
   </div>
   <div class="blk" data-t="Sklaverei">
     <p class="ref">§ 10 · Quincys</p>
@@ -1916,7 +2042,7 @@ clr.addEventListener("click",function(){if(busy)return;mark(null);face.textConte
   <div class="blk" data-t="Gintō — fundamentos">
     <p class="ref">§ 13 · Quincys</p>
     <h3 class="bt">Gintō — fundamentos e domínio <span class="badge b-def">Definido</span></h3>
-<p>Tubos de prata reutilizáveis armazenam energia condensada <b>separadamente da reserva pessoal</b>. Carregamento interno por Ação Principal: 10 + 2MC. Carregamento ambiental por minuto: (5 + MC) × M, com bônus Echt. O carregamento parcial e compartilhado é permitido. Não se substitui a quantidade mínima de tubos por um único tubo maior.</p><div class="scroll"><table><thead><tr><th>Grau do tubo</th><th>Capacidade</th></tr></thead><tbody><tr><td><b>I</b></td><td>25</td></tr><tr><td><b>II</b></td><td>50</td></tr><tr><td><b>III</b></td><td>100</td></tr><tr><td><b>IV</b></td><td>200</td></tr><tr><td><b>V</b></td><td>400</td></tr></tbody></table></div><p><b>Execução:</b> 1d20 + MC; o acerto à distância é separado: 1d20 + Mod. Foco. A CD resistida de efeitos restritivos é 10 + MC, com novo teste ao fim do turno do alvo, salvo exceção. Poder e complexidade são independentes. As técnicas são aprendidas por instrutor, registro, família, instituição ou estudo independente, sem desbloqueio automático por nível.</p><div class="scroll"><table><thead><tr><th>Complexidade</th><th>CD anterior</th><th>CD proposta</th><th>Controle mínimo proposto</th></tr></thead><tbody><tr><td><b>I</b></td><td>8</td><td>10</td><td>10</td></tr><tr><td><b>II</b></td><td>12</td><td>20</td><td>35</td></tr><tr><td><b>III</b></td><td>16</td><td>35</td><td>75</td></tr><tr><td><b>IV</b></td><td>20</td><td>55</td><td>150</td></tr><tr><td><b>V</b></td><td>25</td><td>80</td><td>250</td></tr></tbody></table></div><p><span class="badge b-prop">Proposta</span> As CDs novas e os requisitos mínimos não foram confirmados separadamente.</p><div class="tool" style="margin-top:.6rem"><h4>Calculadora de Gintō</h4><p class="sub">Concentração (CC), conjuração simultânea (CCS) e carregamento de tubos a partir do Controle.</p><div class="fields"><label for="qGiCP">Controle permanente<input id="qGiCP" type="number" min="1" max="300" value="100" inputmode="numeric"></label><label for="qGiMC">Mod. Controle (MC)<input id="qGiMC" type="number" min="-10" max="58" value="18" inputmode="numeric"></label><label for="qGiM">Ambiente (M)<select id="qGiM"><option value="0">0 (indisponível)</option><option value="0.5">0,5</option><option value="0.75">0,75</option><option value="1" selected>1</option><option value="1.25">1,25</option><option value="1.5">1,5</option><option value="2">2</option></select></label></div><div class="out"><div class="stat"><small>CC</small><strong id="qGiCC">0</strong><em>concentração</em></div><div class="stat"><small>CCS</small><strong id="qGiCS">0</strong><em>conjuração simultânea</em></div><div class="stat"><small>Carga interna</small><strong id="qGiI">0</strong><em>Ação Principal</em></div><div class="stat"><small>Carga ambiental</small><strong id="qGiA">0</strong><em>por minuto, sem bônus Echt</em></div><div class="stat"><small>CD de efeito restritivo</small><strong id="qGiD">0</strong><em>10 + MC</em></div></div></div><h4 class="st" data-sub="graus I a V">Domínio</h4><div class="scroll"><table><thead><tr><th>Domínio</th><th>Benefício</th></tr></thead><tbody><tr><td><b>I</b></td><td>Aprendizado</td></tr><tr><td><b>II</b></td><td>+2 execução</td></tr><tr><td><b>III</b></td><td>−10% energia</td></tr><tr><td><b>IV</b></td><td>Aprimoramento individual</td></tr><tr><td><b>V</b></td><td>Segundo aprimoramento; +5 execução total</td></tr></tbody></table></div><p><span class="badge b-prop">Proposta</span> Tetos de maestria: dano +25%, integridade +30%, alcance +25%, área +20%, duração +2 turnos, CD +4, custo −20% e suporte +20%, nunca todos ao mesmo tempo. PD por grau: 0/100/250/500/1000, multiplicados pela complexidade (1/1,25/1,5/1,75/2). Recompensas de PD: 5 treino, 10 missão, 15 combate, 25 instrutor, 50 aplicação nova, 75 desafio e 100 compreensão extraordinária; vale só a maior, sem repetição trivial. <span class="badge b-todo">Pendente</span> Os valores de PD seguem pendentes.</p><h4 class="st" data-sub="margem de falha">Falhas de execução</h4><div class="scroll"><table><thead><tr><th>Margem</th><th>Energia perdida</th><th>Consequência</th></tr></thead><tbody><tr><td><b>1–4</b></td><td>25%</td><td>Dissipação parcial</td></tr><tr><td><b>5–9</b></td><td>50%</td><td>Instabilidade</td></tr><tr><td><b>10–14</b></td><td>75%</td><td>Colapso</td></tr><tr><td><b>15–19</b></td><td>100%</td><td>Colapso completo</td></tr><tr><td><b>20+</b></td><td>100%</td><td>Refluxo: −3 execução por 2 turnos, não acumulável</td></tr></tbody></table></div><h4 class="st" data-sub="combinar técnicas">Conjuração simultânea</h4><div class="scroll"><table><thead><tr><th>Controle permanente</th><th>CCS</th></tr></thead><tbody><tr><td><b>1–49</b></td><td>1</td></tr><tr><td><b>50–99</b></td><td>2</td></tr><tr><td><b>100–149</b></td><td>3</td></tr><tr><td><b>150–199</b></td><td>4</td></tr><tr><td><b>200–249</b></td><td>5</td></tr><tr><td><b>250–299</b></td><td>6</td></tr><tr><td><b>300</b></td><td>7</td></tr></tbody></table></div><p>O peso é igual à complexidade (I a V); o domínio V reduz o peso em 1 (mínimo 1). Para combinar, todas as técnicas exigem domínio III, usam Ação Principal e respeitam soma ≤ CCS, com no máximo três técnicas diferentes. Uma técnica isolada ignora a CCS. Duas técnicas: −3 de execução e +10% de consumo em cada uma. Três: −6 e +20%. Testes, energia, tubos e falhas são separados; respeita-se a CC e não se combinam dois Gintō de poder V.</p>
+<p>Tubos de prata reutilizáveis armazenam energia condensada <b>separadamente da reserva pessoal</b>. Carregamento interno por Ação Principal: 10 + 2MC. Carregamento ambiental por minuto: (5 + MC) × M, com bônus Echt. O carregamento parcial e compartilhado é permitido. Não se substitui a quantidade mínima de tubos por um único tubo maior.</p><div class="scroll"><table><thead><tr><th>Grau do tubo</th><th>Capacidade</th></tr></thead><tbody><tr><td><b>I</b></td><td>25</td></tr><tr><td><b>II</b></td><td>50</td></tr><tr><td><b>III</b></td><td>100</td></tr><tr><td><b>IV</b></td><td>200</td></tr><tr><td><b>V</b></td><td>400</td></tr></tbody></table></div><p><b>Execução:</b> 1d20 + MC; o acerto à distância é separado: 1d20 + Mod. Foco. A CD resistida de efeitos restritivos é 10 + MC, com novo teste ao fim do turno do alvo, salvo exceção. Poder e complexidade são independentes. As técnicas são aprendidas por instrutor, registro, família, instituição ou estudo independente, sem desbloqueio automático por nível.</p><div class="scroll"><table><thead><tr><th>Complexidade</th><th>CD anterior</th><th>CD proposta</th><th>Controle mínimo proposto</th></tr></thead><tbody><tr><td><b>I</b></td><td>8</td><td>10</td><td>10</td></tr><tr><td><b>II</b></td><td>12</td><td>20</td><td>35</td></tr><tr><td><b>III</b></td><td>16</td><td>35</td><td>75</td></tr><tr><td><b>IV</b></td><td>20</td><td>55</td><td>150</td></tr><tr><td><b>V</b></td><td>25</td><td>80</td><td>250</td></tr></tbody></table></div><p><span class="badge b-prop">Proposta</span> As CDs novas e os requisitos mínimos não foram confirmados separadamente.</p><div class="tool" style="margin-top:.6rem"><h4>Calculadora de Gintō</h4><p class="sub">Concentração (CC), conjuração simultânea (CCS) e carregamento de tubos a partir do Controle.</p><div class="fields"><label for="qGiCP">Controle permanente<input id="qGiCP" type="number" min="1" max="300" value="100" inputmode="numeric"></label><label for="qGiMC">Mod. Controle (MC)<input id="qGiMC" type="number" min="-10" max="58" value="18" inputmode="numeric"></label><label for="qGiM">Ambiente (M)<select id="qGiM"><option value="0">0 (indisponível)</option><option value="0.5">0,5</option><option value="0.75">0,75</option><option value="1" selected>1</option><option value="1.25">1,25</option><option value="1.5">1,5</option><option value="2">2</option></select></label></div><div class="out"><div class="stat"><small>CC</small><strong id="qGiCC">0</strong><em>concentração</em></div><div class="stat"><small>CCS</small><strong id="qGiCS">0</strong><em>conjuração simultânea</em></div><div class="stat"><small>Carga interna</small><strong id="qGiI">0</strong><em>Ação Principal</em></div><div class="stat"><small>Carga ambiental</small><strong id="qGiA">0</strong><em>por minuto, sem bônus Echt</em></div><div class="stat"><small>CD de efeito restritivo</small><strong id="qGiD">0</strong><em>10 + MC</em></div></div></div><h4 class="st" data-sub="graus I a V">Domínio</h4><div class="scroll"><table><thead><tr><th>Domínio</th><th>Benefício</th></tr></thead><tbody><tr><td><b>I</b></td><td>Aprendizado</td></tr><tr><td><b>II</b></td><td>+2 execução</td></tr><tr><td><b>III</b></td><td>−10% energia</td></tr><tr><td><b>IV</b></td><td>Aprimoramento individual</td></tr><tr><td><b>V</b></td><td>Segundo aprimoramento; +5 execução total</td></tr></tbody></table></div><p><span class="badge b-prop">Proposta</span> Tetos de maestria: dano +25%, integridade +30%, alcance +25%, área +20%, duração +2 turnos, CD +4, custo −20% e suporte +20%, nunca todos ao mesmo tempo. PD por grau: 0/100/250/500/1000, multiplicados pela complexidade (1/1,25/1,5/1,75/2). Recompensas de PD: 5 treino, 10 missão, 15 combate, 25 instrutor, 50 aplicação nova, 75 desafio e 100 compreensão extraordinária; vale só a maior, sem repetição trivial. <span class="badge b-todo">Pendente</span> Os valores de PD seguem pendentes.</p><h4 class="st" data-sub="margem de falha">Falhas de execução</h4><div class="scroll"><table><thead><tr><th>Margem</th><th>Energia perdida</th><th>Consequência</th></tr></thead><tbody><tr><td><b>1–4</b></td><td>25%</td><td>Dissipação parcial</td></tr><tr><td><b>5–9</b></td><td>50%</td><td>Instabilidade</td></tr><tr><td><b>10–14</b></td><td>75%</td><td>Colapso</td></tr><tr><td><b>15–19</b></td><td>100%</td><td>Colapso completo</td></tr><tr><td><b>20+</b></td><td>100%</td><td>Refluxo: −3 execução por 2 turnos, não acumulável</td></tr></tbody></table></div><h4 class="st" data-sub="combinar técnicas">Conjuração simultânea</h4><div class="scroll"><table><thead><tr><th>Controle permanente</th><th>CCS</th></tr></thead><tbody><tr><td><b>1–49</b></td><td>1</td></tr><tr><td><b>50–99</b></td><td>2</td></tr><tr><td><b>100–149</b></td><td>3</td></tr><tr><td><b>150–199</b></td><td>4</td></tr><tr><td><b>200–249</b></td><td>5</td></tr><tr><td><b>250–299</b></td><td>6</td></tr><tr><td><b>300</b></td><td>7</td></tr></tbody></table></div><p>O peso de CCS segue a escala universal por complexidade: I e II = 1, III = 2, IV = 3, V = 4. O domínio V reduz em 1 o peso de ativação daquela técnica, com mínimo de 1. Mesmo uma técnica isolada precisa caber na CCS. Para combinar, todas as técnicas exigem domínio III, usam Ação Principal e respeitam a soma dos pesos, com no máximo três técnicas diferentes. Duas técnicas: −3 de execução e +10% de consumo em cada uma. Três: −6 e +20%. Testes, energia, tubos e falhas são separados; respeita-se a CC e não se combinam dois Gintō de poder V.</p>
   </div>
   <div class="blk" data-t="Catálogo de 100 Gintō">
     <p class="ref">§ 14 · Quincys</p>
@@ -1979,8 +2105,8 @@ busy=true;btn.disabled=true;face.classList.add("spin");var k=0,t=setInterval(fun
 /* Vollständig */
 var VOL=[[25,9,5,10],[22,8,8,13],[20,7,12,17],[17,6,16,21],[15,5,20,25]];
 on(["qVolG","qVolE","qVolT"],function(){var v=VOL[parseInt($("qVolG").value,10)]||VOL[2],E=Math.max(0,nv("qVolE")),t=Math.min(5,Math.max(0,Math.floor(nv("qVolT"))));
-$("qVolA").textContent=f(Math.max(1,E*v[0]/100));$("qVolS").textContent=f(Math.max(1,E*v[1]/100));
-$("qVolX").textContent=t?f(Math.max(1,E*2*t/100)):"0";$("qVolXp").textContent=t?"turno adicional "+t+" · −"+t+" em testes":"sem sobrecarga";
+$("qVolA").textContent=f(Math.max(5,Math.ceil(E*v[0]/100)));$("qVolS").textContent=f(Math.max(5,Math.ceil(E*v[1]/100)));
+$("qVolX").textContent=t?f(Math.ceil(E*2*t/100)):"0";$("qVolXp").textContent=t?"turno adicional "+t+" · −"+t+" em testes":"sem sobrecarga";
 $("qVolD").textContent=v[2]+" / "+v[3]});
 /* Sklaverei */
 var SK=[[.2,"10+MC",10,1,0],[.35,"20+MC",20,1,0],[.5,"30+2MC",30,2,0],[.65,"40+2MC",40,2,0],[.8,"50+3MC",50,3,0]];
@@ -2764,7 +2890,10 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
     ["V","Maestria","Variações e execução sem encantamento, com proficiência suficiente."]
   ], [0]);
   chips("shkAff", ["Vento", "Eletricidade", "Fogo", "Gelo", "Água", "Terra", "Luz", "Sombra", "Vibração", "Energia pura"]);
-  table("shkTable", ["Estágio", "Nome", "Bônus provisório"], [["I","Incompleto","5%"],["II","Estável","10%"],["III","Completo","15%"],["IV","Aperfeiçoado","20%"],["V","Personalizado","25%"]], [0, 2]);
+  table("shkTable", ["Grau", "Domínio", "Bônus contextual", "Ativação", "Manutenção por turno", "CCS exigida"], [
+    ["I","Incompleto","5%","10%","6%","1"], ["II","Estável","10%","10%","5%","1"], ["III","Completo","15%","9%","5%","2"],
+    ["IV","Aperfeiçoado","20%","8%","4%","3"], ["V","Personalizado","25%","8%","3%","3"]
+  ]);
 
   /* ---- calculators ---- */
   function updMod() { var a = clamp($("modIn").value, 1, 450); $("modOut").textContent = sgn(mod(a)); }
@@ -2772,17 +2901,6 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
 
   function updRei() { var a = clamp($("espIn").value, 1, 450), l = clamp($("reiLv").value, 1, 100); $("reiOut").textContent = fmt(50 + a * 5 + l * 5); $("reiMod").textContent = sgn(mod(a)); }
   $("espIn").addEventListener("input", updRei); $("reiLv").addEventListener("input", updRei); updRei();
-
-  /* Harmoniza transformações antigas com o teto universal de 30%. */
-  Array.prototype.forEach.call(document.querySelectorAll("#p-shinigamis li,#p-fullbringers td"), function (el) {
-    el.innerHTML = el.innerHTML.replace("15/20/25/30/35%", "10/15/20/25/30%").replace(">35%<", ">30%<");
-  });
-  Array.prototype.forEach.call(document.querySelectorAll("#p-quincys tr"), function (tr) {
-    var cells=tr.cells;if(!cells||!cells.length)return;
-    var k=cells[0].textContent.trim();
-    if(k==="Foco/Espírito/Velocidade")[1,2,3,4,5].forEach(function(v,i){if(cells[i+1])cells[i+1].textContent=(v*5)+"%"});
-    if(k==="Controle")[10,15,20,25,30].forEach(function(v,i){if(cells[i+1])cells[i+1].textContent=v+"%"});
-  });
 
   /* ---- criação: atributos e HP iniciais ---- */
   var ORIGIN_ATTRS = ["Força", "Destreza", "Foco", "Espírito", "Inteligência", "Resistência", "Velocidade", "Controle", "Vontade"];
@@ -2893,21 +3011,31 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
   table("parTable", ["Shinigami", "Arrancar"], [["Forma selada", "Forma selada"], ["Shikai", "Primeira Ressurreição"], ["Bankai", "Segunda Etapa"]]);
   var hollow = window.SHHollow;
   table("hAbTable", ["Técnica"].concat(hollow.perfis), hollow.tecnicas.map(function (t) {
-    return [t.nome].concat(t.acesso.map(function (g) { return g ? (t.niveis.length === 1 ? "Sim" : ["", "I", "II", "III"][g]) : "—"; }));
+    return [t.nome].concat(t.acesso.map(function (g) { return hollow.graus[g] || "—"; }));
   }));
   $("hollowTecnicas").innerHTML = hollow.tecnicas.map(function (t) {
     return '<article class="card" data-hol-tec="' + t.id + '"><span class="tag">' + esc(t.tipo + " · " + t.acao) + '</span><h4>' +
-      esc(t.nome) + "</h4><p>" + esc(t.efeito) + "</p><p>" + esc(t.regra) + '</p><ul class="plain">' +
+      esc(t.nome) + "</h4><p>" + esc(t.efeito) + "</p><p>" + esc(t.regra) + "</p>" +
+      (t.ceroMin ? "<p><b>Aprendizado:</b> Cero fundamental de grau " + hollow.graus[t.ceroMin] + " ou superior.</p>" : "") +
+      '<div class="scroll"><table><thead><tr><th>Grau</th><th>Custo</th><th>CC e CCS</th><th>Parâmetros</th></tr></thead><tbody>' +
       t.niveis.map(function (n, i) {
-        return "<li><b>" + esc(hollow.nomeGrau(t, i + 1)) + "</b> · " + esc(n.join(" · ")) + "</li>";
-      }).join("") + "</ul></article>";
+        return "<tr><th>" + hollow.graus[i + 1] + "</th>" + n.map(function (valor) { return "<td>" + esc(valor) + "</td>"; }).join("") + "</tr>";
+      }).join("") + "</tbody></table></div></article>";
   }).join("");
+  ["ress", "seg"].forEach(function (chave) {
+    var grausForma = hollow.graus.slice(1);
+    var porGrau = grausForma.map(function (g) { return hollow.valoresForma(chave, g); });
+    var linhas = porGrau[0].map(function (r, i) {
+      return [r[0]].concat(porGrau.map(function (coluna) { return coluna[i][1]; }));
+    });
+    table(chave + "Graus", ["Benefício"].concat(grausForma), linhas);
+  });
   $("soulCats").innerHTML = ["Almas humanas comuns", "Humanos espiritualmente despertos, sem serem Quincy ou Fullbringer", "Almas de Shinigamis", "Almas de Quincys", "Almas de Fullbringers", "Almas de Hollows"].map(function (t, i) { return '<span class="chip"><b>' + (i + 1) + "</b>" + esc(t) + "</span>"; }).join("");
   table("racialTable", ["Categoria", "Escopo a desenvolver"], [
-    ["Quincy", "Página Quincys completa em entradas (17 capítulos raciais, 100 Gintō, 150 anomalias), mas como versão de trabalho: CDs, PD, estágios de Schrift, reativação do Vollständig e equivalência de projéteis seguem pendentes."],
+    ["Quincy", "Página Quincys completa em entradas (17 capítulos raciais, 100 Gintō, 150 anomalias), mas como versão de trabalho: CDs, PD, estágios de Schrift, equivalência de projéteis segue pendente."],
     ["Fullbringer", "Funcionamento do Fullbring, desenvolvimento e progressão."],
     ["Vaizard", "Proposta escrita na página Shinigamis; custos, CDs e balanceamento pendentes."],
-    ["Arrancar", "Habilidades por estágio, regras de Negación e domínio da Ressurreição e da Segunda Etapa (progressão já proposta)."],
+    ["Arrancar", "Testar em campanha os custos, benefícios e durações das duas liberações da Ressurreição."],
     ["Hollow", "Catálogo e custos das melhorias por XP de Vasto Lorde."]
   ]);
 
@@ -2965,7 +3093,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
     "Testar em campanha a fórmula balanceada de pressão espiritual.",
     "Validar em campanha os valores definidos de descanso e meditação.",
     "Definir como Controle afeta precisão, eficiência e custo de técnicas.",
-    "Definir requisitos narrativos e mecânicos para Shikai e Bankai.",
+    "Testar em campanha a Shikai sem custo de forma e os custos de ativação e sustentação da Bankai.",
     "Definir custos e catálogo das melhorias raciais de Vasto Lorde (XP Hollow).",
     "Definir os multiplicadores M por categoria de alma, o arredondamento do XP Hollow e o percentual do bônus de Ganância.",
     "Aspectos da Morte: confirmar a recarga geral de 2 turnos e quando ela começa; recuperar os efeitos das passivas; balancear custos, durações e acúmulo de bônus; revisar o dano percentual de Destruição e Raiva.",
@@ -2974,7 +3102,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
     "Decidir se bônus semelhantes das características Hollow podem se acumular (a proposta atual diz que não acumulam automaticamente).",
     "Testar em campanha a escala das técnicas raciais Hollow e Arrancar por estágio.",
     "Revisar as 250 características Hollow, incluindo efeitos, custos, CDs, dano, duração e duplicidades, e a característica 250.",
-    "Desenvolver os sistemas de Quincy e Fullbringer e balancear a proposta dos Vaizards.",
+    "Testar a duração prática, a economia de Reiatsu e o impacto dos bônus nas formas de todas as raças.",
     "Confirmar Velocidade na Esquiva e Resistência no Bloqueio.",
     "Definir como perícias, equipamentos e habilidades entram nos testes defensivos.",
     "Definir se o movimento de 5 metros pode ser ampliado e como o valor de ataque e o dano das técnicas são calculados.",
@@ -3012,7 +3140,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
     ["Oito classificações de Zanpakutō", "Aprovado", "d"],
     ["Forma selada não é sorteada", "Definido", "d"],
     ["Poderes da Zanpakutō ocultos até a Shikai", "Definido", "d"],
-    ["Shikai e Bankai dependem de conexão e reconhecimento", "Definido conceitualmente; requisitos mecânicos pendentes", "d"],
+    ["Shikai e Bankai dependem de conexão e reconhecimento", "Progressão narrativa; tabelas de domínio e custos disponíveis", "d"],
     ["Evolução Hollow até Vasto Lorde", "Definido; requisitos de XP Hollow já fechados", "d"],
     ["Aspecto da Morte sorteado com 1d10 na criação, permanente, mantido no Arrancar", "Definido", "d"],
     ["Bônus fixos, passivas e habilidades dos dez Aspectos", "Primeira versão recuperada; passivas, recarga e balanceamento pendentes", "p"],
@@ -3519,9 +3647,9 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
 })();
 </script>
 <script src="gavetas.js?v=3"></script>
-<script src="catalogos.js?v=6"></script>
-<script src="raciais.js?v=3"></script>
-<script src="fichas.js?v=11"></script>
-<script type="module" src="nuvem.js?v=5"></script>
+<script src="catalogos.js?v=8"></script>
+<script src="raciais.js?v=7"></script>
+<script src="fichas.js?v=15"></script>
+<script type="module" src="nuvem.js?v=6"></script>
 </body>
 </html>

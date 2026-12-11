@@ -641,3 +641,8 @@ body[data-page] .page-toc-list a:hover { transform: translateY(-1px); }
 ::selection { background: rgba(var(--acc), .35); color: #fff; }
 html { scrollbar-color: color-mix(in srgb, var(--blood) 40%, #1a1722) #07060a; scrollbar-width: thin; }
 @media (max-width: 600px) { .lead, p.lead.hero { font-size: 1.08rem; line-height: 1.55; hyphens: manual; } }
+
+/* Cada regra de técnica Hollow tem cinco linhas de parâmetros. */
+#hollowTecnicas { grid-template-columns: minmax(0,1fr); }
+#hollowTecnicas > .card { min-width: 0; }
+#hollowTecnicas .scroll { margin-top: .8rem; }

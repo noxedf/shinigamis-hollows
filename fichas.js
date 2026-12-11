@@ -28,6 +28,7 @@
   ];
   var ATTR_NAME = {};
   ATTRS.forEach(function (a) { ATTR_NAME[a[0]] = a[1]; });
+  var OPCOES_ATRIBUTOS = [""].concat(ATTRS.map(function (a) { return a[1]; }));
 
   var COMBATE = [   /* [rótulo, atributo, dica] */
     ["Ataque técnico", "des", "Espada de forma técnica"],
@@ -77,19 +78,19 @@
     /* Shinigami */
     shin:    { t: "Shinigami", f: [T("divisao", "Divisão"), T("espec", "Especialização"), T("variacao", "Variação")] },
     zan:     { t: "Zanpakutō", f: [T("nome", "Nome", "Desconhecido"), T("selada", "Forma Selada"), T("espirito", "Espírito da Zanpakutō"), T("mundo", "Mundo Interior"), T("pers", "Personalidade do Espírito"), N("vinculo", "Vínculo com a Zanpakutō", 100)] },
-    shikai:  { t: "Shikai", f: [S("desbl", "Desbloqueada", NS), S("classe", "Classificação da Zanpakutō", CLASSES_ZAN), S("sec", "Classificação secundária", CLASSES_ZAN), S("grau", "Domínio", GRAUS), T("comando", "Comando de Liberação"), T("forma", "Forma Liberada"), L("hab", "Habilidades")] },
-    bankai:  { t: "Bankai", f: [S("desbl", "Desbloqueada", NS), S("classe", "Classificação", ["", "Amplificação", "Expansão", "Transformação", "Especialização", "Manifestação", "Territorial", "Condicional", "Híbrida"]), S("grau", "Domínio", GRAUS), T("nome", "Nome"), T("manif", "Manifestação"), L("hab", "Habilidades")] },
-    vaiz:    { t: "Vaizard", f: [S("desbl", "Desbloqueado", NS), T("mascara", "Máscara Hollow"), T("dominio", "Domínio da Máscara"), L("hab", "Habilidades")] },
+    shikai:  { t: "Shikai", f: [S("desbl", "Desbloqueada", NS), S("classe", "Classificação da Zanpakutō", CLASSES_ZAN), S("sec", "Classificação secundária", CLASSES_ZAN), S("grau", "Domínio", GRAUS.slice(1)), S("atrib1", "Primeiro atributo da Zanpakutō", OPCOES_ATRIBUTOS), S("atrib2", "Segundo atributo da Zanpakutō", OPCOES_ATRIBUTOS), T("comando", "Comando de Liberação"), T("forma", "Forma Liberada"), L("hab", "Habilidades")] },
+    bankai:  { t: "Bankai", f: [S("desbl", "Desbloqueada", NS), S("classe", "Classificação", ["", "Amplificação", "Expansão", "Transformação", "Especialização", "Manifestação", "Territorial", "Condicional", "Híbrida"]), S("grau", "Domínio", GRAUS.slice(1)), T("nome", "Nome"), T("manif", "Manifestação"), L("hab", "Habilidades")] },
+    vaiz:    { t: "Vaizard", f: [S("desbl", "Desbloqueado", NS), T("mascara", "Máscara Hollow"), S("grau", "Domínio da máscara", GRAUS.slice(1)), S("atrib1", "Primeiro atributo da máscara", OPCOES_ATRIBUTOS), S("atrib2", "Segundo atributo da máscara", OPCOES_ATRIBUTOS), T("dominio", "Notas de domínio"), L("hab", "Habilidades")] },
 
-    shunk:   { t: "Shunkō", f: [S("grau", "Estágio de domínio", GRAUS), L("notas", "Manifestação individual")] },
+    shunk:   { t: "Shunkō", f: [S("grau", "Estágio de domínio", GRAUS), S("atrib1", "Primeiro atributo do Shunkō", OPCOES_ATRIBUTOS), S("atrib2", "Segundo atributo do Shunkō", OPCOES_ATRIBUTOS), L("notas", "Manifestação individual")] },
 
     /* Hollow / Arrancar */
     hol:     { t: "Hollow", f: [S("variacao", "Variação", ["Hollow", "Arrancar"]), S("estagio", "Estágio Evolutivo", ESTAGIOS_HOLLOW), S("aspecto", "Aspecto da Morte", ASP_NOMES, ""), T("mascara", "Aparência da Máscara")] },
     carac:   { t: "Características raciais", f: [T("c1", "Característica I"), T("c2", "Característica II")] },
     arr:     { t: "Arrancar", f: [S("classif", "Classificação", ["", "Menoscar", "Adjuchcar", "Vastocar"], ""), T("fragmento", "Fragmento da Máscara"), T("buraco", "Localização do Buraco Hollow")] },
     arrzan:  { t: "Zanpakutō", f: [T("nome", "Nome"), T("selada", "Forma Selada")] },
-    ress:    { t: "Ressurreição", f: [T("nome", "Nome"), T("comando", "Comando de Liberação"), T("manif", "Manifestação"), L("hab", "Habilidades"), T("dominio", "Domínio")] },
-    seg:     { t: "Segunda Etapa", f: [S("desbl", "Desbloqueada", NS), T("manif", "Manifestação"), L("hab", "Habilidades")] },
+    ress:    { t: "Ressurreição", f: [T("nome", "Nome"), T("comando", "Comando de Liberação"), S("grau", "Grau de domínio", GRAUS, "I"), S("atrib1", "Primeiro atributo amplificado", OPCOES_ATRIBUTOS), S("atrib2", "Segundo atributo amplificado", OPCOES_ATRIBUTOS), T("manif", "Manifestação"), L("hab", "Habilidades"), T("dominio", "Notas de domínio")] },
+    seg:     { t: "Segunda Etapa", f: [S("desbl", "Desbloqueada", NS), S("grau", "Grau de domínio", GRAUS, "I"), T("manif", "Manifestação"), L("hab", "Habilidades")] },
 
     /* Quincy */
     qn:      { t: "Quincy", f: [S("linh", "Linhagem", ["", "Echt", "Gemischt"], ""), S("nat", "Natureza", ["", "Ordinário", "Anômalo"], ""), S("especial", "Especialização natural", ["", "Armamentos", "Gintō", "Blut", "Hirenkyaku", "Reishi", "Ransōtengai", "Controle espiritual"]), T("classif", "Classificação"), T("cruz", "Cruz Quincy")] },
@@ -108,8 +109,8 @@
 
     /* Fullbringer */
     fbr:     { t: "Fullbringer", f: [T("objeto", "Objeto de Afinidade"), T("vinculo", "Vínculo Emocional")] },
-    fb:      { t: "Fullbring", f: [T("nome", "Nome"), S("cat", "Categoria", ["", "Objeto", "Revestimento", "Especial"], ""), S("estagio", "Afinidade anímica", AFINIDADES, AFINIDADES[2]), S("dominio", "Manipulação da alma da matéria", GRAUS.slice(1), "I"), T("manif", "Manifestação"), L("prop", "Propriedades"), L("limit", "Limitações")] },
-    fbc:     { t: "Fullbring Completo e Twin Soul", f: [T("manif", "Manifestação"), L("hab", "Habilidades individuais"), S("twin", "Domínio da Twin Soul", ["", "Incompleta", "Desperta", "Dominada", "Aperfeiçoada", "Perfeita"]), S("atrib1", "Primeiro atributo da Twin Soul", [""].concat(ATTRS.map(function (a) { return a[1]; }))), S("atrib2", "Segundo atributo da Twin Soul", [""].concat(ATTRS.map(function (a) { return a[1]; })))] }
+    fb:      { t: "Fullbring", f: [T("nome", "Nome"), S("cat", "Categoria", ["", "Objeto", "Revestimento", "Especial"], ""), S("estagio", "Afinidade anímica", AFINIDADES, AFINIDADES[2]), S("dominio", "Manipulação da alma da matéria", GRAUS.slice(1), "I"), S("bringer", "Grau de execução do Bringer Light", GRAUS), T("manif", "Manifestação"), L("prop", "Propriedades"), L("limit", "Limitações")] },
+    fbc:     { t: "Fullbring Completo e Twin Soul", f: [T("manif", "Manifestação"), L("hab", "Habilidades individuais"), N("amplificacao", "Amplificação do Fullbring Completo (%)", 15), S("twin", "Domínio da Twin Soul", ["Incompleta", "Desperta", "Dominada", "Aperfeiçoada", "Perfeita"]), S("atrib1", "Primeiro atributo amplificado", OPCOES_ATRIBUTOS), S("atrib2", "Segundo atributo amplificado", OPCOES_ATRIBUTOS)] }
   };
 
   /* listas (➤ item): [chave, título, tem quantidade?] */
@@ -131,7 +132,7 @@
     shinRac: "Fundamentos dos Shinigamis", holConsumo: "Consumo de almas",
     fbTrans: "Transferência Anímica", fbUso: "Resolução das técnicas Fullbring"
   };
-  var REGRAS_BLOCO = { shikai: "liberacao", fbc: "fbProg", hol: "" };
+  var REGRAS_BLOCO = { fb: "fbProg", hol: "" };
   /* listas de texto livre que o catálogo substituiu: só aparecem se ainda tiverem linhas antigas */
   var LEGADO = { hado: "hadou", bakudo: "bakudo", kaido: "kaido", gi: "ginTec" };
   var KIDO_CATS = ["hado", "bakudo", "kaido"];
@@ -187,6 +188,7 @@
       id: uid(), nome: "Novo personagem", raca: "Shinigami", nivel: 1, xp: 0, xpHollow: 0, retrato: "", ptsIni: origin.sum, dinheiro: 0,
       attrs: at,
       res: { hp: { a: origin.hp, m: origin.hp }, rei: { a: 55 + origin.values.esp * 5, m: null }, con: { a: 0, m: 0 } },
+      reiBaseForma: null,
       prof: { zanjutsu: 0, hakuda: 0, hoho: 0, kido: 0 },
       d: d, l: l, cat: novoCat(), catArquivo: { tr: [], an: [] },
       evolCarac: [{ i: 0, n: "" }, { i: 0, n: "" }, { i: 0, n: "" }], imgs: [], notas: "", criado: Date.now(), atualizado: Date.now()
@@ -215,6 +217,9 @@
       var s = (src.res && src.res[r[0]]) || {};
       f.res[r[0]] = { a: clamp(s.a, 0, 1e9), m: r[0] === "rei" ? ((s.m !== null && s.m !== undefined && s.m !== "") ? clamp(s.m, 0, 1e9) : null) : clamp(s.m, 0, 1e9) };
     });
+    if (src.reiBaseForma !== undefined && src.reiBaseForma !== null && src.reiBaseForma !== "") {
+      f.reiBaseForma = clamp(src.reiBaseForma, 0, 1e9);
+    }
     if (!src.res || !src.res.rei) f.res.rei.a = 50 + f.attrs.esp.b * 5 + f.nivel * 5;
     PROFS.forEach(function (p) { f.prof[p[0]] = clamp(src.prof && src.prof[p[0]], 0, 1e7); });
     Object.keys(BLOCOS).forEach(function (b) {
@@ -259,6 +264,7 @@
         seen[i] = 1;
         var item = { i: i, n: str(r.n, 300) };
         if (k === "tr") item.treino = clamp(r.treino, 0, 6);
+        if (k === "holTec") item.grau = clamp(r.grau, 0, 5);
         copiarImagem(item, r);
         var excedeu = (k === "tr" || k === "an") && f.cat[k].length >= 3;
         var raridade = k === "an" && i >= 106 && f.cat.an.some(function (a) { return a.i >= 106; });
@@ -333,6 +339,15 @@
   /* leva os dados dos campos repetidos antigos para o campo único */
   function migrar(f, src) {
     var d = src.d || {}, l = src.l || {}, ident = d.ident || {};
+    var dominioAntigo = str((d.ress || {}).dominio, 160).trim().toUpperCase().replace(/^GRAU\s+/, "");
+    if (!(d.ress || {}).grau && GRAUS.indexOf(dominioAntigo) > 0) f.d.ress.grau = dominioAntigo;
+    var mascara = d.vaiz || {};
+    var grauMascara = str(mascara.dominio, 160).trim().toUpperCase().replace(/^GRAU\s+/, "");
+    if (!mascara.grau && GRAUS.indexOf(grauMascara) > 0) f.d.vaiz.grau = grauMascara;
+    if (GRAUS.indexOf(f.d.fb.bringer) > GRAUS.indexOf(f.d.fb.dominio)) f.d.fb.bringer = "";
+    ["ress", "shikai", "vaiz", "shunk", "fbc"].forEach(function (k) {
+      if (f.d[k].atrib1 === f.d[k].atrib2) f.d[k].atrib2 = "";
+    });
     var antecedentes = str(ident.origem, 160).trim(), despertar = str((d.fbr || {}).origem, 160).trim();
     var partesHistoria = [f.d.historia.historia];
     if (antecedentes) partesHistoria.push("Antecedentes\n" + antecedentes);
@@ -678,7 +693,7 @@
           '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="aspecto" id="fxAspDado">Sortear Aspecto · 1d10</button></div>' +
           '<div id="fxAsp" class="fx-asp" aria-live="polite"></div><p class="fx-hint">O Aspecto é permanente, inclusive após virar Arrancar. O XP Hollow é separado do XP Espiritual.</p>');
       }
-      else h += blocoHtml(s, f);
+      else h += blocoHtml(s, f, s === "fbc" && window.SHRacial ? SHRacial.guia("fbIndividual", "Regras do Fullbring individual") : "");
     });
     var link = RACA_LINK[f.raca];
     return h + '<p class="fx-hint"><a href="' + link[0] + '">Abrir a página ' + esc(link[1]) + "</a> para consultar regras e catálogos.</p>" +
@@ -733,6 +748,10 @@
 
       '<section class="fx-sec"><h4 class="st">Recursos</h4><div class="fx-res">' + RECURSOS.map(function (r) { return meter(f, r); }).join("") + "</div>" +
       '<div class="fx-grid" style="margin-top:12px">' + inpN("dinheiro", f.dinheiro, "💴 Dinheiro", 0, 1000000000000) + '<div class="fx-box"><span>CCS máxima</span><b id="fxCcs">—</b><small>derivada do Controle permanente</small></div></div>' +
+      '<div class="fx-grid fx-subgrid"><label class="fx-f"><span>Reiatsu máxima antes da liberação</span>' +
+      '<input id="fxReiBaseForma" type="number" inputmode="numeric" data-b="reiBaseForma" data-t="nopt" data-min="0" data-max="1000000000" min="0" max="1000000000" value="' +
+      (f.reiBaseForma === null ? "" : f.reiBaseForma) + '"></label></div>' +
+      '<p class="fx-hint">O custo das formas usa a reserva sem a amplificação. Informe a reserva anterior se ela já incluía algum efeito. Com o campo vazio, a ficha usa o máximo manual ou calcula a base pelo Espírito permanente.</p>' +
       '<p class="fx-hint">Reiatsu máxima automática = 50 + (Espírito × 5) + (Nível × 5). HP inicial = 2d20 + Resistência; cada nível seguinte concede de 5 a 15 HP. CC e CCS são calculadas pelo Controle permanente; registre no campo de CC apenas o espaço atualmente ocupado.</p></section>' +
 
       '<section class="fx-sec"><h4 class="st">Atributos <span class="badge b-def">Definido</span></h4>' +
@@ -805,7 +824,13 @@
   /* ---------- cálculos ---------- */
   function setT(id, t) { var e = $(id); if (e && e.textContent !== t) e.textContent = t; }
   function pct(a, m) { return m > 0 ? Math.max(0, Math.min(100, a / m * 100)) : 0; }
-  function autoRei(f) { return Math.max(0, 50 + (f.attrs.esp.b + f.attrs.esp.x) * 5 + f.nivel * 5); }
+  function attrEfetivo(f, k) { return Math.min(450, f.attrs[k].b + f.attrs[k].x); }
+  function reiPorEspirito(f, esp) { return Math.max(0, 50 + esp * 5 + f.nivel * 5); }
+  function autoRei(f) { return reiPorEspirito(f, attrEfetivo(f, "esp")); }
+  function reiDaForma(f) {
+    if (f.reiBaseForma !== null) return f.reiBaseForma;
+    return f.res.rei.m === null ? reiPorEspirito(f, f.attrs.esp.b) : f.res.rei.m;
+  }
   function ccMax(control) { return control >= 300 ? 8 : control >= 250 ? 7 : control >= 200 ? 6 : control >= 160 ? 5 : control >= 120 ? 4 : control >= 80 ? 3 : control >= 40 ? 2 : 1; }
   function ccsMax(control) { return control >= 300 ? 7 : control >= 250 ? 6 : control >= 200 ? 5 : control >= 150 ? 4 : control >= 100 ? 3 : control >= 50 ? 2 : 1; }
   function resMax(f, k) { return k === "rei" ? (f.res.rei.m !== null ? f.res.rei.m : autoRei(f)) : k === "con" ? ccMax(f.attrs.con.b) : f.res[k].m; }
@@ -815,13 +840,13 @@
     var f = cur(); if (!f || !$("fxEditor").firstChild) return;
     var cap = attrCap(f.nivel), soma = 0, flags = [];
     ATTRS.forEach(function (a) {
-      var k = a[0], b = f.attrs[k].b, x = f.attrs[k].x, eff = b + x, w = [];
+      var k = a[0], b = f.attrs[k].b, x = f.attrs[k].x, eff = attrEfetivo(f, k), w = [];
       soma += b;
       setT("fx-eff-" + k, fmt(eff)); setT("fx-mod-" + k, sgn(mod(eff)));
       var gb = $("fx-g-" + k); if (gb) gb.style.width = pct(Math.max(0, eff), 300) + "%";
       var mc = $("fx-mod-" + k); if (mc) mc.classList.toggle("neg", mod(eff) < 0);
       if (b > cap) { w.push("Base acima do limite (" + fmt(cap) + ") do nível " + f.nivel + "."); flags.push(a[1] + " acima do limite do nível"); }
-      if (eff > 450) { w.push("Passa do teto temporário de 450."); flags.push(a[1] + " passa de 450"); }
+      if (b + x > 450) w.push("Valor efetivo limitado a 450.");
       var wEl = $("fx-warn-" + k); if (wEl) { wEl.hidden = !w.length; wEl.textContent = w.join(" "); }
       var card = $("fx-card-" + k); if (card) card.classList.toggle("over", w.length > 0);
     });
@@ -854,10 +879,11 @@
     setT("fxHrTxt", fmt(f.res.rei.a) + " / " + fmt(resMax(f, "rei"))); var rb = $("fxHrBar"); if (rb) rb.style.width = pct(f.res.rei.a, resMax(f, "rei")) + "%";
     heroAv(f);
     var rmI = $("fx-rei-m"); if (rmI) rmI.placeholder = "auto (" + fmt(autoRei(f)) + ")";
+    var formaI = $("fxReiBaseForma"); if (formaI) formaI.placeholder = "auto (" + fmt(reiDaForma(f)) + ")";
     setT("fx-con-max", fmt(ccMax(f.attrs.con.b)));
     setT("fxCcs", fmt(ccsMax(f.attrs.con.b)));
 
-    Array.prototype.forEach.call(root.querySelectorAll("[data-cm]"), function (e) { var k = e.getAttribute("data-cm"); e.textContent = sgn(mod(f.attrs[k].b + f.attrs[k].x)); });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-cm]"), function (e) { e.textContent = sgn(mod(attrEfetivo(f, e.dataset.cm))); });
     PROFS.forEach(function (p) {
       var el = $("fx-grau-" + p[0]); if (!el) return;
       var g = grauDe(f.prof[p[0]]), nxt = PROF_GRAUS[g + 1];
@@ -880,12 +906,30 @@
       $("fxAspDado").hidden = !!f.d.hol.aspecto;
     }
     if (window.SHRacial) root.querySelectorAll("[data-resumo-racial]").forEach(function (el) {
-      SHRacial.mostrarResumo(el, el.dataset.resumoRacial, f, { mod: mod, reiMax: resMax(f, "rei"), grau: grauDe });
+      SHRacial.mostrarResumo(el, el.dataset.resumoRacial, f, { mod: mod, reiMax: reiDaForma(f), grau: grauDe, attrEfetivo: attrEfetivo });
     });
+    ["ress", "shikai", "vaiz", "shunk", "fbc"].forEach(function (bloco) {
+      ["atrib1", "atrib2"].forEach(function (chave, i) {
+        var campo = root.querySelector('[data-b="d.' + bloco + '.' + chave + '"]');
+        var outro = f.d[bloco][i === 0 ? "atrib2" : "atrib1"];
+        if (campo) Array.prototype.forEach.call(campo.options, function (opcao) {
+          opcao.disabled = !!outro && opcao.value === outro;
+        });
+      });
+    });
+    var bringer = root.querySelector('[data-b="d.fb.bringer"]');
+    if (bringer) {
+      var tetoBringer = GRAUS.indexOf(f.d.fb.dominio);
+      Array.prototype.forEach.call(bringer.options, function (opcao) {
+        opcao.disabled = GRAUS.indexOf(opcao.value) > tetoBringer;
+        if (!opcao.value) opcao.textContent = "Máximo disponível (" + f.d.fb.dominio + ")";
+      });
+      bringer.value = f.d.fb.bringer;
+    }
     var especialidade = root.querySelector('[data-b="d.qn.especial"]');
     if (especialidade) especialidade.closest("label").hidden = f.d.qn.nat !== "Ordinário";
     var tiposZan = root.querySelector('[data-bloco="shikai"]');
-    if (tiposZan) tiposZan.querySelectorAll('[data-b="d.shikai.classe"], [data-b="d.shikai.sec"], [data-b="d.shikai.grau"]').forEach(function (el) {
+    if (tiposZan) tiposZan.querySelectorAll('select:not([data-b="d.shikai.desbl"])').forEach(function (el) {
       el.closest("label").hidden = f.d.shikai.desbl !== "Sim";
     });
     var fl = $("fxFlags");
@@ -933,7 +977,7 @@
     sec.push(H("PROGRESSÃO") + "\n\n{Nível Espiritual-✨}《" + f.nivel + "/100》\n{XP Espiritual-📈}《" + f.xp + "/" + (f.nivel >= 100 ? "máx." : ni) + "》\n{Pontos de Atributo-🔹}《" + Math.max(0, disp) + "》\n{Limite Permanente}《" + cap + "》");
     sec.push(H("RECURSOS") + "\n\n" + RECURSOS.map(function (r) { var k = r[0]; return "{" + r[1] + "-" + r[2] + "}《" + two(f.res[k].a) + "/" + two(resMax(f, k)) + "》"; }).join("\n") + "\n{Dinheiro-💴}《" + two(f.dinheiro) + "》");
     sec.push(H("ATRIBUTOS") + "\n\n                 Base | Bônus | Mod.\n\n" + ATTRS.map(function (a) {
-      var v = f.attrs[a[0]]; return pad("{" + a[1] + "}", 16) + "《" + two(v.b) + "》|《" + v.x + "》|《" + mod(v.b + v.x) + "》";
+      var v = f.attrs[a[0]]; return pad("{" + a[1] + "}", 16) + "《" + two(v.b) + "》|《" + v.x + "》|《" + mod(attrEfetivo(f, a[0])) + "》";
     }).join("\n"));
     sec.push(H("STATUS ESPIRITUAIS") + "\n\n" + kv("Pressão Espiritual", d.status.pressao) + "\n" + kv("Regeneração Espiritual", d.status.regen));
     sec.push(blk("combate"));
@@ -1017,7 +1061,7 @@
   }
   function rollAttr(k, label) {
     var f = cur(); if (!f) return;
-    var m = mod(f.attrs[k].b + f.attrs[k].x), d = roll(20);
+    var m = mod(attrEfetivo(f, k)), d = roll(20);
     pushLog(label, "1d20 (" + d + ") " + (m >= 0 ? "+ " : "− ") + Math.abs(m) + (d === 20 ? " · 20 natural" : d === 1 ? " · 1 natural" : ""), d + m, d);
   }
   function rollFree() {
@@ -1129,6 +1173,7 @@
     else if (type === "c") v = t.checked;
     else v = t.value;
     setPath(f, p, v); touch(f); save();
+    if (p === "d.fb.dominio" && GRAUS.indexOf(f.d.fb.bringer) > GRAUS.indexOf(v)) f.d.fb.bringer = "";
     if (p === "notas") { t.previousElementSibling.textContent = v + " "; return; }
     if (p === "raca") { save(true); renderEditor(); return; }
     if ((p === "d.qn.nat" || p === "d.hol.variacao") && window.SHCat) {
@@ -1140,6 +1185,7 @@
       SHCat.redesenhar("holTec", f);
       atualizarEvolCarac(f);
     }
+    if (window.SHCat && /^cat\.holTec\.\d+\.grau$/.test(p)) SHCat.atualizarGrauHollow(f, Number(p.split(".")[2]));
     derive();
   });
   root.addEventListener("change", function (e) {
@@ -1249,7 +1295,7 @@
   /* ---------- interface para nuvem.js ---------- */
   function emUso() { var a = document.activeElement; return !!(a && root.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
   window.SHFicha = {
-    ATTRS: ATTRS, RACAS: RACAS, blank: blank, normalize: normalize, resMax: resMax, xpNeed: xpNeed, mod: mod, uid: uid, slug: slug, fmt: fmt, esc: esc, clamp: clamp,
+    ATTRS: ATTRS, RACAS: RACAS, blank: blank, normalize: normalize, resMax: resMax, attrEfetivo: attrEfetivo, xpNeed: xpNeed, mod: mod, uid: uid, slug: slug, fmt: fmt, esc: esc, clamp: clamp,
     /* abre uma ficha no editor; hooks: salvar(f) -> Promise, excluir(f), duplicar(f), status(texto) */
     abrir: function (f, hooks) {
       state.f = normalize(f); state.f.id = f.id; state.hooks = hooks || {}; state.pendente = false; logRows = [];
