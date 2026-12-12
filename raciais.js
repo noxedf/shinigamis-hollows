@@ -16,6 +16,9 @@
     bankai: ["shinigamis", "Bankai: graus e benefícios"], shin: ["shinigamis", "Gotei 13 e organizações"],
     vaiz: ["shinigamis", "Vaizards"], shunk: ["shinigamis", "Shunkō"],
     shinRac: ["shinigamis", "Habilidades raciais Shinigami"],
+    artes: ["shinigamis", "Proficiências dos Shinigamis"],
+    espiritoZan: ["shinigamis", "Espírito da arma"],
+    academia: ["shinigamis", "Academia Shin'ō"],
     holHab: ["hollows", "Habilidades Hollow e Ceros"], holConsumo: ["hollows", "Consumo de almas"],
     holCarac: ["hollows", "Aprimoramento das características"],
     arr: ["hollows", "Arrancars"], ress: ["hollows", "Ressurreição: graus e benefícios"],
@@ -67,8 +70,8 @@
   }
   var fx = {
     arma: ["arma", "grauArma"], anhaben: ["anhaben", "grau"], hir: ["hir", "grau"],
-    ran: ["ran", "grau"], letzt: ["letzt", "grau"], voll: ["voll", "grau"], skl: ["skl", "grau"], shunk: ["shunk", "grau"],
-    gin: ["gin", "grau"], vaiz: ["vaiz", "grau"]
+    ran: ["ran", "grau"], letzt: ["letzt", "grau"], voll: ["voll", "grau"], skl: ["skl", "grau"],
+    gin: ["gin", "grau"]
   };
   function custoForma(r, contexto) {
     if (!/^(Ativação|Manutenção por turno|Sustentação)( \(% máx\.\))?$/.test(r[0]) || !/^\d+%$/.test(r[1])) return r;
@@ -79,7 +82,57 @@
     var escolhas = [dados.atrib1, dados.atrib2].filter(Boolean);
     return [r[0], "+" + r[1] + (escolhas.length ? " · " + escolhas.join(" e ") : "")];
   }
+  function divisoes() { return tabela("shin", 0).slice(1); }
+
+  function resumoFormaShinigami(k, f, contexto) {
+    var d = f.d, forma = d[k], bloco = fonte(k);
+    if (k === "shikai" && forma.desbl !== "Sim") return [["Progressão", "Aguardando reconhecimento da Zanpakutō e a provação com o mestre."]];
+    if (k === "bankai" && d.shikai.desbl !== "Sim") return [["Progressão", "Requer Shikai avançada."]];
+    if (k === "bankai" && forma.desbl !== "Sim") return [["Progressão", "Requer materialização do espírito, provação e reconhecimento."]];
+    if (k === "shunk" && !forma.grau) return [["Treinamento", "Hakuda e Kidō em grau 4 ou mais, Controle compatível e treinamento narrativo."]];
+    if (k === "vaiz" && !forma.hollowficado) return [["Origem", "Registre a Hollowficação após o evento aprovado pelo mestre."]];
+    if (k === "vaiz" && forma.desbl !== "Sim") return [["Progressão", "As características Hollow ficam disponíveis desde a Hollowficação. A máscara é liberada no domínio I."]];
+
+    var atributos = k === "bankai" ? d.shikai : forma;
+    var baseCusto = k === "vaiz" ? { reiMax: contexto.reiAntesMascara } : contexto;
+    var linhas = valores(k, forma.grau).map(function (r) {
+      return r[0].indexOf("Bônus") === 0 ? atributosForma(r, atributos) : custoForma(r, baseCusto);
+    });
+    if (bloco && bloco.dataset.acaoForma) linhas.unshift(["Ação para liberar", bloco.dataset.acaoForma]);
+    if (bloco && bloco.dataset.ccForma) linhas.push(["CC da forma", bloco.dataset.ccForma]);
+    var ccs = linhas.find(function (r) { return r[0] === "CCS exigida"; });
+    if (ccs && Number(ccs[1]) > contexto.ccs) {
+      linhas.push(["CCS da ficha", contexto.ccs + " · abaixo do custo de ativação"]);
+    }
+    if (k === "shikai") {
+      linhas.push(["Aplicação do bônus", "Apenas em testes que usam diretamente a Zanpakutō liberada."]);
+      var classes = (window.SH_DADOS.CLASSES_ZAN || []).filter(function (c) {
+        return c[0] === forma.classe || c[0] === forma.sec;
+      });
+      linhas = linhas.concat(classes);
+    }
+    if (k === "bankai") linhas.push(["Origem do bônus", "Substitui a Shikai e usa os mesmos atributos."]);
+    if (k === "shunk") {
+      linhas.push(["Aplicação do bônus", "Apenas nos testes de Hakuda ou Hohō que usam Shunkō."]);
+      if (contexto.grau(f.prof.hakuda) < 4 || contexto.grau(f.prof.kido) < 4) {
+        linhas.unshift(["Proficiência exigida", "Hakuda IV e Kidō IV"]);
+      }
+    }
+    if (k === "vaiz" && bloco) {
+      var indice = ["", "I", "II", "III", "IV", "V"].indexOf(forma.grau);
+      var marco = bloco.querySelector('[data-marco-vaizard="' + indice + '"]');
+      if (marco) linhas.push(["Marco do domínio", marco.textContent.trim()]);
+    }
+    return linhas;
+  }
+
   function resumo(k, f, contexto) {
+    if (["shikai", "bankai", "shunk", "vaiz"].indexOf(k) !== -1) return resumoFormaShinigami(k, f, contexto);
+    if (k === "shin") {
+      var numero = f.d.shin.divisao.match(/\b(1[0-3]|[1-9])\b/);
+      var divisao = numero && divisoes().find(function (r) { return r[0] === numero[1]; });
+      return divisao ? [["Especialização da " + divisao[0] + "ª Divisão", divisao[1]]] : [];
+    }
     if (k === "fb") {
       var grau = f.d.fb.bringer || f.d.fb.dominio;
       return [["Bringer Light", "Grau " + grau]].concat(valores("fbProg", grau).filter(function (r) {
@@ -128,22 +181,6 @@
       }
       return linhas;
     }
-    if (k === "shikai" || k === "bankai") {
-      if (f.d[k].desbl !== "Sim") return [];
-      var escolhas = [f.d.shikai.atrib1, f.d.shikai.atrib2].filter(Boolean);
-      var liberacao = valores(k, f.d[k].grau || "I").map(function (r) {
-        if (r[0].indexOf("Bônus") === 0) return [r[0], "+" + r[1] + (escolhas.length ? " · " + escolhas.join(" e ") : "")];
-        if ((r[0] === "Ativação" || r[0] === "Manutenção por turno") && /%$/.test(r[1])) {
-          var custo = Math.max(5, Math.ceil(contexto.reiMax * parseInt(r[1], 10) / 100));
-          return [r[0], r[1] + " · " + custo.toLocaleString("pt-BR") + " Reiatsu"];
-        }
-        return r;
-      });
-      var classes = k === "shikai" ? ((window.SH_DADOS || {}).CLASSES_ZAN || []).filter(function (c) {
-        return c[0] === f.d.shikai.classe || c[0] === f.d.shikai.sec;
-      }) : [];
-      return liberacao.concat(classes);
-    }
     if (k === "reishi") {
       var nomes = ["Nula", "Muito baixa", "Baixa", "Normal", "Elevada", "Muito elevada", "Excepcional"];
       var m = [0, 0.25, 0.5, 1, 1.5, 2, 3][nomes.indexOf(f.d.reishi.ambiente)];
@@ -187,7 +224,6 @@
     if (!fx[k]) return [];
     var spec = fx[k], grau = f.d[k][spec[1]];
     if (k === "voll" && f.d.voll.desbl !== "Sim") return [];
-    if (k === "vaiz" && f.d.vaiz.desbl !== "Sim") return [];
     var itens = valores(spec[0], grau, spec[2]);
     if (k === "hir" && itens.length) {
       var mv = Math.max(0, contexto.mod(contexto.attrEfetivo(f, "vel")));
@@ -195,15 +231,10 @@
       var fator = Number(f.d.hir.ambiente.replace(",", "."));
       itens.unshift(["Distância no ambiente", Math.floor((parseInt(itens[0][1], 10) + (mv + controle) / 4) * fator) + " m"]);
     }
-    if (["voll", "letzt", "shunk", "vaiz"].indexOf(k) !== -1) itens = itens.map(function (r) {
-      return (k === "vaiz" || k === "shunk") && r[0].indexOf("Bônus") === 0 ? atributosForma(r, f.d[k]) : custoForma(r, contexto);
-    });
+    if (k === "voll" || k === "letzt") itens = itens.map(function (r) { return custoForma(r, contexto); });
     if (k === "anhaben" && grau && f.d.blut.vene !== "V") itens.unshift(["Requisito", "Blut Vene V"]);
     if (k === "skl" && grau && (f.d.voll.desbl !== "Sim" || ["III", "IV", "V"].indexOf(f.d.voll.grau) === -1)) {
       itens.unshift(["Requisito", "Aprende com Vollständig III. Para usar, mantenha Vollständig ativo."]);
-    }
-    if (k === "shunk" && grau && (contexto.grau(f.prof.hakuda) < 4 || contexto.grau(f.prof.kido) < 4)) {
-      itens.unshift(["Requisito de proficiência", "Hakuda IV e Kidō IV"]);
     }
     return itens;
   }
@@ -223,5 +254,5 @@
     });
   }
 
-  window.SHRacial = { guia: guia, mostrarResumo: mostrarResumo };
+  window.SHRacial = { guia: guia, resumo: resumo, mostrarResumo: mostrarResumo, divisoes: divisoes };
 })();

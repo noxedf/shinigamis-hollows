@@ -12,7 +12,7 @@ As fontes (Shippori Mincho, Hanken Grotesk e IBM Plex Mono) ficam na pasta `font
 
 ## Conteúdo
 
-A página **Kidō** traz os catálogos de Hadō, Bakudō e Kaidō (1 a 99), com filtros. Os dados ficam em `index.html`, nas listas `HADO`, `HADOX`, `BAKUDO` e `KAIDO`.
+A página **Kidō** traz os catálogos de Hadō, Bakudō e Kaidō (1 a 99), com filtros. Os dados ficam em `index.html`, nas listas `HADO`, `HADOX`, `BAKUDO` e `KAIDO`. As fórmulas e os efeitos de mesa usados pelo Compêndio e pelas fichas ficam em `kido-efeitos.js`.
 
 As ilustrações vetoriais locais ficam em `art/`.
 

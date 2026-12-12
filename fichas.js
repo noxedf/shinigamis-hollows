@@ -38,7 +38,8 @@
   var ARTES_SHINIGAMI = [["zanjutsu", "Zanjutsu", "Força / Destreza"], ["hakuda", "Hakuda", "Força / Destreza"], ["hoho", "Hohō", "Velocidade / Controle"]];
   var PROF_KIDO = ["kido", "Kidō", "Controle / Inteligência / Foco"];
   var PROFS = ARTES_SHINIGAMI.concat([PROF_KIDO]);
-  var PROF_GRAUS = [[0, "Não treinado"], [100, "Iniciante"], [300, "Aprendiz"], [700, "Praticante"], [1400, "Especialista"], [2500, "Mestre"], [4000, "Grande Mestre"]];
+  var SHIN_REGRAS = window.SH_DADOS.shinigami;
+  var PROF_GRAUS = SHIN_REGRAS.profGraus;
   var ASP_NOMES = [""].concat(window.SHAsp ? SHAsp.nomes : []);
   var GRAUS = ["", "I", "II", "III", "IV", "V"];
   var AFINIDADES = ["", "Fullbring Latente", "Fullbring Incompleto", "Fullbring Completo", "Twin Soul"];
@@ -63,13 +64,13 @@
     historia:{ t: "História", f: [T("pers", "Personalidade"), T("objetivo", "Objetivo"), L("historia", "História", LIMITE_HISTORIA)] },
 
     /* Shinigami */
-    shin:    { t: "Shinigami", f: [T("divisao", "Divisão"), T("espec", "Especialização"), T("variacao", "Variação")] },
-    zan:     { t: "Zanpakutō", f: [T("nome", "Nome", "Desconhecido"), T("selada", "Forma Selada"), T("espirito", "Espírito da Zanpakutō"), T("mundo", "Mundo Interior"), T("pers", "Personalidade do Espírito"), N("vinculo", "Vínculo com a Zanpakutō", 100)] },
-    shikai:  { t: "Shikai", f: [S("desbl", "Desbloqueada", NS), S("classe", "Classificação da Zanpakutō", CLASSES_ZAN), S("sec", "Classificação secundária", CLASSES_ZAN), S("grau", "Domínio", GRAUS.slice(1)), S("atrib1", "Primeiro atributo da Zanpakutō", OPCOES_ATRIBUTOS), S("atrib2", "Segundo atributo da Zanpakutō", OPCOES_ATRIBUTOS), T("comando", "Comando de Liberação"), T("forma", "Forma Liberada"), L("hab", "Habilidades")] },
-    bankai:  { t: "Bankai", f: [S("desbl", "Desbloqueada", NS), S("classe", "Classificação", ["", "Amplificação", "Expansão", "Transformação", "Especialização", "Manifestação", "Territorial", "Condicional", "Híbrida"]), S("grau", "Domínio", GRAUS.slice(1)), T("nome", "Nome"), T("manif", "Manifestação"), L("hab", "Habilidades")] },
-    vaiz:    { t: "Vaizard", f: [S("desbl", "Desbloqueado", NS), T("mascara", "Máscara Hollow"), S("grau", "Domínio da máscara", GRAUS.slice(1)), S("atrib1", "Primeiro atributo da máscara", OPCOES_ATRIBUTOS), S("atrib2", "Segundo atributo da máscara", OPCOES_ATRIBUTOS), T("dominio", "Notas de domínio"), L("hab", "Habilidades")] },
+    shin:    { t: "Formação e Divisão", f: [S("formacao", "Formação na Academia Shin’ō", [""].concat(SHIN_REGRAS.formacao)), T("divisao", "Divisão do Gotei 13"), T("espec", "Especialização do personagem"), T("variacao", "Variação racial")] },
+    zan:     { t: "Zanpakutō", f: [T("nome", "Nome", "Desconhecido"), T("selada", "Forma Selada"), T("espirito", "Identidade do espírito"), T("mundo", "Mundo interior"), T("pers", "Personalidade do espírito"), T("aparencia", "Aparência do espírito"), T("comportamento", "Comportamento do espírito"), T("relacao", "Relacionamento inicial"), N("vinculo", "Vínculo com a Zanpakutō", 100)] },
+    shikai:  { t: "Shikai", f: [S("desbl", "Desbloqueada", NS), S("classe", "Classificação da Zanpakutō", CLASSES_ZAN), S("sec", "Classificação secundária", CLASSES_ZAN), S("elemento", "Elemento da Zanpakutō", [""].concat(SHIN_REGRAS.elementos)), S("raridade", "Raridade da Zanpakutō", [""].concat(SHIN_REGRAS.raridades)), S("grau", "Domínio", GRAUS.slice(1)), S("atrib1", "Primeiro atributo da Zanpakutō", OPCOES_ATRIBUTOS), S("atrib2", "Segundo atributo da Zanpakutō", OPCOES_ATRIBUTOS), T("comando", "Comando de liberação"), T("forma", "Forma liberada"), T("elementoEspecial", "Manifestação do elemento especial"), L("poder", "Poder fundamental"), L("hab", "Habilidades derivadas e anotações")] },
+    bankai:  { t: "Bankai", f: [S("desbl", "Desbloqueada", NS), S("classe", "Classificação da Bankai", [""].concat(SHIN_REGRAS.bankaiClasses)), S("grau", "Domínio", GRAUS.slice(1)), T("nome", "Nome"), T("manif", "Manifestação"), L("central", "Técnica central"), L("hab", "Refinamentos e anotações")] },
+    vaiz:    { t: "Vaizard e Hollowficação", f: [C("hollowficado", "Hollowficação reconhecida pelo mestre"), S("desbl", "Máscara desbloqueada", NS), T("mascara", "Máscara Hollow"), S("grau", "Domínio da máscara", GRAUS.slice(1)), S("atrib1", "Primeiro atributo da máscara", OPCOES_ATRIBUTOS), S("atrib2", "Segundo atributo da máscara", OPCOES_ATRIBUTOS), T("dominio", "Notas de domínio"), L("hab", "Habilidades")] },
 
-    shunk:   { t: "Shunkō", f: [S("grau", "Estágio de domínio", GRAUS), S("atrib1", "Primeiro atributo do Shunkō", OPCOES_ATRIBUTOS), S("atrib2", "Segundo atributo do Shunkō", OPCOES_ATRIBUTOS), L("notas", "Manifestação individual")] },
+    shunk:   { t: "Shunkō", f: [S("grau", "Estágio de domínio", GRAUS), S("afinidade", "Afinidade do Shunkō", [""].concat(SHIN_REGRAS.shunkoAfinidades)), S("atrib1", "Primeiro atributo do Shunkō", OPCOES_ATRIBUTOS), S("atrib2", "Segundo atributo do Shunkō", OPCOES_ATRIBUTOS), L("notas", "Manifestação individual")] },
 
     /* Hollow / Arrancar */
     hol:     { t: "Hollow", f: [S("variacao", "Variação", ["Hollow", "Arrancar"]), S("estagio", "Estágio Evolutivo", ESTAGIOS_HOLLOW), S("aspecto", "Aspecto da Morte", ASP_NOMES, ""), T("mascara", "Aparência da Máscara")] },
@@ -336,7 +337,8 @@
   }
   function inpT(path, val, label, o) {
     o = o || {};
-    return '<label class="fx-f' + (o.wide ? " wide" : "") + '"><span>' + esc(label) + '</span><input type="text" data-b="' + path + '" data-t="s" value="' + esc(val) + '" maxlength="' + (o.max || 160) + '"></label>';
+    return '<label class="fx-f' + (o.wide ? " wide" : "") + '"><span>' + esc(label) + '</span><input type="text" data-b="' + path + '" data-t="s" value="' + esc(val) + '" maxlength="' + (o.max || 160) + '"' +
+      (o.list ? ' list="' + o.list + '"' : "") + '></label>';
   }
   function inpN(path, val, label, min, max, id) {
     return '<label class="fx-f"><span>' + esc(label) + '</span><input type="number" inputmode="numeric" data-b="' + path + '" data-t="n" data-min="' + min + '" data-max="' + max + '" min="' + min + '" max="' + max + '" value="' + esc(val) + '"' + (id ? ' id="' + id + '"' : "") + "></label>";
@@ -397,6 +399,11 @@
     if (afil && atual.indexOf(afil) < 0) f.d.ident.afiliacao = (atual ? atual + " / " + afil : afil).slice(0, 160);
     var v = str(ident.variacao, 160).trim();
     if (v && f.raca === "Shinigami") { if (!f.d.shin.variacao) f.d.shin.variacao = v; f.d.ident.variacao = ""; }
+    if (f.raca === "Shinigami" && mascara.hollowficado === undefined) {
+      f.d.vaiz.hollowficado = mascara.desbl === "Sim" || /vaizard|vizored|hollowficação/i.test(f.d.shin.variacao)
+        || !!(f.cat.tr.length || f.catArquivo.tr.length);
+    }
+    if (f.d.shikai.classe === f.d.shikai.sec) f.d.shikai.sec = "";
     if (v && f.raca === "Hollow") {
       if (/arrancar/i.test(v)) f.d.hol.variacao = "Arrancar";
       if (/^(arrancar|hollow)$/i.test(v)) f.d.ident.variacao = "";
@@ -408,12 +415,34 @@
     if (c.kind === "n") return inpN(path, v, c.label, 0, c.max);
     if (c.kind === "s") return sel(path, v, c.label, c.opts);
     if (c.kind === "c") return '<label class="fx-chk"><input type="checkbox" data-b="' + path + '" data-t="c"' + (v ? " checked" : "") + "><span>" + esc(c.label) + "</span></label>";
-    return inpT(path, v, c.label);
+    return inpT(path, v, c.label, b === "shin" && c.k === "divisao" ? { list: "fxShinDivisoes" } : undefined);
   }
+  function campoVisivel(b, chave, f) {
+    var d = f.d;
+    if (b === "zan") return chave === "selada" || chave === "vinculo" || d.shikai.desbl === "Sim";
+    if (b === "shikai") {
+      if (chave === "desbl") return true;
+      if (d.shikai.desbl !== "Sim") return false;
+      var elemental = d.shikai.classe === "Elemental" || d.shikai.sec === "Elemental";
+      if (chave === "elemento") return elemental;
+      if (chave === "elementoEspecial") return elemental && d.shikai.elemento === "Elemento especial";
+    }
+    if (b === "bankai") return chave === "desbl" || (d.shikai.desbl === "Sim" && d.bankai.desbl === "Sim");
+    if (b === "shunk") return chave === "grau" || !!d.shunk.grau;
+    if (b === "vaiz") {
+      return chave === "hollowficado" || (d.vaiz.hollowficado &&
+        (chave === "desbl" || chave === "mascara" || d.vaiz.desbl === "Sim"));
+    }
+    return true;
+  }
+
   function blocoHtml(b, f, extra) {
     var B = BLOCOS[b], chk = B.f.every(function (c) { return c.kind === "c"; });
     var regra = window.SHRacial ? SHRacial.guia(Object.prototype.hasOwnProperty.call(REGRAS_BLOCO, b) ? REGRAS_BLOCO[b] : b) : "";
-    return '<section class="fx-sec" data-bloco="' + b + '"><h4 class="st">' + esc(B.t) + '</h4><div class="' + (chk ? "fx-checks" : "fx-grid") + '">' + B.f.map(function (c) { return campo(b, c, f); }).join("") + "</div>" +
+    return '<section class="fx-sec" data-bloco="' + b + '"><h4 class="st">' + esc(B.t) + '</h4><div class="' + (chk ? "fx-checks" : "fx-grid") + '">' + B.f.map(function (c) {
+      var html = campo(b, c, f);
+      return campoVisivel(b, c.k, f) ? html : html.replace("<label ", "<label hidden ");
+    }).join("") + "</div>" +
       '<dl class="fx-resumo-racial" data-resumo-racial="' + b + '" hidden></dl>' + (extra || "") + regra + miniGal(b, f) + "</section>";
   }
 
@@ -738,9 +767,17 @@
     var h = "";
     secs(f).forEach(function (s) {
       if (s === "P") {
-        h += '<section class="fx-sec"><h4 class="st">Artes Shinigami <span class="badge b-prop">Proposta</span></h4><div class="fx-profs">' +
+        h += '<section class="fx-sec"><h4 class="st">Zankensōki · Artes Shinigami</h4><div class="fx-profs">' +
           ARTES_SHINIGAMI.map(function (p) { return profHtml(f, p); }).join("") +
-          '</div><dl class="fx-resumo-racial" data-resumo-racial="artes" hidden></dl><p class="fx-hint">O grau (0 a 6) vem do XP acumulado: 100, 300, 700, 1.400, 2.500 e 4.000. A proficiência não concede pontos de atributo.</p></section>';
+          '</div><dl class="fx-resumo-racial" data-resumo-racial="artes" hidden></dl>' +
+          '<p class="fx-hint">A quarta arte fica na seção Kidō desta ficha.</p>' +
+          (window.SHRacial ? SHRacial.guia("artes", "Proficiência e ganhos de XP") : "") + '</section>';
+      } else if (s === "shin" && window.SHRacial) {
+        h += blocoHtml(s, f, '<datalist id="fxShinDivisoes">' + SHRacial.divisoes().map(function (r) {
+          return '<option value="' + esc(r[0]) + '" label="' + esc(r[1]) + '"></option>';
+        }).join("") + '</datalist>' + SHRacial.guia("academia", "Formação na Academia Shin’ō"));
+      } else if (s === "zan" && window.SHRacial) {
+        h += blocoHtml(s, f, SHRacial.guia("espiritoZan", "Sorteios do espírito da Zanpakutō"));
       } else if (s.indexOf("C:") === 0) {
         var ck = s.slice(2);
         var extra = ck === "holTec" && window.SHRacial ? SHRacial.guia("holHab") : "";
@@ -758,7 +795,8 @@
           '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="aspecto" id="fxAspDado">Sortear Aspecto · 1d10</button></div>' +
           '<div id="fxAsp" class="fx-asp" aria-live="polite"></div><p class="fx-hint">O Aspecto é permanente, inclusive após virar Arrancar. O XP Hollow é separado do XP Espiritual.</p>');
       }
-      else if (s === "vaiz") h += blocoHtml("vaiz", f, window.SHCat ? SHCat.secao("tr", f, "", true) : "");
+      else if (s === "vaiz") h += blocoHtml("vaiz", f, window.SHCat ?
+        '<div data-fx-carac-vaiz' + (f.d.vaiz.hollowficado ? "" : " hidden") + '>' + SHCat.secao("tr", f, "", true) + '</div>' : "");
       else h += blocoHtml(s, f, s === "fbc" && window.SHRacial ? SHRacial.guia("fbIndividual", "Regras do Fullbring individual") : "");
     });
     var link = RACA_LINK[f.raca];
@@ -826,7 +864,7 @@
       '<section class="fx-sec"><h4 class="st">Atributos <span class="badge b-def">Definido</span></h4>' +
       '<div class="fx-attrs">' + ATTRS.map(function (a) { return attrCard(f, a); }).join("") + "</div>" +
       '<details class="fx-subgrid"' + (f.buffs.length ? " open" : "") + '><summary>Bônus de atributo por origem</summary>' +
-      '<p class="fx-hint">Use um nome de origem em comum para versões do mesmo poder. Registre Bankai em Zanpakutō e a máscara em Hollowficação. A ficha usa o maior bônus ativo por origem em cada atributo e soma os de origens diferentes. Reserve o ajuste manual para outros ajustes que ainda não estejam registrados aqui.</p>' +
+      '<p class="fx-hint">A ficha aplica o maior bônus ativo por origem e soma os de origens diferentes. Use Zanpakutō para Bankai e Hollowficação para a máscara. Os bônus de Shikai e Shunkō valem nos testes ligados à forma e podem ser consultados nos cartões das liberações.</p>' +
       '<div id="fxBuffs">' + linhasBuffs(f) + '</div>' +
       '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="buff-add">Adicionar bônus</button></div></details>' +
       '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="origin">Rolar novamente os valores iniciais</button></div>' +
@@ -954,12 +992,12 @@
     return nome;
   }
 
-  function attrAntesDoTeto(f, k) {
+  function attrAntesDoTeto(f, k, ignorarOrigem) {
     var atributo = f.attrs[k], maiores = new Map();
     (f.buffs || []).forEach(function (buff) {
       if (!buff.ativo || buff.atributo !== ATTR_NAME[k]) return;
       var origem = origemBuff(buff.origem);
-      if (!origem) return;
+      if (!origem || origem === ignorarOrigem) return;
       var pontos = buff.tipo === "% da base" ? Math.floor(atributo.b * buff.valor / 100) : buff.valor;
       maiores.set(origem, Math.max(maiores.get(origem) || 0, pontos));
     });
@@ -978,6 +1016,17 @@
   function ccsMax(control) { return control >= 300 ? 7 : control >= 250 ? 6 : control >= 200 ? 5 : control >= 150 ? 4 : control >= 100 ? 3 : control >= 50 ? 2 : 1; }
   function resMax(f, k) { return k === "rei" ? (f.res.rei.m !== null ? f.res.rei.m : autoRei(f)) : k === "con" ? ccMax(f.attrs.con.b) : f.res[k].m; }
   function grauDe(xp) { var g = 0; PROF_GRAUS.forEach(function (t, i) { if (xp >= t[0]) g = i; }); return g; }
+
+  function contextoRacial(f) {
+    var anteriorMascara = f.reiBaseForma;
+    if (anteriorMascara === null) {
+      anteriorMascara = f.res.rei.m === null
+        ? reiPorEspirito(f, Math.min(450, attrAntesDoTeto(f, "esp", "hollowficacao")))
+        : f.res.rei.m;
+    }
+    return { mod: mod, reiMax: reiDaForma(f), reiAntesMascara: anteriorMascara, grau: grauDe,
+      attrEfetivo: attrEfetivo, ccs: ccsMax(f.attrs.con.b) };
+  }
 
   var ultimoEff = {};
   function derive() {
@@ -1067,9 +1116,12 @@
       aspecto.innerHTML = SHAsp.cartao(f.d.hol.aspecto);
       $("fxAspDado").hidden = !!f.d.hol.aspecto;
     }
-    if (window.SHRacial) root.querySelectorAll("[data-resumo-racial]").forEach(function (el) {
-      SHRacial.mostrarResumo(el, el.dataset.resumoRacial, f, { mod: mod, reiMax: reiDaForma(f), grau: grauDe, attrEfetivo: attrEfetivo });
-    });
+    if (window.SHRacial) {
+      var contexto = contextoRacial(f);
+      root.querySelectorAll("[data-resumo-racial]").forEach(function (el) {
+        SHRacial.mostrarResumo(el, el.dataset.resumoRacial, f, contexto);
+      });
+    }
     ["ress", "shikai", "vaiz", "shunk", "fbc"].forEach(function (bloco) {
       ["atrib1", "atrib2"].forEach(function (chave, i) {
         var campo = root.querySelector('[data-b="d.' + bloco + '.' + chave + '"]');
@@ -1090,13 +1142,31 @@
     }
     var especialidade = root.querySelector('[data-b="d.qn.especial"]');
     if (especialidade) especialidade.closest("label").hidden = f.d.qn.nat !== "Ordinário";
-    var tiposZan = root.querySelector('[data-bloco="shikai"]');
-    if (tiposZan) tiposZan.querySelectorAll('select:not([data-b="d.shikai.desbl"])').forEach(function (el) {
-      el.closest("label").hidden = f.d.shikai.desbl !== "Sim";
-    });
+    if (f.raca === "Shinigami") atualizarCamposShinigami(f);
     var fl = $("fxFlags");
     if (fl) { fl.hidden = !flags.length; fl.innerHTML = flags.length ? "<b>Conferir:</b> " + flags.map(esc).join(" · ") : ""; }
     }
+
+  function atualizarCamposShinigami(f) {
+    ["zan", "shikai", "bankai", "shunk", "vaiz"].forEach(function (bloco) {
+      BLOCOS[bloco].f.forEach(function (c) {
+        var el = root.querySelector('[data-b="d.' + bloco + "." + c.k + '"]');
+        if (el) el.closest("label").hidden = !campoVisivel(bloco, c.k, f);
+      });
+    });
+    ["classe", "sec"].forEach(function (chave) {
+      var el = root.querySelector('[data-b="d.shikai.' + chave + '"]');
+      if (!el) return;
+      var outro = f.d.shikai[chave === "classe" ? "sec" : "classe"];
+      Array.from(el.options).forEach(function (opcao) {
+        opcao.disabled = !!outro && opcao.value === outro;
+      });
+    });
+    var bankai = root.querySelector('[data-b="d.bankai.desbl"]');
+    if (bankai) bankai.options[1].disabled = f.d.shikai.desbl !== "Sim" && f.d.bankai.desbl !== "Sim";
+    var vaiz = root.querySelector("[data-fx-carac-vaiz]");
+    if (vaiz) vaiz.hidden = !f.d.vaiz.hollowficado;
+  }
 
   /* ---------- texto para o Discord ---------- */
   function toText(f) {
@@ -1109,9 +1179,13 @@
       return a.map(function (r) { return "➤ " + (r.n.trim() || "—") + (LISTAS[k][1] && r.q !== 1 ? " ×" + r.q : "") + (r.d.trim() ? " — " + r.d.trim() : ""); }).join("\n");
     };
     var blk = function (b, nomeTitulo) {
-      return H(nomeTitulo || BLOCOS[b].t.toUpperCase()) + "\n\n" + BLOCOS[b].f.map(function (c) {
+      var campos = BLOCOS[b].f.filter(function (c) { return campoVisivel(b, c.k, f); }).map(function (c) {
         var v = f.d[b][c.k]; if (c.kind === "c") v = v ? "Sim" : "Não"; return kv(c.label, v);
-      }).join("\n");
+      });
+      if (f.raca === "Shinigami" && window.SHRacial && ["shin", "zan", "shikai", "bankai", "shunk", "vaiz"].includes(b)) {
+        campos = campos.concat(SHRacial.resumo(b, f, contextoRacial(f)).map(function (r) { return kv(r[0], r[1]); }));
+      }
+      return H(nomeTitulo || BLOCOS[b].t.toUpperCase()) + "\n\n" + campos.join("\n");
     };
     var sec = [], d = f.d, ni = xpNeed(f.nivel), cap = attrCap(f.nivel), soma = 0;
     function profTexto(p) {
@@ -1164,7 +1238,7 @@
         if (window.SHAsp && SHAsp.texto && d.hol.aspecto) sec.push(H("ASPECTO DA MORTE") + "\n\n" + SHAsp.texto(d.hol.aspecto));
       } else if (s === "carac") { if (d.carac.c1 || d.carac.c2) sec.push(H("CARACTERÍSTICAS RACIAIS") + "\n\n" + kv("Característica I", d.carac.c1) + "\n" + kv("Característica II", d.carac.c2)); }
       else if (s === "shikai" || s === "bankai" || s === "seg" || s === "voll" || s === "fbc") sec.push(blk(s));
-      else if (s === "vaiz") { sec.push(blk("vaiz")); catalogoTexto("tr"); }
+      else if (s === "vaiz") { sec.push(blk("vaiz")); if (d.vaiz.hollowficado) catalogoTexto("tr"); }
       else if (s === "arrzan") sec.push(blk(s, "ZANPAKUTŌ"));
       else sec.push(blk(s));
     });
@@ -1320,7 +1394,9 @@
     else if (type === "nopt") v = t.value.trim() === "" ? null : clamp(t.value, parseInt(t.getAttribute("data-min"), 10), parseInt(t.getAttribute("data-max"), 10));
     else if (type === "c") v = t.checked;
     else v = t.value;
-    setPath(f, p, v); touch(f); save();
+    setPath(f, p, v);
+    if (p === "d.vaiz.hollowficado" && window.SHCat) SHCat.redesenhar("tr", f);
+    touch(f); save();
     if (p === "d.fb.dominio" && GRAUS.indexOf(f.d.fb.bringer) > GRAUS.indexOf(v)) f.d.fb.bringer = "";
     if (p === "notas") { t.previousElementSibling.textContent = v + " "; return; }
     if (p === "raca") { save(true); renderEditor(); return; }

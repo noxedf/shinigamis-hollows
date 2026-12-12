@@ -17,6 +17,10 @@
   function norm(t) { return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
   function pad3(n) { return ("00" + n).slice(-3); }
   function dados() { return window.SH_DADOS || {}; }
+  function efeitoKido(tipo, numero, descricao) {
+    var efeito = dados().kidoEfeito(tipo, numero);
+    return efeito + " " + descricao;
+  }
   function ico(fn) { try { return fn() || ""; } catch (e) { return ""; } }
   function num(v) { var n = parseInt(v, 10); return isNaN(n) ? 0 : n; }
 
@@ -128,8 +132,8 @@
         var d = dados(), X = d.HADOX || [];
         return (d.HADO || []).map(function (h) {
           var x = X[h[0] - 1] || [];
-          return Object.assign(dadosKido(h[3], h[4], h[5]), { i: h[0], nome: h[1], sub: h[2] + (x[1] ? " · " + x[1] : ""),
-            efeito: h[6], desc: x[2], extra: x[3], f1: h[2], f2: "Poder " + h[3],
+          return Object.assign(dadosKido(h[3], h[4], h[5], d.hadoMantido(h[0])), { i: h[0], nome: h[1], sub: h[2] + (x[1] ? " · " + x[1] : ""),
+            efeito: efeitoKido("hado", h[0], h[6]), desc: x[2], extra: x[3], f1: h[2], f2: "Poder " + h[3],
             icone: ico(function () { return KIDO.icon("hado", h[0], x[1]); }) });
         });
       }
@@ -140,7 +144,7 @@
         var d = dados();
         return (d.BAKUDO || []).map(function (b) {
           return Object.assign(dadosKido(b[3], b[4], b[5], b[12] === "Necessária"), {
-            i: b[0], nome: b[1], sub: b[2] + " · " + b[6], efeito: b[7],
+            i: b[0], nome: b[1], sub: b[2] + " · " + b[6], efeito: efeitoKido("bakudo", b[0], b[7]),
             desc: [b[11], b[13]].filter(Boolean).join(" "), extra: b[14], f1: b[2], f2: "Poder " + b[3],
             icone: ico(function () { return KIDO.icon("bakudo", b[0], b[6]); }) });
         });
@@ -154,7 +158,7 @@
           var p = num(k["Poder"]), c = num(k["Complexidade"]);
           var categoria = String(k["Categoria"] || "").replace(/\.$/, "");
           return Object.assign(dadosKido(p, c, k["Atributo principal de execução"], k.Manutenção === "Necessária."), {
-            i: k.n, nome: k.nome, sub: categoria, efeito: k.Descrição,
+            i: k.n, nome: k.nome, sub: categoria, efeito: efeitoKido("kaido", k.n, k.Descrição),
             desc: [k["Funcionamento sistemático"], k.Resolução].filter(Boolean).join(" "), extra: k.Limitações,
             f1: categoria, f2: "Poder " + p,
             icone: ico(function () { return KIDO.icon("kaido", k.n, k["Categoria"]); }) });
@@ -307,6 +311,9 @@
   function motivoAdicionar(k, f, entrada) {
     var a = f.cat[k], C = CATS[k];
     if (k === "an" && f.d.qn.nat !== "Anômalo") return "Selecione a natureza Anômalo para registrar anomalias.";
+    if (k === "tr" && f.raca === "Shinigami" && !f.d.vaiz.hollowficado) {
+      return "Registre a Hollowficação para adicionar características.";
+    }
     var lim = limiteDe(k, f) || 80;
     if (a.length >= lim) return "Limite de " + lim + " entradas atingido.";
     if (entrada && entrada.hollow) return motivoHollow(entrada, f);
