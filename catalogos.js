@@ -217,6 +217,29 @@
       " · " + (p.bonus ? "+" + p.bonus + " em teste ligado à característica" : "Sem bônus de evolução");
   }
 
+  function detalhesCarac(r) {
+    return '<div class="cat-tr-text">' +
+      (r.desc ? '<p><b>Descrição</b>' + esc(r.desc) + '</p>' : '') +
+      (r.efeito ? '<p><b>Efeito em jogo</b>' + esc(r.efeito) + '</p>' : '') +
+      '</div>';
+  }
+
+  function detalhesCatalogo(r) {
+    return (r.efeito ? '<p class="cat-ef">' + esc(r.efeito) + '</p>' : '') +
+      ((r.desc || r.extra) ? '<details class="cat-d"><summary>Descrição completa</summary>' +
+        (r.desc ? '<p>' + esc(r.desc) + '</p>' : '') +
+        (r.extra ? '<p class="fx-hint">' + esc(r.extra) + '</p>' : '') + '</details>' : '');
+  }
+
+  function treinoCarac(it, idx, f, path) {
+    return '<div class="cat-tr-config">' +
+      '<label class="fx-f cat-n"><span>Marcas de treino (0–6)</span><input type="number" inputmode="numeric" min="0" max="6" data-min="0" data-max="6" data-t="n" data-b="' +
+      path + 'treino" value="' + (it.treino || 0) + '"></label>' +
+      '<p class="fx-hint" data-resumo-carac="' + idx + '">' + esc(resumoCarac(f, it)) + '</p>' +
+      '<label class="fx-f cat-n"><span>Anotação</span><textarea data-b="' + path + 'n" data-t="s" maxlength="300" rows="2" placeholder="Como a característica aparece na sua ficha">\n' +
+      esc(it.n) + '</textarea></label></div>';
+  }
+
   /* ---------- cartão de um item escolhido (dentro da ficha) ---------- */
   function cartao(k, it, idx, f) {
     var C = CATS[k], r = achar(k, it.i), p = "cat." + k + "." + idx + ".";
@@ -225,7 +248,7 @@
       '<button type="button" class="fx-x" data-catdel="' + k + ":" + idx + '" aria-label="Remover">×</button>' + media + '</article>';
     var tags = tagsDaFicha(r, f, it);
     var motivo = r.hollow ? motivoHollow(r, f) : "";
-    return '<article class="cat-it" style="--c:' + (r.cor || "var(--blood)") + '">' +
+    return '<article class="cat-it' + (k === "tr" ? " cat-tr" : "") + '" style="--c:' + (r.cor || "var(--blood)") + '">' +
       '<div class="cat-ic">' + r.icone + '</div>' +
       '<div class="cat-b"><span class="tag">' + esc(C.prefixo + (C.prefixo === "#" ? pad3(r.i) : r.i)) + (r.sub ? " · " + esc(r.sub) : "") + '</span>' +
       '<h5>' + esc(r.nome) + '</h5>' +
@@ -235,11 +258,9 @@
       (r.hollow ? seletorGrau(r, f, it, p) : "") +
       (tags.length ? '<div class="cat-tags"' + (r.hollow ? ' id="hol-tags-' + idx + '" aria-live="polite"' : "") + '>' + tagHtml(tags) + "</div>" : "") +
       (motivo ? '<p class="fx-hint fx-aviso">' + esc(motivo) + "</p>" : "") +
-      (r.efeito ? '<p class="cat-ef">' + esc(r.efeito) + "</p>" : "") +
-      ((r.desc || r.extra) ? '<details class="cat-d"><summary>Descrição completa</summary>' + (r.desc ? "<p>" + esc(r.desc) + "</p>" : "") + (r.extra ? '<p class="fx-hint">' + esc(r.extra) + "</p>" : "") + "</details>" : "") +
-      (k === "tr" ? '<label class="fx-f cat-n"><span>Marcas de treino (0–6)</span><input type="number" inputmode="numeric" min="0" max="6" data-min="0" data-max="6" data-t="n" data-b="' +
-        p + 'treino" value="' + (it.treino || 0) + '"></label><p class="fx-hint" data-resumo-carac="' + idx + '">' + esc(resumoCarac(f, it)) + '</p>' : "") +
-      '<label class="fx-f cat-n"><span>Anotação</span><input type="text" data-b="' + p + 'n" data-t="s" value="' + esc(it.n) + '" maxlength="300" placeholder="Seu uso, restrições, observações do mestre"></label></div>' +
+      (k === "tr" ? '</div>' + detalhesCarac(r) + treinoCarac(it, idx, f, p) :
+        detalhesCatalogo(r) +
+        '<label class="fx-f cat-n"><span>Anotação</span><input type="text" data-b="' + p + 'n" data-t="s" value="' + esc(it.n) + '" maxlength="300" placeholder="Seu uso, restrições, observações do mestre"></label></div>') +
       '<button type="button" class="fx-x" data-catdel="' + k + ":" + idx + '" aria-label="Remover ' + esc(r.nome) + '">×</button>' + media + '</article>';
   }
   function lista(k, f) {
@@ -262,8 +283,9 @@
     var C = CATS[k], vaiz = k === "tr" && f.raca === "Shinigami";
     var tag = embutido ? "div" : "section", cab = embutido ? "h5" : "h4";
     return '<' + tag + ' class="' + (embutido ? "fx-subsec" : "fx-sec") + '" data-cat="' + k + '"><' + cab + (embutido ? "" : ' class="st"') + '>' + esc(vaiz ? "Características Hollow do Vaizard" : C.titulo) + ' <span class="badge b-def" id="fx-catn-' + k + '">' + esc(contagem(k, f)) + "</span></h4>" +
+      (k === "tr" ? '<div class="cat-roll fx-noprint" id="fx-catbar-tr">' + acoes(k, f) + '</div>' : "") +
       '<div class="cat-list" id="fx-cat-' + k + '">' + lista(k, f) + "</div>" +
-      '<div class="cat-bar fx-noprint" id="fx-catbar-' + k + '">' + acoes(k, f) + "</div>" +
+      (k === "tr" ? "" : '<div class="cat-bar fx-noprint" id="fx-catbar-' + k + '">' + acoes(k, f) + "</div>") +
       '<p class="fx-hint">' + esc(vaiz ? "O Vaizard pode ter até duas características Hollow, sorteadas com 1d250 (sem duplicatas). Registre aqui as que o mestre liberou." : C.dica) + "</p>" + arquivo(k, f) + (extra || "") + "</" + tag + ">";
   }
   function arquivo(k, f) {
@@ -277,11 +299,25 @@
   }
   function acoes(k, f) {
     var C = CATS[k], n = f.cat[k].length;
+    if (k === "tr") {
+      var vagas = Math.max(0, limiteDe(k, f) - n);
+      var resultados = (ultimasCaracteristicas.get(f) || []).filter(function (r) { return tem(f, k, r.i); });
+      return '<div class="cat-roll-head"><b>1d250</b><span>' +
+        (vagas ? vagas + (vagas === 1 ? " vaga disponível" : " vagas disponíveis") : "Todas as vagas preenchidas") +
+        '</span></div><div class="cat-bar">' +
+        (vagas ? '<button type="button" class="go" data-catroll="tr" data-quantidade="1">Sortear 1 característica</button>' : "") +
+        (vagas > 1 ? '<button type="button" class="go alt" data-catroll="tr">Sortear as ' + vagas + ' vagas</button>' : "") +
+        '<button type="button" class="go alt" data-catadd="tr">Abrir catálogo</button></div>' +
+        (resultados.length ? '<div class="cat-roll-resultados" id="fx-tr-resultados" tabindex="-1" role="region" aria-label="Resultado do último sorteio"><h5>Último sorteio</h5><ul>' +
+          resultados.map(function (r) {
+            return '<li><span class="cat-roll-dado" aria-label="Resultado no dado">' + r.i + '</span><span>' + esc(r.nome) + '</span></li>';
+          }).join("") + '</ul></div>' : "");
+    }
     var erro = motivoAdicionar(k, f);
     return (k === "an" && f.d.qn.nat !== "Anômalo" ? '<p class="fx-hint fx-aviso">Anomalias ficam inativas nesta natureza. Selecione Anômalo para registrar resultados.</p>' : "") +
       '<button type="button" class="go alt" data-catadd="' + k + '">' + (C.sortear ? "Registrar resultado do catálogo" : C.kido ? "+ Registrar " + C.titulo : "+ Escolher no catálogo") + '</button>' +
       (C.sortear && !erro && (k !== "an" || n === 0) ? '<button type="button" class="go alt" data-catroll="' + k + '">' +
-      (k === "tr" ? (n === 0 ? (limiteDe(k, f) === 2 ? "Sortear as duas" : "Sortear as três") : "Sortear restantes") : "Sortear anomalias") + "</button>" : "");
+      "Sortear anomalias</button>" : "");
   }
   function redesenhar(k, f) {
     var a = $("fx-cat-" + k); if (a) a.innerHTML = lista(k, f);
@@ -302,6 +338,7 @@
   }
 
   /* ---------- sorteio ---------- */
+  var ultimasCaracteristicas = new WeakMap();
   function ri(n) { return Math.floor(Math.random() * n); }
   function tem(f, k, i) { return ((f.cat && f.cat[k]) || []).some(function (x) { return x.i === i; }); }
   function motivoAdicionar(k, f, entrada) {
@@ -329,17 +366,18 @@
     }
     return pool[ri(pool.length)];
   }
-  function sortearOrigem(k, f) {
+  function sortearOrigem(k, f, quantidade) {
     if (motivoAdicionar(k, f) || (k === "an" && f.cat.an.length)) return;
     var dado = k === "an" ? ri(100) + 1 : 0;
-    var total = k === "tr" ? limiteDe(k, f) - f.cat.tr.length : dado <= 85 ? 1 : dado <= 98 ? 2 : 3;
-    var nomes = [];
-    while (nomes.length < total) {
+    var total = k === "tr" ? Math.min(quantidade || Infinity, limiteDe(k, f) - f.cat.tr.length) : dado <= 85 ? 1 : dado <= 98 ? 2 : 3;
+    var resultados = [];
+    while (resultados.length < total) {
       var r = sortear(k, f);
       if (!r) break;
-      f.cat[k].push({ i: r.i, n: "" }); nomes.push(r.nome);
+      f.cat[k].push({ i: r.i, n: "" }); resultados.push(r);
     }
-    return nomes.length ? (dado ? "1d100 = " + dado + " · " : "") + nomes.join(", ") : "";
+    if (k === "tr" && resultados.length) ultimasCaracteristicas.set(f, resultados);
+    return resultados.length ? (dado ? "1d100 = " + dado + " · " : "") + resultados.map(function (r) { return r.nome; }).join(", ") : "";
   }
 
   /* ---------- janela do seletor ---------- */
@@ -409,13 +447,12 @@
     box.innerHTML = r.slice(0, est.ate).map(function (x) {
       var on = tem(est.f, est.k, x.i), motivo = on ? "" : motivoAdicionar(est.k, est.f, x);
       var tags = tagsDaFicha(x, est.f);
-      return '<article class="cat-r' + (on ? " on" : "") + '" data-i="' + x.i + '" style="--c:' + (x.cor || "var(--blood)") + '"><div class="cat-ic">' + x.icone + '</div><div class="cat-b">' +
+      return '<article class="cat-r' + (on ? " on" : "") + (est.k === "tr" ? " cat-tr" : "") + '" data-i="' + x.i + '" style="--c:' + (x.cor || "var(--blood)") + '"><div class="cat-ic">' + x.icone + '</div><div class="cat-b">' +
         '<span class="tag">' + esc(C.prefixo + (C.prefixo === "#" ? pad3(x.i) : x.i)) + (x.sub ? " · " + esc(x.sub) : "") + "</span><h5>" + esc(x.nome) + "</h5>" +
         (tags.length ? '<div class="cat-tags">' + tags.map(function (t) { return "<i>" + esc(t) + "</i>"; }).join("") + "</div>" : "") +
-        (x.efeito ? '<p class="cat-ef">' + esc(x.efeito) + "</p>" : "") +
-        ((x.desc || x.extra) ? '<details class="cat-d"><summary>Descrição completa</summary>' + (x.desc ? "<p>" + esc(x.desc) + "</p>" : "") + (x.extra ? '<p class="fx-hint">' + esc(x.extra) + "</p>" : "") + "</details>" : "") +
+        (est.k === "tr" ? "" : detalhesCatalogo(x)) +
         (motivo ? '<p class="fx-hint">' + esc(motivo) + '</p>' : "") +
-        '</div><button type="button" class="go' + (on ? " alt" : "") + ' cat-pk" data-pick="' + x.i + '" aria-pressed="' + on + '"' + (motivo ? " disabled" : "") + ">" + (on ? "✓ Na ficha" : "Adicionar") + "</button></article>";
+        '</div>' + (est.k === "tr" ? detalhesCarac(x) : "") + '<button type="button" class="go' + (on ? " alt" : "") + ' cat-pk" data-pick="' + x.i + '" aria-pressed="' + on + '"' + (motivo ? " disabled" : "") + ">" + (on ? "✓ Na ficha" : "Adicionar") + "</button></article>";
     }).join("") + (r.length > est.ate ? '<button type="button" class="go alt cat-mais" data-cx="mais">Mostrar mais (' + (r.length - est.ate) + ")</button>" : "") + (!r.length ? '<p class="fx-empty">Nada encontrado com esses filtros.</p>' : "");
     if (manter) box.scrollTop = st;
   }

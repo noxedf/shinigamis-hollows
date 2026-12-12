@@ -144,7 +144,21 @@ function perfil() {
   $("imp").onclick = () => $("impF").click(); $("impF").onchange = e => importar(e.target.files[0]);
   $("expTodas").onclick = () => lista.length ? F.baixar("fichas-shinigamis-hollows.json", { tipo: "shinigamis-hollows-backup", versao: 2, fichas: lista }) : F.msg("Não há fichas.");
   let img = eu.avatarImage;
-  $("pImg").onchange = e => reduzir(e.target.files[0], 192, d => { img = d; document.querySelector(".conta-img .av").innerHTML = avatar(d, eu.name); $("pMsg").textContent = "Imagem pronta. Clique em Salvar perfil."; });
+  $("pImg").onchange = async e => {
+    const input = e.target, file = input.files[0], rota = location.hash;
+    input.value = "";
+    if (!file) return;
+    const valida = () => input.isConnected && location.hash === rota;
+    try {
+      const recorte = await window.SHRecorte.escolher(file, { lado: 192, alvo: 50000, quadrado: true, valida });
+      if (!recorte || !valida()) return;
+      img = recorte;
+      document.querySelector(".conta-img .av").innerHTML = avatar(img, eu.name);
+      $("pMsg").textContent = "Imagem pronta. Clique em Salvar perfil.";
+    } catch (falha) {
+      if (valida()) $("pMsg").textContent = falha.message;
+    }
+  };
   $("pSemImg").onclick = () => { img = ""; document.querySelector(".conta-img .av").innerHTML = avatar("", eu.name); $("pMsg").textContent = "Imagem removida. Clique em Salvar perfil."; };
   $("pSalvar").onclick = async () => {
     const name = $("pNome").value.trim().slice(0, 60); if (!name) { $("pMsg").textContent = "Digite um nome."; return; }
@@ -157,14 +171,6 @@ function perfil() {
   };
   $("pSenha").onclick = () => sendPasswordResetEmail(auth, eu.email).then(() => $("pMsg").textContent = "Link enviado para " + eu.email).catch(e => $("pMsg").textContent = ERROS[e.code] || e.code);
 }
-function reduzir(file, S, cb) {
-  if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) return;
-  const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => {
-    const c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d"), r = Math.max(S / im.width, S / im.height);
-    x.fillStyle = "#000"; x.fillRect(0, 0, S, S); x.drawImage(im, (S - im.width * r) / 2, (S - im.height * r) / 2, im.width * r, im.height * r); cb(c.toDataURL("image/jpeg", .82)); }; im.src = rd.result; };
-  rd.readAsDataURL(file);
-}
-
 /* ---------- fichas na nuvem ---------- */
 async function gravarNovo(f) {
   const json = JSON.stringify(f); ultimoJson[f.id] = json; fichas.set(f.id, f); dono[f.id] = { uid: eu.uid, nome: eu.name };

@@ -546,45 +546,35 @@
     if (c) { h.setAttribute("data-capa", "1"); h.style.setProperty("--capa", "url(" + c.src + ")"); }
     else { h.removeAttribute("data-capa"); h.style.removeProperty("--capa"); }
   }
-  /* reduz a imagem (lado maior 900 px, JPEG) e tenta caber em ~140 KB */
-  function reduzirImg(file, cb, compacto) {
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { msg("Use PNG, JPG ou WebP."); return cb(null); }
-    var rd = new FileReader();
-    rd.onerror = function () { cb(null); };
-    rd.onload = function () {
-      var im = new Image();
-      im.onerror = function () { msg("Não consegui abrir essa imagem."); cb(null); };
-      im.onload = function () {
-        var lado = compacto ? 640 : 900, alvo = compacto ? 65000 : 190000, q = 0.8, out = "";
-        for (var t = 0; t < 5; t++) {
-          var r = Math.min(1, lado / Math.max(im.width, im.height)), c = document.createElement("canvas");
-          c.width = Math.max(1, Math.round(im.width * r)); c.height = Math.max(1, Math.round(im.height * r));
-          var x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
-          out = c.toDataURL("image/jpeg", q);
-          if (out.length <= alvo) break;
-          q = Math.max(0.5, q - 0.08); lado = Math.round(lado * 0.82);
-        }
-        cb(out.length <= 290000 ? out : null);
-      };
-      im.src = rd.result;
-    };
-    rd.readAsDataURL(file);
-  }
-  function galAdd(files, cat) {
+  async function galAdd(files, cat) {
     var f = cur(); if (!f || !files || !files.length) return;
-    var lista = Array.prototype.slice.call(files), feitas = 0, recusadas = 0;
-    (function prox() {
-      if (cur() !== f) return;
-      var file = lista.shift();
-      if (!file) { if (feitas) { touch(f); save(); galRefresh(); msg(feitas + (feitas === 1 ? " imagem adicionada." : " imagens adicionadas.") + (recusadas ? " " + recusadas + " não coube(ram)." : "")); } else if (recusadas) msg("Não coube: a ficha já está no limite de imagens."); return; }
-      if (f.imgs.length >= IMG_MAX) { recusadas += 1 + lista.length; lista = []; return prox(); }
-      reduzirImg(file, function (url) {
-        if (cur() !== f) return;
-        if (!url) { recusadas++; return prox(); }
-        if (imgBytes(f) + url.length > IMG_ORCAMENTO) { recusadas++; msg("Limite de tamanho da ficha atingido. Remova uma imagem para colocar outra."); return prox(); }
-        f.imgs.push({ id: uid(), cat: cat, leg: "", src: url }); feitas++; prox();
-      });
-    })();
+    var lista = Array.from(files), feitas = 0, recusadas = 0, erro = "";
+    var rota = window.location.hash;
+    var valida = function () { return cur() === f && window.location.hash === rota; };
+    for (var file of lista) {
+      if (!valida()) return;
+      if (f.imgs.length >= IMG_MAX) { erro = "A ficha já está no limite de imagens."; break; }
+      try {
+        var url = await window.SHRecorte.escolher(file, { lado: 900, alvo: 190000, valida: valida });
+        if (!valida()) return;
+        if (!url) continue;
+        if (imgBytes(f) + url.length > IMG_ORCAMENTO) {
+          recusadas++;
+          erro = "A ficha está sem espaço para essa imagem.";
+          continue;
+        }
+        f.imgs.push({ id: uid(), cat: cat, leg: "", src: url });
+        feitas++;
+        touch(f); save(); galRefresh();
+      } catch (falha) {
+        recusadas++;
+        erro = falha.message;
+      }
+    }
+    if (!valida()) return;
+    var resumo = feitas ? feitas + (feitas === 1 ? " imagem adicionada." : " imagens adicionadas.") : "";
+    if (recusadas && feitas) resumo += " " + recusadas + " não adicionadas.";
+    if (resumo || erro) msg([resumo, erro].filter(Boolean).join(" "));
   }
   function ver(id) {
     var f = cur(), m = f && f.imgs.filter(function (x) { return x.id === id; })[0]; if (!m) return;
@@ -622,23 +612,30 @@
     if (media) media.outerHTML = imagemHabilidade(r, p);
   }
   var uploadsHabilidade = new WeakMap();
-  function carregarImagemHabilidade(file, p) {
+  async function carregarImagemHabilidade(file, p) {
     var f = cur(), r = f && getPath(f, p);
     if (!file || !r) return;
-    var upload = {};
+    var upload = {}, rota = window.location.hash, partes = p.split(".");
     uploadsHabilidade.set(r, upload);
-    reduzirImg(file, function (url) {
-      if (cur() !== f || uploadsHabilidade.get(r) !== upload) return;
-      uploadsHabilidade.delete(r);
-      var partes = p.split("."), pos = f[partes[0]][partes[1]].indexOf(r);
-      if (pos < 0) return;
-      if (!url) { msg("Não foi possível adicionar a imagem. Use um arquivo PNG, JPG ou WebP válido."); return; }
+    var itens = f[partes[0]][partes[1]];
+    var valida = function () {
+      return cur() === f && window.location.hash === rota && uploadsHabilidade.get(r) === upload &&
+        f[partes[0]][partes[1]] === itens && itens.indexOf(r) >= 0;
+    };
+    try {
+      var url = await window.SHRecorte.escolher(file, { lado: 640, alvo: 65000, valida: valida });
+      if (!url || !valida()) return;
       if (imgBytes(f) - (r.img || "").length + url.length > IMG_ORCAMENTO) {
-        msg("O espaço para imagens da ficha está cheio. Remova uma imagem ou escolha um arquivo menor."); return;
+        msg("O espaço para imagens da ficha está cheio. Remova uma imagem ou escolha um arquivo menor.");
+        return;
       }
-      atualizarImagemHabilidade(f, r, partes[0] + "." + partes[1] + "." + pos, url);
+      atualizarImagemHabilidade(f, r, partes[0] + "." + partes[1] + "." + itens.indexOf(r), url);
       msg("Imagem da habilidade salva na ficha.");
-    }, true);
+    } catch (falha) {
+      if (valida()) msg(falha.message);
+    } finally {
+      if (uploadsHabilidade.get(r) === upload) uploadsHabilidade.delete(r);
+    }
   }
 
   /* ---------- editor ---------- */
@@ -1215,23 +1212,20 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   function exportOne() { var f = cur(); if (!f) return; download("ficha-" + slug(f.nome) + ".json", { tipo: "shinigamis-hollows-ficha", versao: 2, ficha: f }); msg("Ficha exportada."); }
-  function photo(file) {
+  async function photo(file) {
     var f = cur(); if (!f || !file) return;
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { msg("Use PNG, JPG ou WebP."); return; }
-    var rd = new FileReader();
-    rd.onload = function () {
-      var img = new Image();
-      img.onload = function () {
-        var S = 240, c = document.createElement("canvas"); c.width = S; c.height = S;
-        var ctx = c.getContext("2d"), r = Math.max(S / img.width, S / img.height), w = img.width * r, h = img.height * r;
-        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, S, S); ctx.drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
-        f.retrato = c.toDataURL("image/jpeg", 0.82); touch(f); save();
-        $("fxPic").innerHTML = '<img src="' + f.retrato + '" alt="Retrato de ' + esc(f.nome) + '">'; heroAv(f);
-        $("fxNoPhoto").hidden = false; };
-      img.onerror = function () { msg("Não consegui abrir essa imagem."); };
-      img.src = rd.result;
-    };
-    rd.readAsDataURL(file);
+    var rota = window.location.hash;
+    var valida = function () { return cur() === f && window.location.hash === rota; };
+    try {
+      var url = await window.SHRecorte.escolher(file, { lado: 240, alvo: 65000, quadrado: true, valida: valida });
+      if (!url || !valida()) return;
+      f.retrato = url; touch(f); save();
+      $("fxPic").innerHTML = '<img src="' + f.retrato + '" alt="Retrato de ' + esc(f.nome) + '">';
+      heroAv(f);
+      $("fxNoPhoto").hidden = false;
+    } catch (falha) {
+      if (valida()) msg(falha.message);
+    }
   }
 
   /* ---------- ações ---------- */
@@ -1368,10 +1362,14 @@
     }
     if (b.hasAttribute("data-catroll")) {
       if (!f || !window.SHCat) return;
-      var rk = b.getAttribute("data-catroll"), rr = SHCat.sortearOrigem(rk, f);
+      var rk = b.getAttribute("data-catroll"), quantidade = b.hasAttribute("data-quantidade") ? 1 : undefined;
+      var rr = SHCat.sortearOrigem(rk, f, quantidade);
       if (!rr) { msg("Nenhum sorteio disponível para este catálogo."); return; }
       if (rk === "tr") atualizarEvolCarac(f);
-      touch(f); save(); SHCat.redesenhar(rk, f); derive(); msg(rr);
+      touch(f); save(); SHCat.redesenhar(rk, f); derive();
+      var resultado = rk === "tr" && $("fx-tr-resultados");
+      if (resultado) resultado.focus();
+      else msg(rr);
       return;
     }
     if (b.hasAttribute("data-catdel")) {

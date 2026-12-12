@@ -22,18 +22,18 @@
     "Duração", "Técnicas ou aprimoramentos que pode desenvolver"];
   var formas = {
     ress: [
-      ["12%", "+5%", "12%", "4%", "1", "5%", "—", "Enquanto sustentada", "1 técnica"],
-      ["15%", "+8%", "11%", "4%", "1", "8%", "—", "Enquanto sustentada", "2 técnicas"],
-      ["18%", "+12%", "10%", "3%", "2", "10%", "5%", "Enquanto sustentada", "3 técnicas"],
-      ["22%", "+16%", "9%", "3%", "2", "12%", "8%", "Enquanto sustentada", "4 técnicas"],
-      ["25%", "+20%", "8%", "2%", "3", "15%", "10%", "Enquanto sustentada", "5 técnicas"]
+      ["15%", "+5%", "12%", "4%", "1", "5%", "—", "Enquanto sustentada", "1 técnica"],
+      ["20%", "+8%", "11%", "4%", "1", "8%", "—", "Enquanto sustentada", "2 técnicas"],
+      ["26%", "+12%", "10%", "3%", "2", "10%", "5%", "Enquanto sustentada", "3 técnicas"],
+      ["32%", "+16%", "9%", "3%", "2", "12%", "8%", "Enquanto sustentada", "4 técnicas"],
+      ["40%", "+20%", "8%", "2%", "3", "15%", "10%", "Enquanto sustentada", "5 técnicas"]
     ],
     seg: [
-      ["25%", "+25%", "22%", "8%", "3", "15%", "10%", "Enquanto sustentada", "1 aprimoramento"],
-      ["26%", "+27%", "21%", "7%", "3", "17%", "12%", "Enquanto sustentada", "2 aprimoramentos"],
-      ["27%", "+30%", "20%", "7%", "4", "19%", "15%", "Enquanto sustentada", "3 aprimoramentos"],
-      ["28%", "+32%", "18%", "6%", "4", "22%", "18%", "Enquanto sustentada", "4 aprimoramentos"],
-      ["30%", "+35%", "16%", "5%", "4", "25%", "20%", "Enquanto sustentada", "5 aprimoramentos"]
+      ["40%", "+25%", "22%", "9%", "3", "15%", "10%", "Enquanto sustentada", "1 aprimoramento"],
+      ["47%", "+27%", "21%", "8%", "3", "17%", "12%", "Enquanto sustentada", "2 aprimoramentos"],
+      ["54%", "+30%", "20%", "8%", "4", "19%", "15%", "Enquanto sustentada", "3 aprimoramentos"],
+      ["62%", "+32%", "18%", "7%", "4", "22%", "18%", "Enquanto sustentada", "4 aprimoramentos"],
+      ["70%", "+35%", "16%", "7%", "4", "25%", "20%", "Enquanto sustentada", "5 aprimoramentos"]
     ]
   };
   var tecnicas = [
