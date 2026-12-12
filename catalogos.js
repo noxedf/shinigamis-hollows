@@ -80,7 +80,7 @@
     },
     an: {
       titulo: "Anomalias Quincy", um: "anomalia", limite: 3,
-      dica: "Só o Quincy de natureza Anômala tem anomalia (a Ordinária não tem). Quantidade no sorteio: 85% uma, 13% duas, 2% três. Raridade: 45% Comum, 30% Incomum, 15% Rara, 8% Épica, 2% Lendária, sem duplicatas.",
+      dica: "Só o Quincy de natureza Anômala tem anomalias. O sorteio dá uma (85%), duas (13%) ou três (2%). Cada uma tem sua própria rolagem de raridade: 45% Comum, 30% Incomum, 15% Rara, 8% Épica e 2% Lendária. A mesma raridade pode sair mais de uma vez, com anomalias distintas.",
       f1: "Raridade", f2: "Origem", sortear: true, prefixo: "#",
       linhas: function () {
         return (dados().AN || []).map(function (a) {
@@ -287,15 +287,17 @@
       (k === "tr" ? '<div class="cat-roll fx-noprint" id="fx-catbar-tr">' + acoes(k, f) + '</div>' : "") +
       '<div class="cat-list" id="fx-cat-' + k + '">' + lista(k, f) + "</div>" +
       (k === "tr" ? "" : '<div class="cat-bar fx-noprint" id="fx-catbar-' + k + '">' + acoes(k, f) + "</div>") +
-      '<p class="fx-hint">' + esc(vaiz ? "O Vaizard pode ter até duas características Hollow, sorteadas com 1d250 (sem duplicatas). Registre aqui as que o mestre liberou." : C.dica) + "</p>" + arquivo(k, f) + (extra || "") + "</" + tag + ">";
+      '<p class="fx-hint">' + esc(vaiz ? "O Vaizard pode ter até duas características Hollow, sorteadas com 1d250 (sem duplicatas). Registre aqui as que o mestre liberou." : C.dica) + "</p>" +
+      (k === "an" ? '<div id="fx-catarquivo-an">' + arquivo(k, f) + '</div>' : arquivo(k, f)) + (extra || "") + "</" + tag + ">";
   }
   function arquivo(k, f) {
     var itens = f.catArquivo && f.catArquivo[k];
     if (!itens || !itens.length) return "";
-    return '<details class="fx-regra"><summary>Entradas antigas excedentes</summary><ul class="plain">' + itens.map(function (r) {
+    return '<details class="fx-regra"><summary>Entradas antigas excedentes</summary><ul class="plain">' + itens.map(function (r, i) {
       var entrada = achar(k, r.i);
       return "<li><b>" + esc(entrada ? entrada.nome : "#" + r.i) + "</b>" +
-        (r.n ? " · " + esc(r.n) : "") + (r.img ? '<details><summary>Imagem arquivada</summary><img class="fx-arquivo-img" src="' + esc(r.img) + '" alt="" loading="lazy"></details>' : "") + "</li>";
+        (r.n ? " · " + esc(r.n) : "") + (r.img ? '<details><summary>Imagem arquivada</summary><img class="fx-arquivo-img" src="' + esc(r.img) + '" alt="" loading="lazy"></details>' : "") +
+        (k === "an" && entrada ? ' <button type="button" class="go alt fx-noprint" data-restaurar-an="' + i + '">Restaurar anomalia</button>' : "") + "</li>";
     }).join("") + "</ul></details>";
   }
   function acoes(k, f) {
@@ -324,6 +326,13 @@
     var a = $("fx-cat-" + k); if (a) a.innerHTML = lista(k, f);
     var b = $("fx-catn-" + k); if (b) b.textContent = contagem(k, f);
     var bar = $("fx-catbar-" + k); if (bar) bar.innerHTML = acoes(k, f);
+    var antigas = k === "an" && $("fx-catarquivo-an");
+    if (antigas) {
+      var aberto = antigas.querySelector("details[open]");
+      antigas.innerHTML = arquivo(k, f);
+      var detalhes = antigas.querySelector("details");
+      if (detalhes && aberto) detalhes.open = true;
+    }
   }
   function texto(k, f) {
     var a = (f.cat && f.cat[k]) || [];
@@ -351,9 +360,15 @@
     if (entrada && entrada.grau && window.SHFicha && SHFicha.grauDe(f.prof[entrada.prof || k]) < entrada.grau) {
       return (C.kido ? "Exige proficiência em Kidō de grau " : "Esta técnica exige proficiência de grau ") + entrada.grau + ".";
     }
-    if (k === "an" && entrada && entrada.i >= 106 && a.some(function (r) { return r.i >= 106; })) {
-      return "O Quincy pode ter uma única anomalia Épica ou Lendária.";
-    }
+    return "";
+  }
+  function restaurarAnomalia(f, indice) {
+    var arquivo = f.catArquivo.an, item = arquivo[indice], entrada = item && achar("an", item.i);
+    if (!entrada) return "Anomalia arquivada indisponível.";
+    if (tem(f, "an", item.i)) return "Essa anomalia já está na ficha.";
+    var erro = motivoAdicionar("an", f, entrada);
+    if (erro) return erro;
+    f.cat.an.push(arquivo.splice(indice, 1)[0]);
     return "";
   }
   function sortear(k, f) {
@@ -361,7 +376,6 @@
     if (!pool.length) return null;
     if (k === "an") {                       /* raridade ponderada: 45/30/15/8/2 */
       var d = ri(100) + 1, rar = d <= 45 ? "Comum" : d <= 75 ? "Incomum" : d <= 90 ? "Rara" : d <= 98 ? "Épica" : "Lendária";
-      if (d >= 91 && f.cat.an.some(function (r) { return r.i >= 106; })) rar = "Rara";
       var p2 = pool.filter(function (r) { return r.f1 === rar; });
       if (p2.length) pool = p2;
     }
@@ -459,5 +473,6 @@
   }
 
   window.SHCat = { CATS: CATS, ORDEM: ORDEM, linhas: linhas, achar: achar, secao: secao, lista: lista, redesenhar: redesenhar, texto: texto,
-    resumoCarac: resumoCarac, atualizarGrauHollow: atualizarGrauHollow, sortearOrigem: sortearOrigem, limiteDe: limiteDe, abrir: abrir, fechar: fechar, tem: tem, limpar: function () { cache = {}; } };
+    resumoCarac: resumoCarac, atualizarGrauHollow: atualizarGrauHollow, sortearOrigem: sortearOrigem, restaurarAnomalia: restaurarAnomalia,
+    limiteDe: limiteDe, abrir: abrir, fechar: fechar, tem: tem, limpar: function () { cache = {}; } };
 })();

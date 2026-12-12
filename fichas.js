@@ -271,8 +271,7 @@
         if (k === "holTec") item.grau = clamp(r.grau, 0, 5);
         copiarImagem(item, r);
         var excedeu = (k === "tr" || k === "an") && f.cat[k].length >= (k === "tr" && f.raca === "Shinigami" ? 2 : 3);
-        var raridade = k === "an" && i >= 106 && f.cat.an.some(function (a) { return a.i >= 106; });
-        if (excedeu || raridade) f.catArquivo[k].push(item);
+        if (excedeu) f.catArquivo[k].push(item);
         else f.cat[k].push(item);
       });
     });
@@ -1395,6 +1394,13 @@
       var resultado = rk === "tr" && $("fx-tr-resultados");
       if (resultado) resultado.focus();
       else msg(rr);
+      return;
+    }
+    if (b.hasAttribute("data-restaurar-an")) {
+      if (!f || !window.SHCat) return;
+      var erro = SHCat.restaurarAnomalia(f, Number(b.getAttribute("data-restaurar-an")));
+      if (erro) { msg(erro); return; }
+      touch(f); save(); SHCat.redesenhar("an", f); derive(); msg("Anomalia restaurada na ficha.");
       return;
     }
     if (b.hasAttribute("data-catdel")) {
