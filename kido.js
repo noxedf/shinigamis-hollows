@@ -53,6 +53,7 @@
       watch();
     }
     /* partículas de reiatsu na cor da seção */
+    if (matchMedia("(max-width: 760px), (pointer: coarse)").matches) return; /* celular: sem partículas, economiza bateria */
     var c = document.createElement("canvas"), x = c.getContext("2d"), P = [], col = "#f6d77c", f = 0;
     c.className = "reiatsu"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c);
     function size() { c.width = innerWidth; c.height = innerHeight; }

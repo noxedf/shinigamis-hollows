@@ -99,10 +99,10 @@ Nova página **Quincys** (`#quincys`, no grupo Mundo, depois de Fullbringers), m
 - Sistema de Jogo funciona como índice. Kidō permanece em uma página de catálogo vinculada a Shinigamis (para manter a consulta das 297 técnicas).
 - Vaizards passa a integrar Shinigamis; o catálogo e o sorteio de características Hollow preservam seus IDs.
 - As páginas raciais possuem visão geral e roteiro de desenvolvimento. Foram revisadas as descrições raciais, as 250 características Hollow e as 150 técnicas Fullbring, com separação entre conceito e efeito.
-- O modificador usa o divisor 5 em Regras e na ficha. O teto permanente agora é 300 (+58) e o temporário é 600 (+118). O limite por nível é `10 + 3 × (nível − 1)`, acompanhando os 3 pontos recebidos por avanço até o nível 100.
+- O modificador usa o divisor 5 em Regras e na ficha. O teto permanente agora é 300 (+58) e o temporário é 450 (+88). O limite por nível é `10 + 3 × (nível − 1)`, acompanhando os 3 pontos recebidos por avanço até o nível 100.
 - A criação usa `2d4 + 2` para cada atributo e `2d20 + Resistência inicial` para o HP. A ficha aplica as rolagens automaticamente e permite refazê-las no nível 1 mediante confirmação.
 - Todos os 297 Kidō recebem custo de Reiatsu calculado por Poder e Complexidade, em uma matriz calibrada pela escala energética dos Gintō. Técnicas mantidas pagam 20% do custo-base por turno, arredondado para cima em múltiplos de 5.
-- As anomalias Quincy não concedem mais aumentos no atributo bruto. Os antigos bônus fixos foram convertidos em bônus de teste equivalentes (+1 para cada 5 pontos), enquanto amplificações percentuais continuam temporárias e limitadas ao teto efetivo 600.
+- As anomalias Quincy não concedem mais aumentos no atributo bruto. Os antigos bônus fixos foram convertidos em bônus de teste equivalentes (+1 para cada 5 pontos), enquanto amplificações percentuais continuam temporárias e limitadas ao teto efetivo 450.
 - O núcleo de combate foi balanceado: Reiatsu máxima `50 + Espírito × 5 + Nível × 5`, HP ganha de 5 a 15 pontos por avanço, CDs usam metade do modificador, redução normal para em 50% e cura/regeneração recebeu limites. As faixas de dano por Poder são somente uma régua aproximada para compreender a ordem de grandeza de cada Grau; não calculam, limitam ou modificam o dano individual das habilidades.
 - As tabelas, efeitos originais dos catálogos e propostas pendentes permanecem. A revisão editorial não representa um rebalanceamento.
 
@@ -227,3 +227,39 @@ Só `ficha.css` (bloco "MOBILE · LEVA 2" no fim) e o `?v=10` do `ficha.css` em 
 - `icones-compendio.js` (novo, depois de `icones-tecnicas.js`; `index.html` carrega `icones-compendio.js?v=1`): reaproveita `SH_ICO.st` no compêndio. Menu lateral: um ícone por capítulo (13) e por item de bloco (102, escolhido pelo título na tabela `KW`; sem correspondência, vale o ícone do capítulo). Páginas: ícone no título de cada bloco (`h3.bt`, 103) e no cabeçalho da página (`#pageTitle`, que troca ao mudar de rota). Um `MutationObserver` recoloca os ícones quando o menu é reconstruído.
 - `compendio.css` (novo, `?v=1`): tamanhos, halo e as mesmas animações da ficha, mas **só nos ícones visíveis na tela** (classe `.vivo`, via `IntersectionObserver`), para não pesar no celular. Respeita "reduzir movimento" e some na impressão.
 - Para mudar o ícone de um item, edite a tabela `KW` (por título) ou `CH` (por capítulo). Para desfazer, remova o `<link>` e o `<script>` novos.
+
+## Leva 12 — Ajuste manual e ficha dinâmica (12/12/2026)
+
+- O bloco Base / Ajuste manual / Total de cada atributo foi redesenhado: campos com botões − e + (Shift multiplica por 10), ajuste manual verde quando positivo, vermelho quando negativo e tracejado quando zerado, e o Total numa faixa de destaque.
+- Atributos dinâmicos: o número e o hexágono do modificador "pulam" ao mudar, a barra brilha ao subir e o cartão ganha mais brilho conforme o valor (camadas a partir de 40, 100, 200 e 300).
+- Entrada escalonada dos cartões, elevação ao passar o mouse e microinterações em botões, medidores e campos.
+- `ficha5.css` (novo, carregado depois de `ficha4.css`) guarda todo o visual; `fichas.js` ganhou o novo markup, a classe de camada e o clique dos botões.
+
+## Acabamento geral do design (12/12/2026)
+
+- `design3.css` (novo, carregado depois de `design2.css`; `index.html` carrega `design3.css?v=1`): camada de acabamento que usa as cores de cada seção. Para desfazer, remova o `<link>`.
+- Leitura: linha de texto mais larga (76ch), entrelinha 1,78, negritos na cor da seção e marcadores de lista coloridos.
+- Blocos com mais profundidade e espaço entre eles; título com filete em degradê.
+- Gavetas: trilho de cor ao abrir, título realçado e animação suave do conteúdo.
+- Tabelas: cantos arredondados, linhas alternadas, destaque ao passar o mouse e primeira coluna em destaque.
+- Botões e campos: estados de foco, toque e hover consistentes; barra de rolagem no tema.
+- Celular: blocos e tabelas mais compactos, gavetas com altura de toque maior. Respeita "reduzir movimento".
+
+## Celular e desempenho (12/12/2026)
+
+- `mobile.css` (novo, carregado depois de `design3.css`; `index.html` carrega `mobile.css?v=1`). Para desfazer, remova o `<link>`.
+- Desempenho: `content-visibility: auto` nos blocos e nas listas do Kidō (o navegador só desenha o que está perto da tela; a página tem cerca de 37 mil elementos). No celular, animações contínuas rodam uma vez só e o desfoque de fundo some.
+- `kido.js`: as partículas de reiatsu (canvas) não rodam em tela pequena ou de toque.
+- Imagens: `banner.jpg` e `bg.jpg` viraram `banner.webp` e `bg.webp` no tamanho original (1920×640 e 1672×941) com qualidade 92, visualmente idênticas; `index.html` aponta para os novos. Os JPG antigos foram removidos do zip; apague-os também do repositório. `art/site-icon.png` foi mantido como no original.
+- Uso: campos com 16 px (sem zoom automático no iOS), alvos de toque de 44 px, abertura de página mais curta, blocos com menos margem lateral e área segura do aparelho respeitada.
+
+## Visual do celular (12/12/2026)
+
+- `mobile2.css` (novo, carregado depois de `mobile.css`; `index.html` carrega `mobile2.css?v=1`). Para desfazer, remova o `<link>`.
+- Botões de ação em coluna, com largura total e altura igual; gavetas abertas com moldura leve (só o trilho de cor); kanji de fundo menor; botão de voltar ao topo menor e translúcido; cartões com resposta ao toque; chips "Nesta página" com encaixe na rolagem lateral; rodapé com espaço para o botão flutuante.
+
+## Menos molduras e novo banner (12/12/2026)
+
+- `design4.css` (novo, carregado por último; `index.html` carrega `design4.css?v=1`). Para desfazer, remova o `<link>`.
+- O bloco é o único "cartão": gavetas, cartões, ferramentas e tabelas dentro dele ficam mais planos (sem sombra e com borda suave). Brilho das aberturas de página reduzido.
+- Celular: o banner da home mostra a lua, o portal e o personagem (`background-position: 84% center`), e os cartões dentro das gavetas ficam mais compactos.
