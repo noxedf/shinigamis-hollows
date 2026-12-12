@@ -17,7 +17,7 @@
   .fxs #fxEditor .fx-bar [data-act="export"] { font-size: 0; }
   .fxs #fxEditor .fx-bar [data-act="export"]::after { content: "Exportar"; font-size: .82rem; }
   .fxs #fxEditor .fx-bar .fx-danger { grid-column: 1 / 2; margin-left: 0; min-height: 40px; font-size: .8rem; }
-  .fxs #fxEditor .fx-bar .fx-mob { grid-column: 2 / -1; min-height: 40px; }
+  .fxs #fxEditor .fx-bar [data-act="fold"] { grid-column: 2 / -1; min-height: 40px; }
 }
 
 /* --- Identidade no celular: retrato ao lado dos botões, não solto --- */

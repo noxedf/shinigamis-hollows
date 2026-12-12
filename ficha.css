@@ -858,22 +858,18 @@ body[data-page="ficha"] .cols{grid-template-columns:minmax(0,1fr)}
 }
 @media print{.fxs .fx-press{display:none}}
 
-/* =====================================================================
-   MOBILE · LEVA 3  (≤760px): seções recolhíveis, listas e complemento racial
-   ===================================================================== */
-.fxs .fx-mob{display:none}
-@media screen and (max-width:760px){
-  .fxs .fx-mob{display:block}
-  .fxs .fx-bar .fx-mob{grid-column:1/-1;min-height:38px;font-size:.8rem;opacity:.85}
-
-  /* título de seção vira botão que recolhe/abre */
+/* Seções recolhíveis na tela. Na impressão, o conteúdo fica visível. */
+@media screen{
   .fxs .fx-sec>.st[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;min-height:34px;padding-right:34px}
   .fxs .fx-sec>.st[role=button]::after{content:"";position:absolute;right:4px;top:.35em;width:9px;height:9px;border:solid var(--blood-l);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
   .fxs .fx-sec.fechada>.st[role=button]::after{transform:rotate(-45deg)}
   .fxs .fx-sec.fechada>:not(.st){display:none!important}
   .fxs .fx-sec.fechada{padding-bottom:6px}
   .fxs .fx-sec.fechada>.st{margin-bottom:0;padding-bottom:10px;border-bottom-color:transparent}
+}
 
+@media screen and (max-width:760px){
+  .fxs .fx-bar [data-act="fold"]{grid-column:1/-1;min-height:38px;font-size:.8rem;opacity:.85}
   .fxs .fx-sec>.go[data-add]{width:100%;min-height:44px}
 
   /* checkbox em cartão */
@@ -921,10 +917,10 @@ body[data-page="ficha"] .cols{grid-template-columns:minmax(0,1fr)}
 .fxs .cat-tr-text p{margin:0;padding:9px 11px;border-radius:8px;background:rgba(0,0,0,.2);font-size:.95rem;line-height:1.55;overflow-wrap:anywhere}
 .fxs .cat-tr-text b{display:block;margin-bottom:3px;color:var(--blood-l);font-size:.79rem}
 .fxs .cat-tr-config textarea{min-height:3.8rem;resize:vertical}
-.fxs .cat-r.cat-tr .cat-pk{grid-column:3;grid-row:1}
+.fxs .cat-r.cat-leitura .cat-pk{grid-column:3;grid-row:1}
 @media(max-width:760px){
   .fxs .cat-tr-text{grid-template-columns:minmax(0,1fr)}
-  .fxs .cat-r.cat-tr .cat-pk{grid-column:1/-1;grid-row:auto}
+  .fxs .cat-r.cat-leitura .cat-pk{grid-column:1/-1;grid-row:auto}
 }
 
 /* Campos de texto que acompanham o conteúdo da ficha. */
@@ -945,3 +941,12 @@ body[data-page="ficha"] .cols{grid-template-columns:minmax(0,1fr)}
   .fxs .fx-texto-expansivel>textarea{display:none}
   .fxs .fx-texto-expansivel>span{visibility:visible;min-height:0;padding:0}
 }
+
+
+.fxs .cat-leitura-texto{grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+.fxs .cat-leitura-texto>p{margin:0 0 .5rem}
+.fxs .cat-leitura-passos{display:grid;gap:6px;margin:0}
+.fxs .cat-leitura-passos>div{padding:8px 11px;border-radius:8px;background:rgba(0,0,0,.2)}
+.fxs .cat-leitura-passos dt{font-weight:700;color:var(--blood-l)}
+.fxs .cat-leitura-passos dd{margin:.15rem 0 0;line-height:1.55}
+.fxs .cat-tr-text>p:only-child{grid-column:1/-1}

@@ -99,10 +99,10 @@ Nova página **Quincys** (`#quincys`, no grupo Mundo, depois de Fullbringers), m
 - Sistema de Jogo funciona como índice. Kidō permanece em uma página de catálogo vinculada a Shinigamis (para manter a consulta das 297 técnicas).
 - Vaizards passa a integrar Shinigamis; o catálogo e o sorteio de características Hollow preservam seus IDs.
 - As páginas raciais possuem visão geral e roteiro de desenvolvimento. Foram revisadas as descrições raciais, as 250 características Hollow e as 150 técnicas Fullbring, com separação entre conceito e efeito.
-- O modificador usa o divisor 5 em Regras e na ficha. O teto permanente agora é 300 (+58) e o temporário é 450 (+88). O limite por nível é `10 + 3 × (nível − 1)`, acompanhando os 3 pontos recebidos por avanço até o nível 100.
+- O modificador usa o divisor 5 em Regras e na ficha. O teto permanente agora é 300 (+58) e o temporário é 600 (+118). O limite por nível é `10 + 3 × (nível − 1)`, acompanhando os 3 pontos recebidos por avanço até o nível 100.
 - A criação usa `2d4 + 2` para cada atributo e `2d20 + Resistência inicial` para o HP. A ficha aplica as rolagens automaticamente e permite refazê-las no nível 1 mediante confirmação.
 - Todos os 297 Kidō recebem custo de Reiatsu calculado por Poder e Complexidade, em uma matriz calibrada pela escala energética dos Gintō. Técnicas mantidas pagam 20% do custo-base por turno, arredondado para cima em múltiplos de 5.
-- As anomalias Quincy não concedem mais aumentos no atributo bruto. Os antigos bônus fixos foram convertidos em bônus de teste equivalentes (+1 para cada 5 pontos), enquanto amplificações percentuais continuam temporárias e limitadas ao teto efetivo 450.
+- As anomalias Quincy não concedem mais aumentos no atributo bruto. Os antigos bônus fixos foram convertidos em bônus de teste equivalentes (+1 para cada 5 pontos), enquanto amplificações percentuais continuam temporárias e limitadas ao teto efetivo 600.
 - O núcleo de combate foi balanceado: Reiatsu máxima `50 + Espírito × 5 + Nível × 5`, HP ganha de 5 a 15 pontos por avanço, CDs usam metade do modificador, redução normal para em 50% e cura/regeneração recebeu limites. As faixas de dano por Poder são somente uma régua aproximada para compreender a ordem de grandeza de cada Grau; não calculam, limitam ou modificam o dano individual das habilidades.
 - As tabelas, efeitos originais dos catálogos e propostas pendentes permanecem. A revisão editorial não representa um rebalanceamento.
 

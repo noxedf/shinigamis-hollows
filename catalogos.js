@@ -217,11 +217,24 @@
       " · " + (p.bonus ? "+" + p.bonus + " em teste ligado à característica" : "Sem bônus de evolução");
   }
 
+  function leituraRacial(k) {
+    return ["tr", "holTec", "an", "gi", "fb", "zanjutsu", "hakuda", "hoho"].indexOf(k) !== -1;
+  }
+
   function detalhesCarac(r) {
     return '<div class="cat-tr-text">' +
       (r.desc ? '<p><b>Descrição</b>' + esc(r.desc) + '</p>' : '') +
       (r.efeito ? '<p><b>Efeito em jogo</b>' + esc(r.efeito) + '</p>' : '') +
       '</div>';
+  }
+
+  function detalhesRaciais(r) {
+    if (r.hollow) {
+      return '<div class="cat-leitura-texto"><p>' + esc(r.efeito) + '</p><dl class="cat-leitura-passos">' +
+        r.hollow.passos.map(function (p) { return '<div><dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1]) + '</dd></div>'; }).join('') +
+        '</dl></div>';
+    }
+    return detalhesCarac(r) + (r.extra ? '<p class="cat-leitura-texto fx-hint">' + esc(r.extra) + '</p>' : '');
   }
 
   function detalhesCatalogo(r) {
@@ -249,7 +262,8 @@
       '<button type="button" class="fx-x" data-catdel="' + k + ":" + idx + '" aria-label="Remover">×</button>' + media + '</article>';
     var tags = tagsDaFicha(r, f, it);
     var motivo = r.hollow ? motivoHollow(r, f) : "";
-    return '<article class="cat-it' + (k === "tr" ? " cat-tr" : "") + '" style="--c:' + (r.cor || "var(--blood)") + '">' +
+    var leitura = leituraRacial(k);
+    return '<article class="cat-it' + (leitura ? " cat-leitura" : "") + (k === "tr" ? " cat-tr" : "") + '" style="--c:' + (r.cor || "var(--blood)") + '">' +
       '<div class="cat-ic">' + r.icone + '</div>' +
       '<div class="cat-b"><span class="tag">' + esc(C.prefixo + (C.prefixo === "#" ? pad3(r.i) : r.i)) + (r.sub ? " · " + esc(r.sub) : "") + '</span>' +
       '<h5>' + esc(r.nome) + '</h5>' +
@@ -259,9 +273,11 @@
       (r.hollow ? seletorGrau(r, f, it, p) : "") +
       (tags.length ? '<div class="cat-tags"' + (r.hollow ? ' id="hol-tags-' + idx + '" aria-live="polite"' : "") + '>' + tagHtml(tags) + "</div>" : "") +
       (motivo ? '<p class="fx-hint fx-aviso">' + esc(motivo) + "</p>" : "") +
-      (k === "tr" ? '</div>' + detalhesCarac(r) + treinoCarac(it, idx, f, p) :
-        detalhesCatalogo(r) +
-        '<label class="fx-f cat-n"><span>Anotação</span><input type="text" data-b="' + p + 'n" data-t="s" value="' + esc(it.n) + '" maxlength="300" placeholder="Seu uso, restrições, observações do mestre"></label></div>') +
+      (leitura ? '</div>' + detalhesRaciais(r) : detalhesCatalogo(r)) +
+      (k === "tr" ? treinoCarac(it, idx, f, p) :
+        '<label class="fx-f cat-n' + (leitura ? " cat-leitura-texto" : "") + '"><span>Anotação</span>' +
+        SHFicha.textoExpansivel(p + "n", it.n, 300, "Seu uso, restrições, observações do mestre") + '</label>' +
+        (leitura ? '' : '</div>')) +
       '<button type="button" class="fx-x" data-catdel="' + k + ":" + idx + '" aria-label="Remover ' + esc(r.nome) + '">×</button>' + media + '</article>';
   }
   function lista(k, f) {
@@ -459,15 +475,16 @@
         (!est.q || norm(x.nome + " " + x.efeito + " " + x.desc + " " + x.sub + " " + x.i).indexOf(est.q) > -1);
     });
     $("catCnt").textContent = r.length + " de " + l.length + " · " + (est.f.cat[est.k] || []).length + " na ficha";
+    var leitura = leituraRacial(est.k);
     box.innerHTML = r.slice(0, est.ate).map(function (x) {
       var on = tem(est.f, est.k, x.i), motivo = on ? "" : motivoAdicionar(est.k, est.f, x);
       var tags = tagsDaFicha(x, est.f);
-      return '<article class="cat-r' + (on ? " on" : "") + (est.k === "tr" ? " cat-tr" : "") + '" data-i="' + x.i + '" style="--c:' + (x.cor || "var(--blood)") + '"><div class="cat-ic">' + x.icone + '</div><div class="cat-b">' +
+      return '<article class="cat-r' + (on ? " on" : "") + (leitura ? " cat-leitura" : "") + (est.k === "tr" ? " cat-tr" : "") + '" data-i="' + x.i + '" style="--c:' + (x.cor || "var(--blood)") + '"><div class="cat-ic">' + x.icone + '</div><div class="cat-b">' +
         '<span class="tag">' + esc(C.prefixo + (C.prefixo === "#" ? pad3(x.i) : x.i)) + (x.sub ? " · " + esc(x.sub) : "") + "</span><h5>" + esc(x.nome) + "</h5>" +
         (tags.length ? '<div class="cat-tags">' + tags.map(function (t) { return "<i>" + esc(t) + "</i>"; }).join("") + "</div>" : "") +
-        (est.k === "tr" ? "" : detalhesCatalogo(x)) +
+        (leitura ? "" : detalhesCatalogo(x)) +
         (motivo ? '<p class="fx-hint">' + esc(motivo) + '</p>' : "") +
-        '</div>' + (est.k === "tr" ? detalhesCarac(x) : "") + '<button type="button" class="go' + (on ? " alt" : "") + ' cat-pk" data-pick="' + x.i + '" aria-pressed="' + on + '"' + (motivo ? " disabled" : "") + ">" + (on ? "✓ Na ficha" : "Adicionar") + "</button></article>";
+        '</div>' + (leitura ? detalhesRaciais(x) : "") + '<button type="button" class="go' + (on ? " alt" : "") + ' cat-pk" data-pick="' + x.i + '" aria-pressed="' + on + '"' + (motivo ? " disabled" : "") + ">" + (on ? "✓ Na ficha" : "Adicionar") + "</button></article>";
     }).join("") + (r.length > est.ate ? '<button type="button" class="go alt cat-mais" data-cx="mais">Mostrar mais (' + (r.length - est.ate) + ")</button>" : "") + (!r.length ? '<p class="fx-empty">Nada encontrado com esses filtros.</p>' : "");
     if (manter) box.scrollTop = st;
   }

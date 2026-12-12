@@ -39,8 +39,11 @@
   var tecnicas = [
     {
       id: 1, nome: "Cero", tipo: "Ofensiva", acao: "Principal", acesso: [0, 1, 3, 5, 1, 3, 5],
-      efeito: "O Hollow comprime a própria Reiatsu até formar um núcleo luminoso e a descarrega num feixe concentrado. O Cero fundamental concentra sua força em um alvo.",
-      regra: "Ataque à distância com 1d20 + Mod. Foco. Trace uma linha desobstruída até o alvo e resolva a defesa normal. Some ao dano espiritual o Mod. Espírito, entre zero e o teto indicado no grau escolhido. O teto vale para o modificador. Bônus de outras origens seguem a regra geral.",
+      efeito: "O Hollow condensa Reiatsu em um feixe para atingir um alvo à distância. O grau escolhido define o alcance, a potência e o custo do disparo.",
+      passos: [
+        ["Alvo e acerto", "Escolha um alvo dentro do alcance com linha desobstruída. Role 1d20 + Mod. Foco e resolva a defesa normalmente."],
+        ["Dano espiritual", "Role os dados do grau e some o Mod. Espírito, com mínimo zero e o máximo indicado na tabela. Esse teto se aplica ao modificador. Bônus de outras origens seguem a regra geral."]
+      ],
       niveis: [
         ["10 Reiatsu", "1 CCS", "15 m · 2d8 + Mod. Espírito (até +2)"],
         ["25 Reiatsu", "1 CCS", "20 m · 3d6 + Mod. Espírito (até +4)"],
@@ -51,8 +54,11 @@
     },
     {
       id: 2, nome: "Bala", tipo: "Ofensiva", acao: "Principal", acesso: [0, 0, 2, 5, 1, 3, 5],
-      efeito: "Em vez de manter a pressão contínua de um feixe, o Hollow endurece uma porção pequena de Reiatsu e a dispara como projétil compacto. O Bala serve para atacar com uma reserva menor quando a potência de um Cero seria mais do que a situação exige.",
-      regra: "Ataque à distância com 1d20 + Mod. Foco contra um alvo. Uma Ação Principal por disparo, até um Bala por turno. Resolve a defesa normalmente e causa o dano espiritual indicado na tabela, sem acrescentar Mod. Espírito.",
+      efeito: "Uma porção compacta de Reiatsu vira um projétil rápido. O Bala oferece um disparo mais econômico para situações em que a potência de um Cero é desnecessária.",
+      passos: [
+        ["Disparo", "Use uma Ação Principal e role 1d20 + Mod. Foco contra um alvo no alcance. Resolva a defesa normalmente."],
+        ["Dano e frequência", "Use os dados da tabela para o dano espiritual, sem somar Mod. Espírito. Limite de um Bala por turno."]
+      ],
       niveis: [
         ["5 Reiatsu", "1 CCS", "12 m · 2d4"],
         ["12 Reiatsu", "1 CCS", "16 m · 3d4"],
@@ -63,8 +69,11 @@
     },
     {
       id: 3, nome: "Hierro", tipo: "Defesa", acao: "Reação", acesso: [0, 0, 2, 5, 1, 3, 5],
-      efeito: "Ao perceber que um golpe atravessou sua guarda, o Hollow adensa a energia na camada atingida. Hierro distribui o impacto pelo revestimento espiritual e preserva o corpo de parte do dano.",
-      regra: "Declare após o acerto, antes de aplicar o dano. Gaste a Reação e a Reiatsu para reduzir um único ataque do tipo permitido no grau escolhido. Aplique a maior redução equivalente e arredonde o dano final para baixo. Condições e efeitos secundários do ataque seguem a resolução normal.",
+      efeito: "O Hollow endurece a região atingida no instante do impacto. A camada espiritual distribui a força do golpe pelo corpo.",
+      passos: [
+        ["Gatilho", "Depois de sofrer um acerto e antes de aplicar o dano, gaste a Reação e o custo do grau. O Hierro protege contra um único ataque de um tipo indicado na tabela."],
+        ["Proteção", "Use a maior redução equivalente da mesma origem e some as reduções de origens distintas conforme a regra geral. Arredonde o dano final para baixo. Condições e efeitos secundários seguem a resolução normal."]
+      ],
       niveis: [
         ["10 Reiatsu", "1 CCS", "15% de redução · dano físico direto"],
         ["20 Reiatsu", "1 CCS", "20% de redução · dano físico direto"],
@@ -75,8 +84,12 @@
     },
     {
       id: 4, nome: "Sonído", tipo: "Movimento", acao: "Movimento", acesso: [0, 0, 2, 5, 1, 3, 5],
-      efeito: "Uma descarga curta de energia impulsiona o corpo por um trajeto contínuo. O praticante usa a velocidade para cortar ângulos, cruzar o terreno e se reposicionar antes que o adversário acompanhe seus passos.",
-      regra: "Use uma vez por turno. A distância indicada é o total do Movimento, no lugar dos 5 m básicos, e pode ser repartida antes e depois de outras ações. Nos graus IV e V, a distância vertical indicada conta dentro do total e permite correr por uma superfície contínua, terminando em apoio estável. Para evitar detecção pelo som, teste 1d20 + Mod. Velocidade contra 1d20 + Mod. Foco do observador. Empates favorecem o observador. Esquivar ainda exige a Reação correspondente.",
+      efeito: "Uma descarga curta de Reiatsu acelera o corpo pelo terreno. O Sonído ajuda a cruzar uma abertura, mudar de ângulo ou chegar a um ponto de apoio rapidamente.",
+      passos: [
+        ["Deslocamento", "Use uma vez por turno. A distância da tabela já inclui os 5 m básicos e pode ser dividida antes e depois de outras ações."],
+        ["Superfícies verticais", "Nos graus IV e V, o trecho vertical indicado conta dentro da distância total. Use uma superfície contínua e termine sobre apoio estável."],
+        ["Som e defesa", "Para evitar que o som revele o movimento, use 1d20 + Mod. Velocidade contra 1d20 + Mod. Foco do observador. O observador vence empates. Esquivar continua exigindo a Reação correspondente."]
+      ],
       niveis: [
         ["10 Reiatsu", "1 CCS", "10 m no total"],
         ["17 Reiatsu", "1 CCS", "15 m no total"],
@@ -87,8 +100,12 @@
     },
     {
       id: 5, nome: "Pesquisa", tipo: "Percepção", acao: "Suporte", acesso: [1, 2, 3, 5, 2, 4, 5],
-      efeito: "O Hollow abre a percepção para o fluxo de energia ao redor e lê a impressão que presenças e manifestações deixam no ambiente. Com domínio, consegue separar assinaturas próximas e reconhecer uma presença familiar.",
-      regra: "Sinais manifestos são percebidos automaticamente no alcance. Para presenças ocultas, role 1d20 + Mod. Foco uma vez e compare com 1d20 + Mod. Controle de cada alvo. Empate favorece a ocultação. Barreiras que bloqueiam percepção espiritual interrompem a leitura. As informações descritas nos graus são cumulativas.",
+      efeito: "O Hollow percebe os rastros que a energia espiritual deixa ao seu redor. Com prática, distingue assinaturas próximas e reconhece presenças familiares.",
+      passos: [
+        ["Sinais visíveis espiritualmente", "Presenças e manifestações evidentes são percebidas automaticamente dentro do alcance."],
+        ["Presenças ocultas", "Role 1d20 + Mod. Foco uma vez. Compare o resultado com 1d20 + Mod. Controle de cada alvo oculto. Empates favorecem a ocultação."],
+        ["Limites", "Barreiras que bloqueiam percepção espiritual interrompem a leitura. Cada grau também oferece as informações dos graus anteriores."]
+      ],
       niveis: [
         ["5 Reiatsu", "1 CCS", "15 m · direção aproximada"],
         ["10 Reiatsu", "1 CCS", "25 m · posição aproximada"],
@@ -99,8 +116,12 @@
     },
     {
       id: 6, nome: "Garganta", tipo: "Travessia", acao: "Principal", acesso: [0, 0, 2, 5, 1, 3, 5],
-      efeito: "O usuário abre uma fenda para um destino interplanar previamente visitado ou ancorado. O domínio melhora a estabilidade da passagem e permite que mais companheiros atravessem pelo mesmo caminho.",
-      regra: "Sob ameaça ou interferência, teste 1d20 + Mod. Controle contra CD 15. Em caso de falha, o custo é gasto. A passagem abre no início do seu próximo turno e fecha no início do turno seguinte, salvo a extensão do grau V. Cada viajante gasta Movimento para atravessar voluntariamente, incluindo o conjurador. Selos interplanares impedem a abertura enquanto estiverem ativos.",
+      efeito: "Uma fenda conecta o local atual a um destino interplanar visitado ou ancorado. O grau indica quantos viajantes cabem na passagem.",
+      passos: [
+        ["Abertura", "Sob ameaça ou interferência, teste 1d20 + Mod. Controle contra CD 15. Uma falha consome a Reiatsu da tentativa. Selos interplanares ativos impedem a abertura."],
+        ["Janela de travessia", "A Garganta abre no início do próximo turno do usuário e fecha no início do turno seguinte. No grau V ela permanece aberta por mais um turno."],
+        ["Travessia", "Cada viajante atravessa voluntariamente e gasta uma Ação de Movimento. O conjurador conta para o limite de viajantes."]
+      ],
       niveis: [
         ["25 Reiatsu", "1 CCS", "Até 2 viajantes"],
         ["35 Reiatsu", "1 CCS", "Até 3 viajantes"],
@@ -111,8 +132,11 @@
     },
     {
       id: 7, nome: "Regeneração de alta velocidade", tipo: "Recuperação", acao: "Suporte", acesso: [0, 0, 2, 5, 0, 2, 5],
-      efeito: "O corpo redireciona a própria Reiatsu para recompor tecidos atingidos. Em combate, é uma cura emergencial do próprio usuário e exige que ele ainda consiga agir.",
-      regra: "Um uso entre descansos curtos ou longos. Calcule a cura sobre o HP máximo e arredonde para baixo, com mínimo de 1 HP se houver dano. Respeite o HP máximo. Reconstruir membros destruídos, órgãos vitais ou lesões na alma exige uma capacidade específica aprovada pelo mestre. Menoscar usa apenas a regeneração especial que uma característica própria eventualmente conceder.",
+      efeito: "O Hollow envia Reiatsu aos tecidos feridos para recompô-los. Em combate, funciona como cura emergencial do próprio usuário, que precisa estar apto a agir.",
+      passos: [
+        ["Uso e cura", "Use uma vez entre descansos curtos ou longos. Calcule a cura sobre o PV máximo e arredonde para baixo. Se houver dano, a cura mínima é 1 PV. Respeite o PV máximo."],
+        ["Limites", "Reconstruir membros destruídos, órgãos vitais ou lesões na alma exige capacidade específica aprovada pelo mestre. Um Menoscar depende de regeneração especial concedida por uma característica própria."]
+      ],
       niveis: [
         ["20 Reiatsu", "1 CCS", "5% do HP máximo"],
         ["30 Reiatsu", "1 CCS", "7% do HP máximo"],
@@ -123,8 +147,12 @@
     },
     {
       id: 8, nome: "Negación", tipo: "Proteção", acao: "Principal", acesso: [0, 1, 3, 5, 1, 3, 5],
-      efeito: "Um feixe fecha uma área em torno de um aliado voluntário e o separa temporariamente do combate. A proteção tem integridade própria e cria uma janela breve para a retirada.",
-      regra: "Escolha um aliado no alcance. Dano externo atinge a barreira primeiro e o excedente da quebra chega ao aliado. O protegido fica isolado de ataques para fora. No próximo turno dele, pode gastar Movimento para sair no ponto livre e visível indicado pelo deslocamento da tabela, medido do ponto original. A barreira termina na saída, na quebra, quando a concentração cair ou no fim do próximo turno do conjurador. Some Mod. Controle à integridade, com mínimo total de 1.",
+      efeito: "Um feixe envolve um aliado voluntário numa barreira de integridade própria. A Negación protege durante um intervalo curto para facilitar a retirada.",
+      passos: [
+        ["Proteção", "Escolha um aliado voluntário no alcance. Some Mod. Controle à integridade-base, com mínimo total de 1. O dano externo atinge a barreira primeiro e o excedente da quebra chega ao aliado. O protegido fica isolado de ataques para fora."],
+        ["Retirada", "No próximo turno do aliado, ele pode gastar Movimento para sair num ponto livre e visível. Meça a distância de retirada a partir do ponto em que foi protegido."],
+        ["Encerramento", "A barreira acaba quando o aliado sai, a barreira quebra, a concentração cai ou chega o fim do próximo turno do conjurador."]
+      ],
       niveis: [
         ["30 Reiatsu", "1 CCS · 1 CC", "12 m · 3d8 de integridade-base · retirada até 5 m"],
         ["45 Reiatsu", "1 CCS · 1 CC", "16 m · 4d8 de integridade-base · retirada até 7 m"],
@@ -135,8 +163,12 @@
     },
     {
       id: 9, nome: "Caja Negación", tipo: "Contenção", acao: "Principal", acesso: [0, 0, 0, 0, 2, 4, 5],
-      efeito: "A Caja abre um isolamento espacial em torno de outro Arrancar. A técnica separa temporariamente o alvo do combate e dá a ele oportunidades de romper a prisão.",
-      regra: "Consuma uma Caja Negación e o custo de Reiatsu na tentativa. O alvo testa 1d20 + Mod. Vontade contra a CD do grau, somada a Mod. Controle do usuário. Em falha, fica isolado de interações e ataques externos até o fim do último turno indicado para ele. No fim de cada turno anterior ao último, pode repetir o teste. A quebra de concentração encerra o isolamento. O alvo retorna ao espaço original ou ao ponto livre mais próximo.",
+      efeito: "O uso da Caja isola temporariamente outro Arrancar. O alvo pode resistir à abertura e tentar escapar durante o efeito.",
+      passos: [
+        ["Ativação e resistência", "Consuma uma Caja Negación e a Reiatsu da tentativa. O alvo rola 1d20 + Mod. Vontade contra a CD-base do grau + Mod. Controle do usuário."],
+        ["Isolamento", "Em falha, o alvo fica isolado de interações e ataques externos até o fim do último turno indicado para ele. No fim de cada turno anterior ao último, pode repetir a resistência."],
+        ["Retorno", "Perder concentração encerra a técnica. Ao sair, o alvo volta ao seu espaço original ou ao ponto livre mais próximo."]
+      ],
       niveis: [
         ["50 Reiatsu + 1 Caja", "1 CCS · 1 CC", "Contato · CD-base 11 · 1 turno do alvo"],
         ["75 Reiatsu + 1 Caja", "1 CCS · 1 CC", "2 m · CD-base 12 · 1 turno do alvo"],
@@ -147,8 +179,13 @@
     },
     {
       id: 10, nome: "Gran Rey Cero", tipo: "Ofensiva", acao: "Principal", acesso: [0, 0, 0, 0, 0, 3, 5], ceroMin: 2,
-      efeito: "O Arrancar catalisa a descarga com o próprio sangue. O centro do feixe concentra a maior potência entre os Ceros do mesmo grau. A energia nas bordas também pode atingir criaturas alinhadas com o alvo principal.",
-      regra: "Até dois usos por combate, contando todos os graus em conjunto. Trace a linha indicada e escolha um alvo principal alcançável nela. Role um ataque com 1d20 + Mod. Foco e resolva cada defesa separadamente. Role o dano espiritual uma vez e some o Mod. Espírito, com mínimo zero e o teto da tabela. Se só houver o alvo principal na linha, ele recebe todo o dano. Se houver outras criaturas alcançáveis, reserve metade para elas, arredondada para baixo, dividida igualmente entre elas e arredondada para baixo por criatura. O alvo principal recebe a outra metade, incluindo o ponto ímpar. Reparta antes de aplicar críticos, raspões e reduções. Cada criatura que escapar perde sua parcela, sem redistribuição.",
+      efeito: "O Arrancar usa o próprio sangue para catalisar o Cero de maior potência no mesmo grau. O feixe pode concentrar toda a descarga num alvo isolado ou dividir sua energia entre criaturas alinhadas.",
+      passos: [
+        ["Frequência", "Até dois usos por combate, contando todos os graus em conjunto."],
+        ["Linha e acerto", "Trace a linha da tabela e escolha um alvo principal alcançável. Faça um único teste de ataque com 1d20 + Mod. Foco. Resolva a defesa de cada criatura separadamente."],
+        ["Dano isolado", "Role o dano espiritual uma vez. Some Mod. Espírito, com mínimo zero e o teto indicado. Se houver só o alvo principal na linha, aplique todo o dano a ele."],
+        ["Dano repartido", "Se houver outras criaturas, reserve metade do dano para elas, arredondada para baixo. Divida essa metade igualmente entre elas e arredonde cada parcela para baixo. O alvo principal recebe a outra metade, incluindo o ponto ímpar. Faça a divisão antes de críticos, raspões e reduções. Quem escapar perde sua parcela, sem redistribuição."]
+      ],
       niveis: [
         ["50 Reiatsu", "2 CCS", "Linha de 15 × 2 m · 5d6 + Mod. Espírito (até +2) no total"],
         ["75 Reiatsu", "2 CCS", "Linha de 20 × 2 m · 8d6 + Mod. Espírito (até +4) no total"],
@@ -159,8 +196,12 @@
     },
     {
       id: 11, nome: "Cero Oscuras", tipo: "Ofensiva", acao: "Principal", acesso: [0, 0, 0, 0, 0, 3, 5], ceroMin: 2,
-      efeito: "A Reiatsu da forma liberada é condensada em um feixe escuro e denso. O Oscuras concentra a força em um único ponto e exige que o Arrancar sustente a própria liberação.",
-      regra: "Disponível durante Ressurreição ou Segunda Etapa. Ataque à distância com 1d20 + Mod. Foco. Some ao dano espiritual o Mod. Espírito, entre zero e o teto indicado no grau escolhido. A recarga começa após o disparo e termina após três turnos próprios completos, qualquer que tenha sido o grau usado.",
+      efeito: "A forma liberada concentra sua Reiatsu num feixe escuro contra um único alvo. O Oscuras é um disparo de alto impacto entre os ataques que o Arrancar pode repetir em combate.",
+      passos: [
+        ["Pré-requisito e acerto", "Use durante a Ressurreição ou a Segunda Etapa. Ataque à distância com 1d20 + Mod. Foco."],
+        ["Dano espiritual", "Some o Mod. Espírito aos dados, com mínimo zero e o teto do grau."],
+        ["Recarga", "A técnica fica indisponível por três turnos próprios completos após o disparo, independentemente do grau usado."]
+      ],
       niveis: [
         ["35 Reiatsu", "2 CCS", "20 m · 3d6 + Mod. Espírito (até +2)"],
         ["55 Reiatsu", "2 CCS", "25 m · 4d6 + Mod. Espírito (até +4)"],
@@ -171,8 +212,12 @@
     },
     {
       id: 12, nome: "Cero Doble", tipo: "Defesa", acao: "Reação", acesso: [0, 0, 0, 5, 0, 0, 5], ceroMin: 3,
-      efeito: "O Hollow tenta envolver um Cero inimigo antes que a descarga se disperse no impacto. Se estabilizar a energia capturada, pode redirecioná-la contra outro alvo no turno seguinte.",
-      regra: "O grau escolhido comporta um Cero fundamental de alvo único de grau igual ou inferior. Teste 1d20 + Mod. Controle contra o resultado do ataque, com empates a favor do atacante. A falha deixa o golpe seguir sem outra Reação. No sucesso, anule o golpe e guarde a descarga até o fim do próximo turno. Para devolver, use uma Principal, pague a CCS indicada e faça um ataque de Foco. O dano espiritual é metade do dano original rolado, limitado à rolagem indicada. A devolução não alimenta outro Doble. Recarga de um turno próprio completo após a tentativa.",
+      efeito: "O Hollow envolve um Cero fundamental com sua própria Reiatsu e tenta reter a descarga. Se conseguir, pode redirecioná-la no turno seguinte.",
+      passos: [
+        ["Captura", "Use a Reação diante de um Cero fundamental de alvo único, de grau igual ou inferior ao Doble escolhido. Role 1d20 + Mod. Controle contra o resultado do ataque. Empates favorecem o atacante. Na falha, o golpe segue sem outra Reação."],
+        ["Devolução", "Se passar no teste, anule o golpe e retenha a descarga até o fim do próximo turno. Para devolvê-la, use uma Ação Principal, pague a CCS da devolução e faça um ataque de Foco dentro do alcance da tabela."],
+        ["Dano e recarga", "O contra-disparo causa metade do dano espiritual original rolado, limitado pela rolagem da tabela. Ele não alimenta outro Doble. A recarga dura um turno próprio completo após a tentativa."]
+      ],
       niveis: [
         ["20 Reiatsu", "1 CCS na captura · 1 CCS na devolução", "Devolução até 12 m · limite 2d6"],
         ["35 Reiatsu", "1 CCS na captura · 1 CCS na devolução", "Devolução até 16 m · limite 3d6"],
@@ -182,6 +227,8 @@
       ]
     }
   ];
+
+  tecnicas.forEach(function (t) { t.regra = t.passos.map(function (p) { return p[1]; }).join(" "); });
 
   function perfil(f) {
     if (f.d.hol.variacao !== "Arrancar") {
@@ -226,7 +273,7 @@
   function xpAlma(espirito, categoria, anterior, parcela, ganancia) {
     var tipo = categoriasAlma[categoria];
     if (!tipo) return { ganho: 0, total: 0 };
-    var esp = Math.max(1, Math.min(450, Math.floor(Number(espirito) || 1)));
+    var esp = Math.max(1, Math.min(600, Math.floor(Number(espirito) || 1)));
     function pontos(percentual) {
       return Math.min(10000, Math.max(0, Math.round((Number(percentual) || 0) * 100)));
     }
