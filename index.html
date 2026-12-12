@@ -571,7 +571,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
 </style>
 <link rel="stylesheet" href="design.css?v=6">
 <link rel="stylesheet" href="design2.css?v=1">
-<link rel="stylesheet" href="ficha.css?v=21">
+<link rel="stylesheet" href="ficha.css?v=22">
 <link rel="stylesheet" href="ficha2.css?v=3">
 <link rel="stylesheet" href="ficha3.css?v=1">
 <link rel="stylesheet" href="ficha4.css?v=2">
@@ -1222,10 +1222,11 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <p>O resultado de HP é registrado uma vez na criação. Aumentar Resistência depois não recalcula retroativamente essa rolagem inicial.</p>
     <div class="tool" id="originTool">
       <h4>Gerador de valores iniciais</h4>
-      <p class="sub">Rola os nove atributos e, em seguida, o HP usando a Resistência obtida.</p>
-      <div class="btns"><button class="go" id="originRoll" type="button">Rolar personagem</button><button class="go alt" id="originClear" type="button">Limpar</button></div>
+      <p class="sub">Role os atributos e use a Resistência obtida para rolar os PV em separado.</p>
+      <div class="btns"><button class="go" id="originRoll" type="button">Rolar atributos</button><button class="go alt" id="originHp" type="button" disabled>Rolar PV</button><button class="go alt" id="originClear" type="button">Limpar</button></div>
       <div class="out" id="originAttrs"></div>
-      <div class="result" id="originResult" aria-live="polite">Clique em rolar para gerar os valores iniciais.</div>
+      <div class="result" id="originResult" aria-live="polite">Clique em rolar para gerar os atributos iniciais.</div>
+      <div class="result" id="originHpResult" aria-live="polite">Role os atributos primeiro.</div>
     </div>
     <div class="note">Método alternativo sem sorte: distribua <b>63 pontos</b> entre os nove atributos, com mínimo 4 e máximo 10 em cada um. Esse total corresponde à média das nove rolagens.</div>
   </div>
@@ -3010,14 +3011,30 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
 
   /* ---- criação: atributos e HP iniciais ---- */
   var ORIGIN_ATTRS = ["Força", "Destreza", "Foco", "Espírito", "Inteligência", "Resistência", "Velocidade", "Controle", "Vontade"];
+  var resistenciaInicial = null, pvGerado = false;
   function rollOrigin() {
     var values = ORIGIN_ATTRS.map(function () { return roll(4) + roll(4) + 2; });
-    var hpDice = roll(20) + roll(20), hp = hpDice + values[5];
+    resistenciaInicial = values[5];
     $("originAttrs").innerHTML = values.map(function (v, i) { return '<div class="stat"><small>' + ORIGIN_ATTRS[i] + '</small><strong>' + v + '</strong><em>2d4 + 2</em></div>'; }).join("");
-    $("originResult").innerHTML = '<b>HP inicial: ' + hp + '</b> · 2d20 = ' + hpDice + ' + Resistência ' + values[5] + '<br>Soma dos atributos: ' + values.reduce(function (a, b) { return a + b; }, 0) + ' pontos.';
+    $("originResult").textContent = "Soma dos atributos: " + values.reduce(function (a, b) { return a + b; }, 0) + " pontos.";
+    $("originHp").disabled = false;
+    if (!pvGerado) $("originHpResult").textContent = "Resistência inicial: " + resistenciaInicial + ".";
   }
   $("originRoll").addEventListener("click", rollOrigin);
-  $("originClear").addEventListener("click", function () { $("originAttrs").innerHTML = ""; $("originResult").textContent = "Clique em rolar para gerar os valores iniciais."; });
+  $("originHp").addEventListener("click", function () {
+    if (resistenciaInicial === null) return;
+    var dados = [roll(20), roll(20)], pv = dados[0] + dados[1] + resistenciaInicial;
+    pvGerado = true;
+    $("originHpResult").textContent = "PV iniciais: " + pv + " · 2d20 (" + dados.join(" + ") + ") + Resistência " + resistenciaInicial + ".";
+  });
+  $("originClear").addEventListener("click", function () {
+    resistenciaInicial = null;
+    pvGerado = false;
+    $("originAttrs").innerHTML = "";
+    $("originResult").textContent = "Clique em rolar para gerar os atributos iniciais.";
+    $("originHpResult").textContent = "Role os atributos primeiro.";
+    $("originHp").disabled = true;
+  });
 
   $("pInt").innerHTML = INTENS.map(function (i, k) { return '<option value="' + k + '"' + (k === 2 ? " selected" : "") + ">" + i[0] + " (+" + i[1] + ")</option>"; }).join("");
   var P = {};
@@ -3796,10 +3813,10 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
 })();
 </script>
 <script src="gavetas.js?v=3"></script>
-<script src="catalogos.js?v=10"></script>
+<script src="catalogos.js?v=11"></script>
 <script src="raciais.js?v=8"></script>
 <script src="recorte.js?v=1"></script>
-<script src="fichas.js?v=28"></script>
+<script src="fichas.js?v=29"></script>
 <script type="module" src="nuvem.js?v=7"></script>
 </body>
 </html>

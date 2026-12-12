@@ -796,9 +796,6 @@ body[data-page="ficha"] .cols{grid-template-columns:minmax(0,1fr)}
 @media(min-width:761px){
   .fxs #fxEditor{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:20px;align-items:stretch}
   .fxs #fxEditor>*{grid-column:1/-1;min-width:0}
-  .fxs #fxEditor>.fx-sec[data-s="status-espirituais"],.fxs #fxEditor>.fx-sec[data-s="combate"],
-  .fxs #fxEditor>.fx-sec[data-s="equipamentos"],.fxs #fxEditor>.fx-sec[data-s="inventario"],
-  .fxs #fxEditor>.fx-sec[data-s="outras-proficiencias"],.fxs #fxEditor>.fx-sec[data-s="habilidades"]{grid-column:span 3}
   .fxs #fxEditor>.fx-nav{grid-column:auto}
 
   /* cabeçalho */
@@ -826,8 +823,8 @@ body[data-page="ficha"] .cols{grid-template-columns:minmax(0,1fr)}
   .fxs .fx-eff b{display:grid;place-items:center;min-height:42px;border:1px dashed rgba(var(--acc),.35);border-radius:10px;line-height:1;font-size:1.35rem}
   .fxs .fx-attr-f{display:none}
 
-  /* seções em metade de largura não precisam de tanto respiro */
-  .fxs .fx-sec[data-s="status-espirituais"] .fx-grid,.fxs .fx-sec[data-s="combate"] .fx-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  /* campos de combate */
+  .fxs .fx-sec[data-s="combate"] .fx-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 }
 @media(min-width:1500px){
   body[data-page="ficha"] .wrap{max-width:1280px}
@@ -877,14 +874,6 @@ body[data-page="ficha"] .cols{grid-template-columns:minmax(0,1fr)}
   .fxs .fx-sec.fechada{padding-bottom:6px}
   .fxs .fx-sec.fechada>.st{margin-bottom:0;padding-bottom:10px;border-bottom-color:transparent}
 
-  /* listas simples (proficiências, equipamentos, inventário): rótulos visíveis e × ao lado do nome */
-  .fxs .fx-row.lst:not(.fx-hab){grid-template-columns:76px minmax(0,1fr) 44px;gap:8px 8px;align-items:end;padding:12px}
-  .fxs .fx-row.lst:not(.fx-hab) .fx-f>span{display:block!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;font-size:.72rem}
-  .fxs .fx-row.lst:not(.fx-hab) .fx-f:first-child{grid-column:1/3;grid-row:1}
-  .fxs .fx-row.lst:not(.fx-hab) .fx-x{grid-column:3;grid-row:1;min-height:44px;width:44px}
-  .fxs .fx-row.lst:not(.fx-hab) .qtd{grid-column:1;grid-row:2}
-  .fxs .fx-row.lst:not(.fx-hab) .wide{grid-column:1/-1;grid-row:2}
-  .fxs .fx-row.lst.q:not(.fx-hab) .wide{grid-column:2/4}
   .fxs .fx-sec>.go[data-add]{width:100%;min-height:44px}
 
   /* checkbox em cartão */
@@ -936,4 +925,23 @@ body[data-page="ficha"] .cols{grid-template-columns:minmax(0,1fr)}
 @media(max-width:760px){
   .fxs .cat-tr-text{grid-template-columns:minmax(0,1fr)}
   .fxs .cat-r.cat-tr .cat-pk{grid-column:1/-1;grid-row:auto}
+}
+
+/* Campos de texto que acompanham o conteúdo da ficha. */
+.fxs .fx-row.lst,.fxs .fx-row.lst.q{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.fxs .fx-row.lst .fx-f>span{display:block}
+.fxs .fx-row.lst .fx-f:first-child{grid-column:1;grid-row:1}
+.fxs .fx-row.lst>.fx-x{grid-column:2;grid-row:1;align-self:end;min-width:40px;min-height:42px}
+.fxs .fx-row.lst .wide,.fxs .fx-row.lst .qtd,.fxs .fx-row.lst .fx-hab-media{grid-column:1/-1}
+.fxs .fx-f>.fx-texto-expansivel,.fxs .fx-row.lst .fx-f>.fx-texto-expansivel{display:grid;min-width:0;text-transform:none;letter-spacing:normal}
+.fxs .fx-texto-expansivel>textarea,.fxs .fx-texto-expansivel>span{
+  grid-area:1/1;min-width:0;min-height:3.5rem;margin:0;padding:.4rem .7rem;border:1px solid transparent;
+  font:500 1rem/1.5 var(--f-body);white-space:pre-wrap;overflow-wrap:anywhere
+}
+.fxs .fx-texto-expansivel>span{visibility:hidden;pointer-events:none}
+.fxs .fx-texto-expansivel>textarea{align-self:stretch;resize:none;overflow:hidden;border-color:var(--line)}
+.fxs .fx-pgrid{grid-template-columns:minmax(0,1fr)}
+@media print{
+  .fxs .fx-texto-expansivel>textarea{display:none}
+  .fxs .fx-texto-expansivel>span{visibility:visible;min-height:0;padding:0}
 }

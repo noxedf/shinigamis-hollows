@@ -58,7 +58,6 @@
 
   var BLOCOS = {
     ident:   { t: "Identidade", f: [T("idade", "Idade"), T("altura", "Altura"), T("variacao", "Variação Racial"), T("afiliacao", "Afiliação"), T("patente", "Patente"), T("titulo", "Título")] },
-    status:  { t: "Status espirituais", f: [T("pressao", "Pressão Espiritual"), T("regen", "Regeneração Espiritual")] },
     combate: { t: "Combate", f: [T("desloc", "Deslocamento", "5 metros"), T("armaP", "Arma Principal"), T("armaS", "Arma Secundária")] },
     historia:{ t: "História", f: [T("pers", "Personalidade"), T("objetivo", "Objetivo"), L("historia", "História", LIMITE_HISTORIA)] },
 
@@ -129,7 +128,7 @@
     ceros: 'Registre o autor, o Cero-base, os graus aprovados e o que muda no disparo. Consulte a regra de criação e ensino na página <a href="#hollows">Hollows</a>.',
     autorais: 'Registre a disciplina, a autoria, a técnica-base ou referência e os parâmetros aprovados, como grau, ação, custo e efeito. Consulte a criação e o ensino de técnicas autorais no capítulo <a href="#regras">Regras</a>.'
   };
-  var LIMITE_NOTAS = 12000;
+  var LIMITE_NOTAS = 12500;
 
   /* galeria: categorias de imagem e em quais seções cada uma aparece */
   var IMG_CATS = ["Capa", "Máscara Hollow", "Aparência", "Zanpakutō", "Shikai", "Bankai", "Ressurreição", "Fullbring", "Arma Quincy", "Vollständig", "Cenário", "Outro"];
@@ -163,12 +162,9 @@
   function rollInitial() {
     var values = {};
     ATTRS.forEach(function (a) { values[a[0]] = roll(4) + roll(4) + 2; });
-    var hpDice = roll(20) + roll(20);
     return {
       values: values,
-      sum: ATTRS.reduce(function (sum, a) { return sum + values[a[0]]; }, 0),
-      hpDice: hpDice,
-      hp: hpDice + values.res
+      sum: ATTRS.reduce(function (sum, a) { return sum + values[a[0]]; }, 0)
     };
   }
 
@@ -184,7 +180,7 @@
     return {
       id: uid(), nome: "Novo personagem", raca: "Shinigami", nivel: 1, xp: 0, xpHollow: 0, retrato: "", ptsIni: origin.sum, dinheiro: 0,
       attrs: at, buffs: [],
-      res: { hp: { a: origin.hp, m: origin.hp }, rei: { a: 55 + origin.values.esp * 5, m: null }, con: { a: 0, m: 0 } },
+      res: { hp: { a: 0, m: 0 }, rei: { a: 55 + origin.values.esp * 5, m: null }, con: { a: 0, m: 0 } },
       reiBaseForma: null,
       prof: { zanjutsu: 0, hakuda: 0, hoho: 0, kido: 0 },
       d: d, l: l, cat: novoCat(), catArquivo: { tr: [], an: [] },
@@ -361,10 +357,11 @@
     if (antecedentes) partesHistoria.push("Antecedentes\n" + antecedentes);
     if (despertar) partesHistoria.push("Despertar do Fullbring\n" + despertar);
     f.d.historia.historia = partesHistoria.filter(Boolean).join("\n\n").slice(0, LIMITE_HISTORIA);
-    var combate = d.combate || {}, relacoes = d.relacoes || {};
+    var combate = d.combate || {}, relacoes = d.relacoes || {}, status = d.status || {};
     var notasAntigas = [
       ["Condições ativas", combate.cond], ["Efeitos temporários", combate.efeitos],
-      ["Aliados", relacoes.aliados], ["Rivais", relacoes.rivais], ["Inimigos", relacoes.inimigos]
+      ["Aliados", relacoes.aliados], ["Rivais", relacoes.rivais], ["Inimigos", relacoes.inimigos],
+      ["Pressão espiritual", status.pressao], ["Regeneração espiritual", status.regen]
     ].map(function (item) {
       var valor = str(item[1], 160).trim();
       return valor ? item[0] + ": " + valor : "";
@@ -402,9 +399,14 @@
       if (/^(arrancar|hollow)$/i.test(v)) f.d.ident.variacao = "";
     }
   }
+  function textoExpansivel(path, valor, limite, placeholder) {
+    return '<span class="fx-texto-expansivel"><span aria-hidden="true">' + esc(valor) +
+      ' </span><textarea data-texto-expansivel data-b="' + path + '" data-t="s" rows="2" maxlength="' + limite + '"' +
+      (placeholder ? ' placeholder="' + esc(placeholder) + '"' : '') + '>\n' + esc(valor) + '</textarea></span>';
+  }
   function campo(b, c, f) {
     var path = "d." + b + "." + c.k, v = f.d[b][c.k];
-    if (c.kind === "l") return '<label class="fx-f wide"><span>' + esc(c.label) + '</span><textarea data-b="' + path + '" data-t="s" rows="3" maxlength="' + c.max + '">\n' + esc(v) + "</textarea></label>";
+    if (c.kind === "l") return '<label class="fx-f wide"><span>' + esc(c.label) + '</span>' + textoExpansivel(path, v, c.max) + '</label>';
     if (c.kind === "n") return inpN(path, v, c.label, 0, c.max);
     if (c.kind === "s") return sel(path, v, c.label, c.opts);
     if (c.kind === "c") return '<label class="fx-chk"><input type="checkbox" data-b="' + path + '" data-t="c"' + (v ? " checked" : "") + "><span>" + esc(c.label) + "</span></label>";
@@ -469,7 +471,7 @@
       return '<div class="fx-row lst' + (q ? " q" : "") + (comImagem ? " fx-hab" : "") + '">' +
         '<label class="fx-f"><span>Nome</span><input type="text" data-b="' + p + 'n" data-t="s" value="' + esc(r.n) + '" maxlength="120"></label>' +
         (q ? '<label class="fx-f qtd"><span>Qtd.</span><input type="number" inputmode="numeric" data-b="' + p + 'q" data-t="n" data-min="0" data-max="1000000" min="0" value="' + r.q + '"></label>' : "") +
-        '<label class="fx-f wide"><span>Detalhes</span><input type="text" data-b="' + p + 'd" data-t="s" value="' + esc(r.d) + '" maxlength="500"></label>' +
+        '<label class="fx-f wide"><span>Detalhes</span>' + textoExpansivel(p + "d", r.d, 500) + '</label>' +
         '<button type="button" class="fx-x" data-del="' + k + ":" + i + '" aria-label="Remover item">×</button>' +
         (comImagem ? imagemHabilidade(r, p.slice(0, -1)) : "") + '</div>';
     }).join("");
@@ -673,6 +675,7 @@
       (isRei
         ? '<label class="fx-f"><span>Máximo (vazio = automático)</span><input type="number" inputmode="numeric" data-b="res.rei.m" data-t="nopt" data-min="0" data-max="1000000000" min="0" id="fx-rei-m" value="' + (o.m === null ? "" : o.m) + '" placeholder="auto"></label>'
         : isCon ? '<div class="fx-box"><span>Máximo automático</span><b id="fx-con-max">—</b></div>' : inpN("res." + k + ".m", o.m, "Máximo", 0, 1000000000, "fx-" + k + "-m")) + "</div>" +
+      (k === "hp" && f.nivel === 1 ? '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="hp-inicial">Rolar PV iniciais</button><span class="fx-hint">2d20 + Resistência base</span></div>' : "") +
       '<div class="fx-quick fx-noprint"><button type="button" data-adj="' + k + ':-10">−10</button><button type="button" data-adj="' + k + ':-1">−1</button><button type="button" data-adj="' + k + ':1">+1</button><button type="button" data-adj="' + k + ':10">+10</button><button type="button" data-adj="' + k + ':full">Cheio</button></div></div>';
   }
 
@@ -820,10 +823,10 @@
       '<p class="fx-hint">Use um nome de origem em comum para versões do mesmo poder. Registre Bankai em Zanpakutō e a máscara em Hollowficação. A ficha usa o maior bônus ativo por origem em cada atributo e soma os de origens diferentes. Reserve o ajuste manual para outros ajustes que ainda não estejam registrados aqui.</p>' +
       '<div id="fxBuffs">' + linhasBuffs(f) + '</div>' +
       '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="buff-add">Adicionar bônus</button></div></details>' +
-      '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="origin">Rolar novamente os valores iniciais</button></div>' +
+      '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="origin">Rolar atributos iniciais</button></div>' +
       '<p class="fx-hint">Cada atributo inicial usa 2d4 + 2. Modificador = piso((atributo − 10) ÷ 5). Bônus temporários podem elevar o valor efetivo até 450.</p></section>' +
 
-      blocoHtml("status", f) + blocoHtml("combate", f,
+      blocoHtml("combate", f,
         '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="iniciativa">Rolar iniciativa</button>' +
         '<output id="fxIniciativa" aria-live="polite">1d20 + Mod. Velocidade</output></div>') + pressaoHtml() + notasHtml(f) +
 
@@ -997,9 +1000,10 @@
     var xb = $("fxXpBar"); if (xb) xb.style.width = (f.nivel >= 100 ? 100 : pct(f.xp, need)) + "%";
     var lu = $("fxLvUp"); if (lu) { lu.disabled = !(f.nivel < 100 && f.xp >= need); lu.classList.toggle("ready", !lu.disabled); }
 
+    var pvPendente = f.nivel === 1 && !f.res.hp.m && !f.res.hp.a;
     RECURSOS.forEach(function (r) {
       var k = r[0], m = resMax(f, k), a = f.res[k].a;
-      setT("fx-" + k + "-txt", fmt(a) + " / " + fmt(m) + (k === "rei" && f.res.rei.m === null ? " (auto)" : ""));
+      setT("fx-" + k + "-txt", k === "hp" && pvPendente ? "A rolar" : fmt(a) + " / " + fmt(m) + (k === "rei" && f.res.rei.m === null ? " (auto)" : ""));
       var bar = $("fx-" + k + "-bar"); if (bar) bar.style.width = pct(a, m) + "%";
       if (m > 0 && a > m) flags.push(r[1] + " atual acima do máximo");
     });
@@ -1013,9 +1017,9 @@
     setT("fxHeroLv", String(f.nivel)); var hx = $("fxHeroXp"); if (hx) hx.style.width = (f.nivel >= 100 ? 100 : pct(f.xp, need)) + "%";
     var hr = $("fxHeroRing"); if (hr) hr.style.setProperty("--p", (f.nivel >= 100 ? 100 : pct(f.xp, need)) + "%");
     var hh = $("fxHero"); if (hh) { var pv = pct(f.res.hp.a, f.res.hp.m); hh.classList.toggle("low", f.res.hp.m > 0 && pv <= 30 && pv > 0); hh.classList.toggle("down", f.res.hp.m > 0 && f.res.hp.a <= 0); }
-    setT("fxHhTxt", fmt(f.res.hp.a) + " / " + fmt(f.res.hp.m)); var hb = $("fxHhBar"); if (hb) hb.style.width = pct(f.res.hp.a, f.res.hp.m) + "%";
+    setT("fxHhTxt", pvPendente ? "A rolar" : fmt(f.res.hp.a) + " / " + fmt(f.res.hp.m)); var hb = $("fxHhBar"); if (hb) hb.style.width = pct(f.res.hp.a, f.res.hp.m) + "%";
     setT("fxHrTxt", fmt(f.res.rei.a) + " / " + fmt(resMax(f, "rei"))); var rb = $("fxHrBar"); if (rb) rb.style.width = pct(f.res.rei.a, resMax(f, "rei")) + "%";
-    setT("fxHudN", f.nome || "Sem nome"); setT("fxHudHpT", "HP " + fmt(f.res.hp.a)); setT("fxHudReT", "Rei " + fmt(f.res.rei.a));
+    setT("fxHudN", f.nome || "Sem nome"); setT("fxHudHpT", pvPendente ? "PV a rolar" : "HP " + fmt(f.res.hp.a)); setT("fxHudReT", "Rei " + fmt(f.res.rei.a));
     var h1 = $("fxHudHp"); if (h1) h1.style.width = pct(f.res.hp.a, f.res.hp.m) + "%";
     var h2 = $("fxHudRe"); if (h2) h2.style.width = pct(f.res.rei.a, resMax(f, "rei")) + "%";
     heroAv(f);
@@ -1120,7 +1124,6 @@
       var v = f.attrs[a[0]], efetivo = attrEfetivo(f, a[0]);
       return pad("{" + a[1] + "}", 16) + "《" + two(v.b) + "》|《" + (efetivo - v.b) + "》|《" + mod(efetivo) + "》";
     }).join("\n"));
-    sec.push(H("STATUS ESPIRITUAIS") + "\n\n" + kv("Pressão Espiritual", d.status.pressao) + "\n" + kv("Regeneração Espiritual", d.status.regen));
     sec.push(blk("combate"));
     sec.push(H("ANOTAÇÕES") + "\n\n" + N(f.notas));
     ["prof:PROFICIÊNCIAS", "hab:HABILIDADES", "autorais:TÉCNICAS AUTORAIS", "equip:EQUIPAMENTOS", "inv:INVENTÁRIO"].forEach(function (s) { var p = s.split(":"); sec.push(H(p[1]) + "\n\n" + items(p[0])); });
@@ -1251,6 +1254,7 @@
     var f = cur(); if (!f) return;
     var need = xpNeed(f.nivel);
     if (f.nivel >= 100 || f.xp < need) return;
+    if (f.nivel === 1 && !f.res.hp.m) { msg("Registre os PV iniciais em Recursos antes de subir de nível."); return; }
     var hpGain = 5 + Math.max(0, Math.min(10, mod(f.attrs.res.b + f.attrs.res.x)));
     f.xp -= need; f.nivel++; f.res.hp.m += hpGain; f.res.hp.a += hpGain; touch(f); save();
     var n = $("fxNivel"), x = root.querySelector('[data-b="xp"]');
@@ -1258,22 +1262,43 @@
     derive(); msg("Nível " + f.nivel + ". Você ganhou 3 pontos de atributo e " + hpGain + " de HP máximo.");
   }
 
+  function confirmarRolagem(btn, rotulo) {
+    if (btn.getAttribute("data-sure") === "1") return true;
+    btn.setAttribute("data-sure", "1");
+    btn.textContent = "Confirmar nova rolagem";
+    setTimeout(function () {
+      if (!btn.isConnected) return;
+      btn.removeAttribute("data-sure");
+      btn.textContent = rotulo;
+    }, 5000);
+    return false;
+  }
+
   function rerollOrigin(btn) {
     var f = cur();
     if (!f) return;
-    if (f.nivel !== 1) { msg("Os valores iniciais só podem ser rolados novamente no nível 1."); return; }
-    if (btn.getAttribute("data-sure") !== "1") {
-      btn.setAttribute("data-sure", "1");
-      btn.textContent = "Confirmar nova rolagem";
-      setTimeout(function () { if (btn && btn.isConnected) { btn.removeAttribute("data-sure"); btn.textContent = "Rolar novamente os valores iniciais"; } }, 5000);
-      return;
-    }
+    if (f.nivel !== 1) { msg("Os atributos iniciais só podem ser rolados novamente no nível 1."); return; }
+    if (!confirmarRolagem(btn, "Rolar atributos iniciais")) return;
     var origin = rollInitial();
-    ATTRS.forEach(function (a) { f.attrs[a[0]] = { b: origin.values[a[0]], x: 0 }; });
+    ATTRS.forEach(function (a) { f.attrs[a[0]].b = origin.values[a[0]]; });
     f.ptsIni = origin.sum;
-    f.res.hp = { a: origin.hp, m: origin.hp };
-    f.res.rei.a = 55 + origin.values.esp * 5;
-    touch(f); save(); renderEditor(); msg("Novos valores iniciais aplicados. HP: " + origin.hpDice + " nos dados + " + origin.values.res + " de Resistência = " + origin.hp + ".");
+    touch(f); save(); renderEditor(); msg("Atributos iniciais rolados. Total: " + origin.sum + ".");
+  }
+
+  function rolarPvIniciais(btn) {
+    var f = cur();
+    if (!f || f.nivel !== 1) return;
+    var rotulo = "Rolar PV iniciais";
+    if ((f.res.hp.m || f.res.hp.a) && !confirmarRolagem(btn, rotulo)) return;
+    var dados = [roll(20), roll(20)], resistencia = f.attrs.res.b;
+    var pv = dados[0] + dados[1] + resistencia;
+    f.res.hp = { a: pv, m: pv };
+    btn.removeAttribute("data-sure");
+    btn.textContent = rotulo;
+    $("fx-hp-a").value = pv;
+    $("fx-hp-m").value = pv;
+    touch(f); save(); derive();
+    msg("PV iniciais: " + dados.join(" + ") + " nos dados + " + resistencia + " de Resistência = " + pv + ".");
   }
   function adjust(k, how) {
     var f = cur(); if (!f || !f.res[k]) return;
@@ -1297,7 +1322,7 @@
     else v = t.value;
     setPath(f, p, v); touch(f); save();
     if (p === "d.fb.dominio" && GRAUS.indexOf(f.d.fb.bringer) > GRAUS.indexOf(v)) f.d.fb.bringer = "";
-    if (p === "notas") { t.previousElementSibling.textContent = v + " "; return; }
+    if (p === "notas" || t.hasAttribute("data-texto-expansivel")) { t.previousElementSibling.textContent = v + " "; return; }
     if (p === "raca") { save(true); renderEditor(); return; }
     if ((p === "d.qn.nat" || p === "d.hol.variacao") && window.SHCat) {
       if (p === "d.qn.nat") { SHCat.redesenhar("an", f); }
@@ -1404,6 +1429,7 @@
       case "del": remove(b); break;
       case "lvup": levelUp(); break;
       case "origin": rerollOrigin(b); break;
+      case "hp-inicial": rolarPvIniciais(b); break;
       case "buff-add":
         if (!f) break;
         if (f.buffs.length >= LIMITE_BUFFS) { msg("Limite de " + LIMITE_BUFFS + " bônus."); break; }
@@ -1426,7 +1452,7 @@
     }
   });
   window.addEventListener("beforeprint", function () {
-    Array.prototype.forEach.call(root.querySelectorAll('textarea:not([data-b="notas"])'), function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; });
+    Array.prototype.forEach.call(root.querySelectorAll('textarea:not([data-b="notas"]):not([data-texto-expansivel])'), function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; });
   });
   window.addEventListener("pagehide", function () { flush(); });
   /* A barra de HP e Reiatsu aparece quando o cabeçalho da ficha sai da tela. */
@@ -1455,6 +1481,6 @@
     pendente: function () { return state.pendente; },
     salvarAgora: flush,
     fechar: function () { flush(); state.f = null; state.hooks = {}; $("fxEditor").innerHTML = ""; setTema(null); },
-    baixar: download, msg: msg, imagemHabilidade: imagemHabilidade, grauDe: grauDe
+    baixar: download, msg: msg, imagemHabilidade: imagemHabilidade, textoExpansivel: textoExpansivel, grauDe: grauDe
   };
 })();

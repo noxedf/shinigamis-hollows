@@ -236,8 +236,9 @@
       '<label class="fx-f cat-n"><span>Marcas de treino (0–6)</span><input type="number" inputmode="numeric" min="0" max="6" data-min="0" data-max="6" data-t="n" data-b="' +
       path + 'treino" value="' + (it.treino || 0) + '"></label>' +
       '<p class="fx-hint" data-resumo-carac="' + idx + '">' + esc(resumoCarac(f, it)) + '</p>' +
-      '<label class="fx-f cat-n"><span>Anotação</span><textarea data-b="' + path + 'n" data-t="s" maxlength="300" rows="2" placeholder="Como a característica aparece na sua ficha">\n' +
-      esc(it.n) + '</textarea></label></div>';
+      '<label class="fx-f cat-n"><span>Anotação</span>' +
+      SHFicha.textoExpansivel(path + "n", it.n, 300, "Como a característica aparece na sua ficha") +
+      '</label></div>';
   }
 
   /* ---------- cartão de um item escolhido (dentro da ficha) ---------- */
