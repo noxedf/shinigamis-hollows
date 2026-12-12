@@ -263,3 +263,8 @@ Só `ficha.css` (bloco "MOBILE · LEVA 2" no fim) e o `?v=10` do `ficha.css` em 
 - `design4.css` (novo, carregado por último; `index.html` carrega `design4.css?v=1`). Para desfazer, remova o `<link>`.
 - O bloco é o único "cartão": gavetas, cartões, ferramentas e tabelas dentro dele ficam mais planos (sem sombra e com borda suave). Brilho das aberturas de página reduzido.
 - Celular: o banner da home mostra a lua, o portal e o personagem (`background-position: 84% center`), e os cartões dentro das gavetas ficam mais compactos.
+
+## Cartão de compartilhamento (12/12/2026)
+
+- As tags `og:*` e `twitter:*` foram movidas para o começo do `<head>` (antes, ficavam depois de 35 KB de CSS, e alguns apps de mensagem leem só o início da página). Foram acrescentados `og:image:secure_url` e `link rel="image_src"`, e a imagem passou a ter `?v=2` para forçar atualização do cache.
+- Os endereços apontam para `https://noxedf.github.io/shinigamis-hollows/` (o endereço antigo, `victorhugo74744-source.github.io/shinigamis-hollows-site/`, estava errado e era a causa do cartão não aparecer). Teste abrindo `https://noxedf.github.io/shinigamis-hollows/art/share-card-cores.jpg` no navegador: ela precisa abrir. Depois de publicar, use o depurador de links do Facebook ou o Post Inspector para limpar o cache do WhatsApp/Discord.
