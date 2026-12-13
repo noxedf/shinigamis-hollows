@@ -933,7 +933,7 @@
       '<button type="button" class="go alt" data-act="export">Exportar (JSON)</button>' +
       '<button type="button" class="go alt" data-act="print">Imprimir</button>' +
       '<button type="button" class="go alt fx-danger" data-act="del">Excluir</button>' +
-      '<button type="button" class="go alt fx-mob" data-act="fold">Recolher seções</button></div>' +
+      '<button type="button" class="go alt fx-fold-all" data-act="fold">Recolher seções</button></div>' +
       '<div class="fx-txtbox fx-noprint" id="fxTxtBox" hidden></div>' +
 
       '<section class="fx-sec"><h4 class="st">Identidade</h4><div class="fx-ident">' +
@@ -1001,7 +1001,8 @@
       navR.onclick = function (ev) {
         var b = ev.target.closest("[data-rgo]"); if (!b) return;
         var alvo = box.querySelector('.fx-sec[data-s="' + b.getAttribute("data-rgo") + '"]'); if (!alvo) return;
-        alvo.classList.remove("fechada"); fechadas[b.getAttribute("data-rgo")] = false;
+        dobrar(alvo, false);
+        rotuloDobrar();
         alvo.scrollIntoView({ behavior: "smooth", block: "start" });
       };
     }
@@ -1018,36 +1019,31 @@
   var spy = null;
   var TEMA = { Shinigami: "shinigami", Hollow: "hollow", Quincy: "quincy", Fullbringer: "fullbringer" };
   function setTema(t) { var p = root.closest(".fxs") || document.body; if (t) p.setAttribute("data-tema", t); else p.removeAttribute("data-tema"); }
-  /* seções recolhíveis no celular: o estado fica na memória enquanto a página estiver aberta */
+  /* Estado visual da ficha enquanto a página estiver aberta. */
   var fechadas = {};
-  var telaCelular = window.matchMedia && window.matchMedia("(max-width:760px)");
-  function celular() { return !!(telaCelular && telaCelular.matches); }
   function atualizarTitulos() {
     root.querySelectorAll(".fx-sec[data-s] > .st").forEach(function (h) {
-      if (celular()) {
-        h.setAttribute("role", "button");
-        h.setAttribute("tabindex", "0");
-        h.setAttribute("aria-expanded", h.parentNode.classList.contains("fechada") ? "false" : "true");
-      } else {
-        h.removeAttribute("role");
-        h.removeAttribute("tabindex");
-        h.removeAttribute("aria-expanded");
-      }
+      h.setAttribute("role", "button");
+      h.setAttribute("tabindex", "0");
+      h.setAttribute("aria-expanded", h.parentNode.classList.contains("fechada") ? "false" : "true");
+      var seta = document.createElement("span");
+      seta.className = "fx-fold-chevron";
+      seta.setAttribute("aria-hidden", "true");
+      h.appendChild(seta);
     });
   }
-  if (telaCelular && telaCelular.addEventListener) telaCelular.addEventListener("change", atualizarTitulos);
   function dobrar(sec, fechar) {
     var key = sec.getAttribute("data-s"), h = sec.querySelector(".st"); if (!key) return;
     fechadas[key] = fechar; sec.classList.toggle("fechada", fechar);
-    if (h && celular()) h.setAttribute("aria-expanded", fechar ? "false" : "true");
+    if (h) h.setAttribute("aria-expanded", fechar ? "false" : "true");
   }
   function rotuloDobrar() {
     var bt = root.querySelector('[data-act="fold"]'); if (!bt) return;
     bt.textContent = root.querySelector(".fx-sec:not(.fechada)[data-s]") ? "Recolher seções" : "Abrir seções";
   }
   root.addEventListener("click", function (e) {
-    var h = e.target.closest && e.target.closest(".fx-sec > .st");
-    if (h && root.contains(h) && celular()) { var sc = h.parentNode; dobrar(sc, !sc.classList.contains("fechada")); rotuloDobrar(); return; }
+    var h = e.target.closest && e.target.closest(".fx-sec[data-s] > .st[role=button]");
+    if (h && root.contains(h)) { var sc = h.parentNode; dobrar(sc, !sc.classList.contains("fechada")); rotuloDobrar(); return; }
     var bt = e.target.closest && e.target.closest('[data-act="fold"]');
     if (bt && root.contains(bt)) {
       var secs = root.querySelectorAll(".fx-sec[data-s]"), algumaAberta = !!root.querySelector(".fx-sec:not(.fechada)[data-s]");

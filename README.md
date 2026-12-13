@@ -302,3 +302,8 @@ Só `ficha.css` (bloco "MOBILE · LEVA 2" no fim) e o `?v=10` do `ficha.css` em 
 
 - Campos de texto quebram a linha e crescem para baixo, inclusive nomes, Divisão de Shinigami, detalhes, anotações de catálogo e legendas. Enter cria uma quebra manual. A Divisão mantém um seletor de preenchimento rápido.
 - Ficha e Compêndio usam o mesmo sorteio de anomalias. Um Quincy Anômalo pode ter até três anomalias com números distintos, inclusive três da mesma raridade. As probabilidades de quantidade e raridade foram preservadas.
+
+## Leva 27 — Seções recolhíveis no computador
+
+- O título de cada seção abre ou recolhe a seção por clique, Enter ou Espaço tanto no computador quanto no celular. A barra de ações também permite recolher ou abrir todas.
+- Os atalhos da ficha e do complemento racial abrem a seção de destino. O estado de recolhimento é de visualização e o conteúdo continua disponível na impressão.
