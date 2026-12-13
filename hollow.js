@@ -183,18 +183,24 @@
     }
   ];
 
+  var estagios = ["Hollow", "Gillian", "Adjucha", "Vasto Lorde"];
+  var classesArrancar = ["", "Menoscar", "Adjuchcar", "Vastocar"];
+  var metasXp = [1000, 2000, 3500];
+  function classeArrancar(estagio) { return classesArrancar[estagios.indexOf(estagio)] || ""; }
   function perfil(f) {
-    if (f.d.hol.variacao !== "Arrancar") {
-      return { Hollow: 0, Gillian: 1, Adjucha: 2, "Vasto Lorde": 3 }[f.d.hol.estagio];
-    }
-    var classif = { Menoscar: 4, Adjuchcar: 5, Vastocar: 6 }[f.d.arr.classif];
-    return classif === undefined ? { Gillian: 4, Adjucha: 5, "Vasto Lorde": 6 }[f.d.hol.estagio] : classif;
+    var i = estagios.indexOf(f.d.hol.estagio);
+    if (f.d.hol.variacao !== "Arrancar") return i < 0 ? undefined : i;
+    return i >= 1 ? i + 3 : undefined;
   }
 
   function nivel(t, f) { return t.acesso[perfil(f)] || 0; }
   function grauUsado(t, f, item) {
     var teto = nivel(t, f);
+    if (item && item.dominio) teto = Math.min(teto, item.dominio);
     return item && item.grau >= 1 ? Math.min(teto, item.grau) : teto;
+  }
+  function dominio(t, f, item) {
+    return Math.min(nivel(t, f), item && item.dominio || 5);
   }
   function nomeGrau(g) { return "Grau " + graus[g]; }
   function valoresForma(chave, grau) {
@@ -239,6 +245,7 @@
 
   window.SHHollow = {
     perfis: perfis, graus: graus, tecnicas: tecnicas, nivel: nivel, grauUsado: grauUsado, nomeGrau: nomeGrau, acesso: acesso,
+    estagios: estagios, classesArrancar: classesArrancar, classeArrancar: classeArrancar, metasXp: metasXp, dominio: dominio,
     valoresForma: valoresForma,
     marcos: marcos, totalMarcos: totalMarcos, marcasPorGrau: marcasPorGrau, bonusCorporais: bonusCorporais, progresso: progresso,
     categoriasAlma: categoriasAlma, xpAlma: xpAlma

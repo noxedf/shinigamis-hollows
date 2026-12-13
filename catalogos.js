@@ -72,7 +72,7 @@
     },
     holTec: {
       titulo: "Técnicas Hollow", f1: "Categoria", prefixo: "Nº ",
-      dica: "Registre as técnicas aprendidas e escolha o grau de execução. O estágio Hollow ou a classificação Arrancar limita o grau máximo.",
+      dica: "Registre o domínio aprendido e escolha qual grau usar. O estágio limita o domínio. Pesquisa I é conhecida desde a criação Hollow.",
       linhas: function () {
         return window.SHHollow ? SHHollow.tecnicas.map(function (t) {
           return { i: t.id, nome: t.nome, sub: t.tipo + " · " + t.acao, f1: t.tipo,
@@ -84,7 +84,7 @@
     },
     an: {
       titulo: "Anomalias Quincy", um: "anomalia", limite: 3,
-      dica: "Só o Quincy de natureza Anômala tem anomalia (a Ordinária não tem). Quantidade no sorteio: 85% uma, 13% duas, 2% três. Raridade: 45% Comum, 30% Incomum, 15% Rara, 8% Épica, 2% Lendária, sem duplicatas.",
+      dica: "Só o Quincy de natureza Anômala tem anomalia (a Ordinária não tem). Quantidade no sorteio: 85% uma, 13% duas, 2% três. Raridade: 45% Comum, 30% Incomum, 15% Rara, 8% Épica, 2% Lendária. Pode ter até três anomalias da mesma raridade, inclusive Lendárias, Épicas ou Raras. Cada anomalia deve ter um número diferente.",
       f1: "Raridade", f2: "Origem", sortear: true, prefixo: "#",
       linhas: function () {
         return (dados().AN || []).map(function (a) {
@@ -103,7 +103,9 @@
         var d = dados();
         return (d.GI || []).map(function (g) {
           var peso = d.kidoPeso && d.kidoPeso(g[7]);
-          return { i: g[0], nome: g[1], sub: g[3] + " · " + g[2], tags: ["Poder " + g[6], "Complexidade " + g[7], peso && peso + " CCS base", g[8], g[9] + " de energia", g[10] + (g[10] === 1 ? " tubo" : " tubos"), g[11], g[12]].filter(Boolean),
+          var mantido = /concentra[cç][aã]o/i.test(g[5]);
+          return { i: g[0], nome: g[1], sub: g[3] + " · " + g[2], ginto: { poder: g[6], complex: g[7], peso: peso, energia: g[9], tubos: g[10], mantido: mantido },
+            tags: ["Poder " + g[6], "Complexidade " + g[7], peso && peso + " CCS", g[8], g[9] + " de carga base", g[10] + (g[10] === 1 ? " tubo" : " tubos") + " mín.", g[11], g[12], mantido && peso ? peso + " CC de sustentação" : ""].filter(Boolean),
             efeito: g[5], desc: "", f1: g[3], f2: "Poder " + g[6], cor: GCOR[g[3]],
             icone: ico(function () { return SH_ICO.gi(g[3], g[6], g[0]); }) };
         });
@@ -116,9 +118,10 @@
       linhas: function () {
         var d = dados();
         return (d.FB || []).map(function (t) {
-          var p = d.fbParametros(t[3]);
-          return { i: t[0], nome: t[1], sub: "Grau " + t[3] + " · " + t[4], tags: [p.custo + " Reiatsu", p.peso + " CCS", p.peso + " CC se sustentada"],
-            efeito: t[2], desc: t[5], f1: "Grau " + t[3], f2: t[4], cor: FBCOR[t[3]],
+          var p = d.fbParametros(t[3], t[0]);
+          return { i: t[0], nome: t[1], sub: "Grau " + t[3] + " · " + t[4], fullbring: { nivel: t[3], peso: p.peso },
+            tags: [p.custo + " Reiatsu", p.peso + " CCS", p.movimento ? "Ação de Movimento" : p.peso + " CC se sustentada"],
+            efeito: p.movimento || t[2], desc: t[5], f1: "Grau " + t[3], f2: t[4], cor: FBCOR[t[3]],
             icone: ico(function () { return SH_ICO.fb(t[4], t[3]); }) };
         });
       }
@@ -188,17 +191,21 @@
   function tagHtml(tags) {
     return tags.map(function (t) { return "<i>" + esc(t) + "</i>"; }).join("");
   }
+  function grausHtml(teto, atual, auto) {
+    var opcoes = auto ? '<option value="0">' + esc(auto) + '</option>' : "";
+    return opcoes + SHHollow.graus.slice(1, teto + 1).map(function (nome, i) {
+      var g = i + 1;
+      return '<option value="' + g + '"' + (atual === g ? " selected" : "") + '>Grau ' + nome + '</option>';
+    }).join("");
+  }
   function seletorGrau(r, f, item, caminho) {
-    var teto = SHHollow.nivel(r.hollow, f);
-    if (!teto) return "";
-    var escolhido = item.grau ? SHHollow.grauUsado(r.hollow, f, item) : 0;
-    var opcoes = '<option value="0">Máximo disponível (' + SHHollow.graus[teto] + ')</option>' +
-      SHHollow.graus.slice(1, teto + 1).map(function (nome, i) {
-        var grau = i + 1;
-        return '<option value="' + grau + '"' + (escolhido === grau ? " selected" : "") + '>Grau ' + nome + '</option>';
-      }).join("");
-    return '<label class="fx-f cat-n"><span>Grau de execução</span><select data-b="' + caminho +
-      'grau" data-t="n" data-min="0" data-max="' + teto + '">' + opcoes + '</select></label>';
+    var max = SHHollow.nivel(r.hollow, f), teto = SHHollow.dominio(r.hollow, f, item);
+    if (!max) return "";
+    var grau = item.grau ? SHHollow.grauUsado(r.hollow, f, item) : 0;
+    return '<label class="fx-f cat-n"><span>Domínio aprendido</span><select data-b="' + caminho +
+      'dominio" data-t="n" data-min="0" data-max="' + max + '">' + grausHtml(max, item.dominio ? teto : 0, "Pelo estágio (registro antigo)") +
+      '</select></label><label class="fx-f cat-n"><span>Grau de execução</span><select data-b="' + caminho +
+      'grau" data-t="n" data-min="0" data-max="' + teto + '">' + grausHtml(teto, grau, "Maior domínio disponível") + '</select></label>';
   }
   function atualizarGrauHollow(f, idx) {
     var item = f.cat.holTec[idx], el = $("hol-tags-" + idx);
@@ -207,10 +214,59 @@
   function motivoHollow(r, f) {
     if (!SHHollow.nivel(r.hollow, f)) return "Disponível em " + SHHollow.acesso(r.hollow) + ".";
     var requisito = r.hollow.ceroMin;
-    if (requisito && (!tem(f, "holTec", 1) || SHHollow.nivel(achar("holTec", 1).hollow, f) < requisito)) {
+    var cero = f.cat.holTec.find(function (it) { return it.i === 1; });
+    if (requisito && (!cero || SHHollow.dominio(achar("holTec", 1).hollow, f, cero) < requisito)) {
       return "Registre o Cero fundamental com domínio de grau " + SHHollow.graus[requisito] + " ou superior.";
     }
     return "";
+  }
+  function motivoFullbring(r, f) {
+    return SHHollow.graus.indexOf(r.fullbring.nivel) > SHHollow.graus.indexOf(f.d.fb.dominio)
+      ? "Requer Manipulação da Alma da Matéria " + r.fullbring.nivel + "." : "";
+  }
+  function parametros(r, f, it, contexto) {
+    if (r.hollow) {
+      var g = SHHollow.grauUsado(r.hollow, f, it);
+      var linha = g && r.hollow.niveis[g - 1];
+      var avisos = [motivoHollow(r, f)];
+      if (linha && Number.parseInt(linha[1], 10) > contexto.ccs) avisos.push("CCS insuficiente para executar neste grau.");
+      if (r.i === 11) avisos.push("A execução exige Ressurreição ou Segunda Etapa ativa.");
+      return avisos.filter(Boolean);
+    }
+    if (r.fullbring) {
+      return [motivoFullbring(r, f), r.fullbring.peso > contexto.ccs ? "CCS insuficiente para ativar." : ""].filter(Boolean);
+    }
+    if (r.ginto) {
+      var t = r.ginto;
+      var mc = contexto.mod(contexto.attrEfetivo(f, "con"));
+      var mf = contexto.mod(contexto.attrEfetivo(f, "foc"));
+      var dominio = it.dominio || 1;
+      var bonus = dominio >= 5 ? 5 : dominio >= 2 ? 2 : 0;
+      var custo = Math.ceil(t.energia * (dominio >= 3 ? 0.9 : 1));
+      var cds = SHRacial.valores("gin", SHHollow.graus[t.complex], 1);
+      var linhas = ["Execução: 1d20 + (" + (mc + bonus) + ") · acerto à distância: 1d20 + (" + mf +
+        ") quando aplicável · CD resistida: " + (10 + mc + t.poder) + ".",
+        "Carga por uso: " + custo + " · mínimo " + t.tubos + (t.tubos === 1 ? " tubo." : " tubos.")];
+      if (cds.length) linhas.push(cds.map(function (v) { return v.join(" "); }).join(" · ") + ".");
+      var peso = dominio === 5 ? Math.max(1, t.peso - 1) : t.peso;
+      linhas.push("CCS para ativar no domínio atual: " + peso + ".");
+      if (peso > contexto.ccsGinto) linhas.push("CCS insuficiente para ativar.");
+      if (t.mantido && t.peso > contexto.cc - f.res.con.a) linhas.push("CC livre insuficiente para sustentar em conjunto com os efeitos já ocupados.");
+      if (f.d.gin.tubos < t.tubos) linhas.push("Faltam tubos registrados para esta técnica.");
+      if (f.d.gin.medirCarga && f.d.gin.carga < custo) linhas.push("Carga total registrada insuficiente.");
+      return linhas;
+    }
+    return [];
+  }
+  function atualizarParametros(f, contexto) {
+    document.querySelectorAll("[data-cat-param]").forEach(function (el) {
+      var partes = el.dataset.catParam.split(":"), k = partes[0], it = f.cat[k][Number(partes[1])];
+      var r = it && achar(k, it.i);
+      if (!r) return;
+      var conteudo = parametros(r, f, it, contexto).join(" ");
+      if (el.textContent !== conteudo) el.textContent = conteudo;
+      el.hidden = !conteudo;
+    });
   }
   function resumoCarac(f, it) {
     if (!window.SHHollow) return "";
@@ -228,7 +284,7 @@
     if (!r) return '<article class="cat-it sem"><div class="cat-b"><span class="tag">' + esc(C.prefixo + (C.prefixo === "#" ? pad3(it.i) : it.i)) + '</span><h5>Entrada ' + esc(it.i) + '</h5><p class="fx-hint">Não achei essa entrada no catálogo carregado.</p></div>' +
       '<button type="button" class="fx-x" data-catdel="' + k + ":" + idx + '" aria-label="Remover">×</button>' + media + '</article>';
     var tags = tagsDaFicha(r, f, it);
-    var motivo = r.hollow ? motivoHollow(r, f) : "";
+    var fixo = k === "holTec" && r.i === 5 && f.raca === "Hollow" && f.d.hol.variacao !== "Arrancar";
     return '<article class="cat-it" style="--c:' + (r.cor || "var(--blood)") + '">' +
       '<div class="cat-ic">' + r.icone + '</div>' +
       '<div class="cat-b"><span class="tag">' + esc(C.prefixo + (C.prefixo === "#" ? pad3(r.i) : r.i)) + (r.sub ? " · " + esc(r.sub) : "") + '</span>' +
@@ -238,13 +294,15 @@
         '>Esse Kidō requer proficiência de grau ' + r.grau + '.</p>' : "") +
       (r.hollow ? seletorGrau(r, f, it, p) : "") +
       (tags.length ? '<div class="cat-tags"' + (r.hollow ? ' id="hol-tags-' + idx + '" aria-live="polite"' : "") + '>' + tagHtml(tags) + "</div>" : "") +
-      (motivo ? '<p class="fx-hint fx-aviso">' + esc(motivo) + "</p>" : "") +
+      ((r.hollow || r.ginto || r.fullbring) ? '<p class="fx-hint fx-aviso" data-cat-param="' + k + ":" + idx + '" hidden></p>' : "") +
+      (r.ginto ? '<label class="fx-f cat-n"><span>Domínio individual</span><select data-b="' + p +
+        'dominio" data-t="n" data-min="1" data-max="5">' + grausHtml(5, it.dominio || 1, "") + '</select></label>' : "") +
       (r.efeito ? '<p class="cat-ef">' + esc(r.efeito) + "</p>" : "") +
       ((r.desc || r.extra) ? '<details class="cat-d"><summary>Descrição completa</summary>' + (r.desc ? "<p>" + esc(r.desc) + "</p>" : "") + (r.extra ? '<p class="fx-hint">' + esc(r.extra) + "</p>" : "") + "</details>" : "") +
       (k === "tr" ? '<label class="fx-f cat-n"><span>Marcas de treino (0–6)</span><input type="number" inputmode="numeric" min="0" max="6" data-min="0" data-max="6" data-t="n" data-b="' +
         p + 'treino" value="' + (it.treino || 0) + '"></label><p class="fx-hint" data-resumo-carac="' + idx + '">' + esc(resumoCarac(f, it)) + '</p>' : "") +
-      '<label class="fx-f cat-n"><span>Anotação</span><input type="text" data-b="' + p + 'n" data-t="s" value="' + esc(it.n) + '" maxlength="300" placeholder="Seu uso, restrições, observações do mestre"></label></div>' +
-      '<button type="button" class="fx-x" data-catdel="' + k + ":" + idx + '" aria-label="Remover ' + esc(r.nome) + '">×</button>' + media + '</article>';
+      '<label class="fx-f cat-n"><span>Anotação</span><textarea class="fx-grow" rows="1" data-b="' + p + 'n" data-t="s" maxlength="300" placeholder="Seu uso, restrições, observações do mestre">\n' + esc(it.n) + '</textarea></label></div>' +
+      (fixo ? "" : '<button type="button" class="fx-x" data-catdel="' + k + ":" + idx + '" aria-label="Remover ' + esc(r.nome) + '">×</button>') + media + '</article>';
   }
   function lista(k, f) {
     var a = (f.cat && f.cat[k]) || [];
@@ -299,9 +357,10 @@
     return a.map(function (it) {
       var r = achar(k, it.i), C = CATS[k];
       if (!r) return "➤ " + C.prefixo + it.i;
-      var parametros = r.hollow ? " [" + tagsDaFicha(r, f, it).join(" · ") + "]" :
-        k === "tr" && window.SHHollow ? " [" + resumoCarac(f, it) + "]" : "";
-      return "➤ " + C.prefixo + (C.prefixo === "#" ? pad3(r.i) : r.i) + " " + r.nome + (r.sub ? " (" + r.sub + ")" : "") + parametros + (r.efeito ? " — " + r.efeito : "") + (it.n ? " [" + it.n + "]" : "");
+      var dadosFicha = r.hollow ? tagsDaFicha(r, f, it) : k === "tr" ? [resumoCarac(f, it)] :
+        (r.ginto || r.fullbring) ? r.tags : [];
+      if (window.SHFicha && (r.hollow || r.ginto || r.fullbring)) dadosFicha = dadosFicha.concat(parametros(r, f, it, SHFicha.contextoRacial(f)));
+      return "➤ " + C.prefixo + (C.prefixo === "#" ? pad3(r.i) : r.i) + " " + r.nome + (r.sub ? " (" + r.sub + ")" : "") + (dadosFicha.length ? " [" + dadosFicha.join(" · ") + "]" : "") + (r.efeito ? " — " + r.efeito : "") + (it.n ? " [" + it.n + "]" : "");
     }).join("\n");
   }
 
@@ -314,25 +373,20 @@
     if (k === "tr" && f.raca === "Shinigami" && !f.d.vaiz.hollowficado) {
       return "Registre a Hollowficação para adicionar características.";
     }
-    var lim = limiteDe(k, f) || 80;
+    var lim = limiteDe(k, f) || (k === "fb" || k === "gi" ? linhas(k).length : 80);
     if (a.length >= lim) return "Limite de " + lim + " entradas atingido.";
     if (entrada && entrada.hollow) return motivoHollow(entrada, f);
+    if (entrada && entrada.fullbring) return motivoFullbring(entrada, f);
     if (entrada && entrada.grau && window.SHFicha && SHFicha.grauDe(f.prof[entrada.prof || k]) < entrada.grau) {
       return (C.kido ? "Exige proficiência em Kidō de grau " : "Esta técnica exige proficiência de grau ") + entrada.grau + ".";
-    }
-    if (k === "an" && entrada && entrada.i >= 106 && a.some(function (r) { return r.i >= 106; })) {
-      return "O Quincy pode ter uma única anomalia Épica ou Lendária.";
     }
     return "";
   }
   function sortear(k, f) {
     var l = linhas(k), pool = l.filter(function (r) { return !tem(f, k, r.i) && !motivoAdicionar(k, f, r); });
     if (!pool.length) return null;
-    if (k === "an") {                       /* raridade ponderada: 45/30/15/8/2 */
-      var d = ri(100) + 1, rar = d <= 45 ? "Comum" : d <= 75 ? "Incomum" : d <= 90 ? "Rara" : d <= 98 ? "Épica" : "Lendária";
-      if (d >= 91 && f.cat.an.some(function (r) { return r.i >= 106; })) rar = "Rara";
-      var p2 = pool.filter(function (r) { return r.f1 === rar; });
-      if (p2.length) pool = p2;
+    if (k === "an") {
+      return achar(k, dados().sortearAnomalia(f.cat.an.map(function (r) { return r.i; })).numero);
     }
     return pool[ri(pool.length)];
   }
@@ -395,11 +449,15 @@
   function alternar(i) {
     var f = est.f, k = est.k, a = f.cat[k], j = -1;
     a.forEach(function (x, n) { if (x.i === i) j = n; });
-    if (j > -1) a.splice(j, 1);
-    else {
+    if (j > -1) {
+      if (k === "holTec" && i === 5 && f.raca === "Hollow" && f.d.hol.variacao !== "Arrancar") return false;
+      a.splice(j, 1);
+    } else {
       var erro = motivoAdicionar(k, f, achar(k, i));
       if (erro) { var el = $("catCnt"); if (el) el.textContent = erro; return false; }
-      a.push({ i: i, n: "" });
+      var item = { i: i, n: "" };
+      if (k === "holTec" || k === "gi") item.dominio = 1;
+      a.push(item);
     }
     if (est.cb.mudou) est.cb.mudou(k);
     return true;
@@ -428,5 +486,5 @@
   }
 
   window.SHCat = { CATS: CATS, ORDEM: ORDEM, linhas: linhas, achar: achar, secao: secao, lista: lista, redesenhar: redesenhar, texto: texto,
-    resumoCarac: resumoCarac, atualizarGrauHollow: atualizarGrauHollow, sortearOrigem: sortearOrigem, limiteDe: limiteDe, abrir: abrir, fechar: fechar, tem: tem, limpar: function () { cache = {}; } };
+    resumoCarac: resumoCarac, atualizarParametros: atualizarParametros, atualizarGrauHollow: atualizarGrauHollow, sortearOrigem: sortearOrigem, limiteDe: limiteDe, abrir: abrir, fechar: fechar, tem: tem, limpar: function () { cache = {}; } };
 })();

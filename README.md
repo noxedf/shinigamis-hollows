@@ -268,3 +268,37 @@ Só `ficha.css` (bloco "MOBILE · LEVA 2" no fim) e o `?v=10` do `ficha.css` em 
 
 - As tags `og:*` e `twitter:*` foram movidas para o começo do `<head>` (antes, ficavam depois de 35 KB de CSS, e alguns apps de mensagem leem só o início da página). Foram acrescentados `og:image:secure_url` e `link rel="image_src"`, e a imagem passou a ter `?v=2` para forçar atualização do cache.
 - Os endereços apontam para `https://noxedf.github.io/shinigamis-hollows/` (o endereço antigo, `victorhugo74744-source.github.io/shinigamis-hollows-site/`, estava errado e era a causa do cartão não aparecer). Teste abrindo `https://noxedf.github.io/shinigamis-hollows/art/share-card-cores.jpg` no navegador: ela precisa abrir. Depois de publicar, use o depurador de links do Facebook ou o Post Inspector para limpar o cache do WhatsApp/Discord.
+
+## Leva 20 (12/12/2026)
+
+- `ficha6.css` (novo): botão "Voltar às fichas" em pílula com seta, botões de consulta (`.fx-linkbtn`) no lugar dos links crus e sublinhado pontilhado nos links dentro de texto das fichas.
+
+## Leva 22 (12/12/2026) — seções de raça da ficha
+
+- Novo cabeçalho do complemento racial (`#fxRacaHead`): kanji da raça, resumo em chips (estágio, aspecto, linhagem, tipo de Fullbring etc.), link para a página do Compêndio e atalhos para cada seção racial. Estilos em `ficha6.css`.
+- Seções raciais numeradas, avisos em destaque, selects com seta própria e "Regras do Compêndio" como cartão recolhível.
+- Coerência com o Compêndio: o estágio Hollow mostra os nomes do Compêndio ("Hollow comum", "Gillian (Menos Grande)", "Adjuchas"), sem alterar o valor salvo; Arrancar avisa quando o estágio de origem é Hollow comum ou quando a classificação não segue o estágio de origem; Auswählen "Original" esconde o grau (o Compêndio diz que não tem graus convencionais).
+
+## Leva 23 — Coerência das fichas raciais
+
+- **Hollow e Arrancar.** Pesquisa I fica registrada desde a criação do Hollow. O domínio de técnica e o grau usado são campos separados. O teto de estágio, o domínio de Cero exigido e a CCS aparecem na ficha. O XP confirmado aplica a evolução e reinicia o XP da etapa para Hollows, conforme a tabela do Compêndio. A classificação de Arrancar segue o estágio de origem e o XP Hollow já não muda esse estágio. A Ressurreição pode estar adquirida e ainda selada. A Segunda Etapa mantém os atributos da primeira forma.
+- **Quincy.** A ficha permite anomalias distintas de qualquer raridade, até três. Registros Épicos e Lendários antes arquivados pela restrição podem ser recuperados ao abrir uma ficha Anômala com vagas. Há sorteio para natureza e letra de Schrift. Os resumos usam as tabelas do Compêndio e aplicam as especializações quando pertinentes. Gintō mostra o domínio individual, peso de ativação, CDs da tabela identificadas como anterior e proposta, carga, quantidade mínima de tubos e avisos de disponibilidade. A carga dos tubos é registrada separadamente da Reiatsu.
+- **Fullbringer.** A ficha oferece o sorteio de tipo e apresenta a âncora, a afinidade e os resumos de Fullbring Completo e Twin Soul. A forma básica e a amplificação têm custos distintos. O catálogo e a ficha usam a mesma tabela para os cinco graus básicos de Bringer Light. Entradas existentes acima da manipulação atual permanecem registradas com aviso.
+- O texto para Discord usa os mesmos resumos raciais. Domínio antigo de técnicas Hollow sem registro explícito conserva a leitura anterior por estágio até ser informado. O gasto de recursos e a definição dos efeitos autorais continuam sob controle da mesa.
+
+## Leva 24 — Ícones nas habilidades raciais (12/12/2026)
+
+- `design5.css` (novo, carregado depois de `design4.css`; `index.html` carrega `design5.css?v=1`). Para desfazer, remova o `<link>`.
+- Habilidades raciais dos Shinigamis (seis cartões): ícone de cada área (Corpo Espiritual, Percepção, Reiatsu, Zanpakutō, Resistência e Desenvolvimento), usando `SH_ICO.st`.
+- Técnicas raciais dos Hollows (12 cartões): cada técnica ganha o próprio ícone (`SH_ICO.hol`), o mesmo da ficha.
+- Tabela "Habilidades raciais por estágio": ícone pequeno ao lado do nome de cada técnica.
+
+## Caixas de texto expansíveis (12/12/2026)
+
+- Na ficha, os campos de uma linha (nomes, detalhes das listas, legenda das imagens e os campos de texto simples) viraram caixas que crescem conforme o texto, sem barra de rolagem. Todas as áreas de texto também podem ser esticadas pelo canto inferior direito.
+- Nos campos curtos, a tecla Enter não quebra linha; em "Detalhes" e nas áreas maiores, quebra. O campo Divisão do Shinigami continua de uma linha, por causa da lista de sugestões. O código está em `fichas.js` (função `crescer`) e `ficha6.css`.
+
+## Leva 26 — Texto expansível em todas as fichas
+
+- Campos de texto quebram a linha e crescem para baixo, inclusive nomes, Divisão de Shinigami, detalhes, anotações de catálogo e legendas. Enter cria uma quebra manual. A Divisão mantém um seletor de preenchimento rápido.
+- Ficha e Compêndio usam o mesmo sorteio de anomalias. Um Quincy Anômalo pode ter até três anomalias com números distintos, inclusive três da mesma raridade. As probabilidades de quantidade e raridade foram preservadas.

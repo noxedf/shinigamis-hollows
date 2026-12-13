@@ -20,6 +20,7 @@
     espiritoZan: ["shinigamis", "Espírito da arma"],
     academia: ["shinigamis", "Academia Shin'ō"],
     holHab: ["hollows", "Habilidades Hollow e Ceros"], holConsumo: ["hollows", "Consumo de almas"],
+    holEvo: ["hollows", "Evolução e XP"], fbAncora: ["fullbringers", "Fullbring e âncora"],
     holCarac: ["hollows", "Aprimoramento das características"],
     arr: ["hollows", "Arrancars"], ress: ["hollows", "Ressurreição: graus e benefícios"],
     seg: ["hollows", "Segunda Etapa: graus e benefícios"],
@@ -79,10 +80,27 @@
     return [r[0], r[1] + " · " + custo.toLocaleString("pt-BR") + " Reiatsu"];
   }
   function atributosForma(r, dados) {
-    var escolhas = [dados.atrib1, dados.atrib2].filter(Boolean);
-    return [r[0], "+" + r[1] + (escolhas.length ? " · " + escolhas.join(" e ") : "")];
+    var escolhas = Array.from(new Set([dados.atrib1, dados.atrib2].filter(Boolean)));
+    return [r[0], (r[1].charAt(0) === "+" ? "" : "+") + r[1] + (escolhas.length ? " · " + escolhas.join(" e ") : "")];
   }
   function divisoes() { return tabela("shin", 0).slice(1); }
+  function avisoCcs(linhas, contexto) {
+    var requisito = linhas.find(function (r) { return r[0] === "CCS exigida"; });
+    if (requisito && Number(requisito[1]) > contexto.ccs) linhas.push(["CCS da ficha", contexto.ccs + " · abaixo do custo de ativação"]);
+    return linhas;
+  }
+  function custosRaciais(linhas, contexto) {
+    return avisoCcs(linhas.map(function (r) { return custoForma(r, contexto); }), contexto);
+  }
+  function modEfetivo(f, contexto, k) { return contexto.mod(contexto.attrEfetivo(f, k)); }
+  function custoTurno(r, maximo, fator) {
+    var n = Number.parseInt(r, 10);
+    var custo = Math.max(5, Math.ceil(maximo * n / 100 * fator));
+    return r + " · " + custo.toLocaleString("pt-BR") + " Reiatsu/turno" + (fator < 1 ? " com especialização" : "");
+  }
+  function manterForma(itens, contexto) {
+    return custosRaciais(itens, contexto).concat([["Ação para liberar", "Principal"], ["CC da forma", "0"]]);
+  }
 
   function resumoFormaShinigami(k, f, contexto) {
     var d = f.d, forma = d[k], bloco = fonte(k);
@@ -135,33 +153,46 @@
     }
     if (k === "fb") {
       var grau = f.d.fb.bringer || f.d.fb.dominio;
-      return [["Bringer Light", "Grau " + grau]].concat(valores("fbProg", grau).filter(function (r) {
+      var partes = [["Bringer Light", "Grau " + grau + " · Ação de Movimento, uma vez por turno"]].concat(valores("fbProg", grau).filter(function (r) {
         return r[0] !== "Domínio" && r[0] !== "Marco de aprendizado";
       }).map(function (r) { return r[0] === "Reiatsu" ? [r[0], r[1] + " Reiatsu"] : r; }));
+      var peso = partes.find(function (r) { return r[0] === "CCS"; });
+      if (peso && Number(peso[1]) > contexto.ccs) partes.push(["CCS da ficha", contexto.ccs + " · escolha um grau mais baixo"]);
+      return partes;
     }
     if (k === "fbc") {
       var afinidade = f.d.fb.estagio, poder = f.d.fbc;
-      if (afinidade === "Twin Soul") return [["Domínio", poder.twin]].concat(valores("fbc", poder.twin).map(function (r) {
-        return r[0].indexOf("Bônus") === 0 ? atributosForma(r, poder) : custoForma(r, contexto);
-      }));
+      if (!afinidade) return [["Progressão", "Registre a afinidade anímica do Fullbring."]];
+      if (afinidade === "Twin Soul") {
+        return [["Domínio", poder.twin], ["Predominância", "Substitui a amplificação do Fullbring Completo."]].concat(
+          manterForma(valores("fbc", poder.twin).map(function (r) {
+            return r[0].indexOf("Bônus") === 0 ? atributosForma(r, poder) : r;
+          }), contexto));
+      }
       var partes = valores("fbIndividual", afinidade).filter(function (r) { return r[0] === "Manifestação"; });
+      if (afinidade !== "Fullbring Latente") partes.push(["Manifestar ou recolher a forma básica", "Suporte · 0 Reiatsu"]);
       if (afinidade !== "Fullbring Completo") return partes;
-      partes.push(["Amplificação do Completo", poder.amplificacao ? atributosForma(["Amplificação", poder.amplificacao + "%"], poder)[1] : "Opcional · até +15%"]);
-      return partes.concat(valores("fbIndividual", afinidade).filter(function (r) {
+      if (!poder.amplificacao) return partes.concat([["Amplificação do Completo", "Opcional · até +15% em dois atributos"]]);
+      partes.push(atributosForma(["Amplificação do Completo", poder.amplificacao + "%"], poder));
+      if (!poder.atrib1 && !poder.atrib2) partes.push(["Atributos da amplificação", "Escolha até dois com o mestre."]);
+      return partes.concat(manterForma(valores("fbIndividual", afinidade).filter(function (r) {
         return ["Ativação", "Manutenção por turno", "CCS exigida"].indexOf(r[0]) !== -1;
-      }).map(function (r) { return custoForma(r, contexto); }));
+      }), contexto));
     }
-    if (window.SHHollow && (k === "ress" || k === "seg")) {
-      if (k === "seg" && f.d.seg.desbl !== "Sim") return [];
-      return SHHollow.valoresForma(k, f.d[k].grau).map(function (r, i) {
-        if (i === 0) {
-          var atributos = [f.d.ress.atrib1, f.d.ress.atrib2].filter(Boolean);
-          return [r[0], "+" + r[1] + (atributos.length ? " · " + atributos.join(" e ") : "")];
-        }
+    if (k === "ress" || k === "seg") {
+      if (!SHHollow.classeArrancar(f.d.hol.estagio)) return [["Origem", "Defina o estágio de origem do Arrancar."]];
+      if (k === "ress" && !f.d.ress.grau) return [["Ressurreição", "Adquirida ao virar Arrancar, ainda selada. Registre domínio I ao aprender a liberar."]];
+      if (k === "seg" && f.d.seg.desbl !== "Sim") return [["Progressão", "Conquista narrativa com o mestre, sem exigência fixa de nível ou XP."]];
+      if (!f.d[k].grau) return [["Domínio", "Registre o grau conquistado."]];
+      var linhas = SHHollow.valoresForma(k, f.d[k].grau).map(function (r, i) {
+        if (i === 0) return atributosForma(r, f.d.ress);
         if (i !== 2 && i !== 3) return r;
-        var custo = Math.max(5, Math.ceil(contexto.reiMax * parseInt(r[1], 10) / 100));
-        return [r[0], r[1] + " · " + custo.toLocaleString("pt-BR") + " Reiatsu"];
+        return custoForma([i === 2 ? "Ativação" : "Sustentação", r[1]], contexto);
       });
+      avisoCcs(linhas, contexto);
+      if (!f.d.ress.atrib1 || !f.d.ress.atrib2) linhas.push(["Atributos", "Registre dois atributos distintos no bloco Ressurreição."]);
+      return linhas.concat([["Ação para liberar", "Principal"], ["CC da forma", "0"],
+        ["Predominância", k === "seg" ? "Usa os atributos da Ressurreição e substitui seus bônus." : "Dura enquanto puder pagar a sustentação."]]);
     }
     if (k === "artes") {
       var grauHoho = contexto.grau(f.prof.hoho), shunpo = document.getElementById("shTable");
@@ -171,10 +202,14 @@
     if (k === "blut") {
       var vene = f.d.blut.vene || (f.d.qn.linh === "Echt" ? "I" : ""), arterie = f.d.blut.arterie;
       var modos = [[vene, "Blut Vene", 0], [arterie, "Blut Arterie", 1]];
+      var fator = contexto.especialQuincy(f, "Blut") ? 0.9 : 1;
       var linhas = modos.flatMap(function (m) {
         var v = valores("blut", m[0]);
-        return v.length === 3 ? [[m[1] + " " + m[0], v[m[2]][0] + " " + v[m[2]][1] + " · sustentação " + v[2][1] + " por turno"]] : [];
+        return v.length === 3 ? [[m[1] + " " + m[0], v[m[2]][0] + " " + v[m[2]][1] +
+          " · sustentação " + custoTurno(v[2][1], contexto.reiMax, fator)]] : [];
       });
+      if (linhas.length) linhas.push(["Ativar ou alternar", "Suporte; os dois modos são incompatíveis."]);
+      if (vene === "V" && arterie === "V") linhas.push(["Domínio V nos dois modos", "Uma alternância instantânea por rodada antes de resolver o ataque, inclusive fora do turno."]);
       var tipo = f.d.blut.modo;
       if ((tipo === "Vene" && !vene) || (tipo === "Arterie" && !arterie)) {
         linhas.push(["Modo ativo", "Registre o grau aprendido de " + tipo + " para ativá-lo."]);
@@ -182,8 +217,8 @@
       return linhas;
     }
     if (k === "reishi") {
-      var nomes = ["Nula", "Muito baixa", "Baixa", "Normal", "Elevada", "Muito elevada", "Excepcional"];
-      var m = [0, 0.25, 0.5, 1, 1.5, 2, 3][nomes.indexOf(f.d.reishi.ambiente)];
+      var ambiente = tabela("reishi", 1).find(function (r) { return r[0] === f.d.reishi.ambiente; });
+      var m = ambiente ? Number(ambiente[1].replace(",", ".")) : 0;
       var mc = contexto.mod(contexto.attrEfetivo(f, "con"));
       var calcular = function (n) { return Math.max(0, Math.floor(n * m)).toLocaleString("pt-BR") + " Reiatsu"; };
       return [["Passiva · início do turno", calcular(2 + mc * 0.25)], ["Ativa · Suporte", calcular(5 + mc)],
@@ -198,11 +233,12 @@
       return faixa ? [["Estado do vínculo", faixa[1]]] : [];
     }
     if (k === "hol") {
-      var tabelaXp = document.getElementById("evoXpTable");
-      var i = ["Hollow", "Gillian", "Adjucha"].indexOf(f.d.hol.estagio);
-      var meta = tabelaXp && tabelaXp.rows[i + 1] && tabelaXp.rows[i + 1].cells[1];
-      return [["Evolução racial", f.d.hol.variacao === "Arrancar" ? "Segue a progressão de Arrancar" :
-        i === -1 ? "Vasto Lorde · melhorias raciais" : f.xpHollow.toLocaleString("pt-BR") + (meta ? " / " + meta.textContent.trim() : " XP")]];
+      var i = SHHollow.estagios.indexOf(f.d.hol.estagio);
+      var meta = SHHollow.metasXp[i];
+      return [["Evolução racial", f.d.hol.variacao === "Arrancar" ? "Consome almas, mas não evolui pelo XP Hollow." :
+        !meta ? "Vasto Lorde · melhorias raciais" : f.xpHollow.toLocaleString("pt-BR") + " / " +
+          meta.toLocaleString("pt-BR") + " XP"], ["Características de criação", f.cat.tr.length + " de 3 · distintas e permanentes"],
+        ["Ataque natural básico", "Principal · 1d20 + Mod. Força ou Destreza · dano 1d8 + o mesmo modificador, salvo técnica com dado próprio."]];
     }
     if (k === "qn") {
       var linhagens = ["Echt", "Gemischt"];
@@ -219,22 +255,63 @@
     }
     if (k === "ausw") {
       var indice = ["Fragmentado", "Redistribuição"].indexOf(f.d.ausw.variante);
-      return indice < 0 ? [] : valores(k, f.d.ausw.grau, indice);
+      if (indice < 0) return [];
+      var itens = valores(k, f.d.ausw.grau, indice);
+      if (!itens.length) return itens;
+      var variantes = [["30 m", "20%", "Descanso longo"], ["20 m", "5%", "3 turnos"]];
+      var variante = variantes[indice];
+      itens = custosRaciais([["Ativação", variante[1]], ["Alcance", variante[0]], ["Recarga", variante[2]]].concat(itens), contexto);
+      return itens.concat(valores(k, f.d.ausw.grau, 2).map(function (r) { return ["Transferência · " + r[0], r[1]]; }));
+    }
+    if (k === "gin") {
+      var ambiente = tabela("reishi", 1).find(function (r) { return r[0] === f.d.reishi.ambiente; });
+      var m = ambiente ? Number(ambiente[1].replace(",", ".")) : 0;
+      var mc = modEfetivo(f, contexto, "con");
+      var carga = Math.floor(Math.max(0, (5 + mc) * m * (f.d.qn.linh === "Echt" ? 1.1 : 1)));
+      return valores("gin", f.d.gin.grau).concat([
+        ["CCS para Gintō", contexto.ccsGinto + (contexto.especialQuincy(f, "Gintō") ? " · inclui a especialização" : "")],
+        ["Carga interna · Principal", Math.max(0, 10 + 2 * mc) + " por ação"],
+        ["Carga ambiental", carga + " por minuto"],
+        ["Reserva dos tubos", "Separada da Reiatsu pessoal. Respeite também o número mínimo de tubos."]
+      ]);
     }
     if (!fx[k]) return [];
     var spec = fx[k], grau = f.d[k][spec[1]];
-    if (k === "voll" && f.d.voll.desbl !== "Sim") return [];
+    if (k === "voll" && f.d.voll.desbl !== "Sim") return [["Progressão", "Registre o desbloqueio narrativo. Schrift não é requisito."]];
     var itens = valores(spec[0], grau, spec[2]);
-    if (k === "hir" && itens.length) {
-      var mv = Math.max(0, contexto.mod(contexto.attrEfetivo(f, "vel")));
-      var controle = Math.max(0, contexto.mod(contexto.attrEfetivo(f, "con")));
+    if (!itens.length) return itens;
+    if (k === "arma") itens.unshift(["Heilig Bogen / Heilig Pfeil", "Manifestar o arco: Suporte. Disparo: Principal, 1d20 + Mod. Foco. Dano inicial de 1d8 + Mod. Foco."]);
+    if (k === "hir") {
+      var mv = Math.max(0, modEfetivo(f, contexto, "vel"));
+      var controle = Math.max(0, modEfetivo(f, contexto, "con"));
       var fator = Number(f.d.hir.ambiente.replace(",", "."));
-      itens.unshift(["Distância no ambiente", Math.floor((parseInt(itens[0][1], 10) + (mv + controle) / 4) * fator) + " m"]);
+      var metros = (parseInt(itens[0][1], 10) + (mv + controle) / 4) * fator;
+      itens.unshift(["Distância no ambiente", Math.floor(metros * (contexto.especialQuincy(f, "Hirenkyaku") ? 1.1 : 1)) + " m"]);
+      itens = itens.map(function (r) { return r[0] === "Custo (% máx.)" ? custoForma(["Ativação", r[1]], contexto) : r; });
+      itens.push(["Ação", "Movimento"]);
     }
-    if (k === "voll" || k === "letzt") itens = itens.map(function (r) { return custoForma(r, contexto); });
-    if (k === "anhaben" && grau && f.d.blut.vene !== "V") itens.unshift(["Requisito", "Blut Vene V"]);
-    if (k === "skl" && grau && (f.d.voll.desbl !== "Sim" || ["III", "IV", "V"].indexOf(f.d.voll.grau) === -1)) {
-      itens.unshift(["Requisito", "Aprende com Vollständig III. Para usar, mantenha Vollständig ativo."]);
+    if (k === "voll" || k === "letzt") {
+      itens = manterForma(itens, contexto);
+      if (k === "voll") {
+        var limite = itens.find(function (r) { return r[0] === "Duração estável"; });
+        if (limite) itens.push(["Duração máxima com sobrecarga", Number(limite[1]) + 5 + " turnos"]);
+      } else itens.push(["Após encerrar", "Perde os poderes raciais até recuperar-se pelo procedimento definido pelo mestre."]);
+    }
+    if (k === "anhaben") {
+      itens = custosRaciais(itens, contexto).concat(valores("anhaben", grau, 1));
+      if (f.d.blut.vene !== "V") itens.unshift(["Requisito", "Blut Vene V"]);
+      itens.push(["Ativação e concentração", "Principal · 2 CC propostas; no grau V, também Reação uma vez por combate."]);
+    }
+    if (k === "ran") {
+      var desconto = contexto.especialQuincy(f, "Ransōtengai") ? 0.9 : 1;
+      itens = itens.map(function (r) { return r[0] === "Custo por turno" ? [r[0], custoTurno(r[1], contexto.reiMax, desconto)] : r; });
+      itens.push(["Ação para ativar", grau === "V" ? "Suporte ou Reação" : "Suporte"]);
+    }
+    if (k === "skl") {
+      if (f.d.voll.desbl !== "Sim" || ["III", "IV", "V"].indexOf(f.d.voll.grau) === -1) {
+        itens.unshift(["Requisito de aprendizado", "Vollständig III ou superior."]);
+      }
+      itens.push(["Ação", "Principal e Vollständig ativo. No grau III ou superior, veja também a Reação contra projéteis."]);
     }
     return itens;
   }
@@ -254,5 +331,5 @@
     });
   }
 
-  window.SHRacial = { guia: guia, resumo: resumo, mostrarResumo: mostrarResumo, divisoes: divisoes };
+  window.SHRacial = { guia: guia, resumo: resumo, mostrarResumo: mostrarResumo, divisoes: divisoes, valores: valores };
 })();

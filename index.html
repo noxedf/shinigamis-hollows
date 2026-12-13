@@ -579,15 +579,17 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
 <link rel="stylesheet" href="mobile.css?v=1">
 <link rel="stylesheet" href="mobile2.css?v=1">
 <link rel="stylesheet" href="design4.css?v=1">
+<link rel="stylesheet" href="design5.css?v=1">
 <link rel="stylesheet" href="ficha.css?v=19">
 <link rel="stylesheet" href="ficha2.css?v=3">
 <link rel="stylesheet" href="ficha3.css?v=1">
 <link rel="stylesheet" href="ficha4.css?v=2">
 <link rel="stylesheet" href="ficha5.css?v=1">
 <link rel="stylesheet" href="compendio.css?v=2">
+<link rel="stylesheet" href="ficha6.css?v=3">
 <script src="kido.js"></script>
 <script src="kido-efeitos.js?v=1"></script>
-<script src="hollow.js?v=10"></script>
+<script src="hollow.js?v=11"></script>
 <script src="icones.js"></script>
 <script src="icones-quincy.js"></script>
 <script src="icones-tecnicas.js?v=4"></script>
@@ -1360,7 +1362,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <code class="formula">CD resistida = 10 + Mod. do atributo de execução + Grau de Poder</code>
     <div class="grid"><div class="card"><h4>HP por nível</h4><p>Ao subir de nível, recebe <b>5 + Mod. Resistência</b> em HP máximo. A contribuição do modificador fica entre 0 e 10; portanto, o ganho varia de 5 a 15.</p></div><div class="card"><h4>Cura</h4><p>Regeneração contínua: máximo 2% do HP por turno. Cura emergencial: máximo 15% por uso. Cura em área divide a reserva entre os alvos.</p></div><div class="card"><h4>Redução</h4><p>Reduções da mesma origem usam a maior. Some as reduções de origens distintas antes do teto. Redução normal máxima 50%; uma Reação pode elevá-la a 70% contra um único evento.</p></div><div class="card"><h4>Transformações</h4><p>Liberação inicial 10%, desenvolvida 15%, superior 20%, máxima 25% e excepcional limitada a 30%. Letzt Stil III tem uma exceção sacrificial própria. Essas faixas valem por liberação. Origens independentes podem combinar suas amplificações.</p></div></div>
     <h4 class="st">Custos e economia</h4><div class="scroll"><table><thead><tr><th>Poder</th><th>Custo racial/Fullbring de referência</th><th>Manutenção de referência</th></tr></thead><tbody><tr><td>I</td><td>10</td><td>5/turno</td></tr><tr><td>II</td><td>35</td><td>10/turno</td></tr><tr><td>III</td><td>75</td><td>15/turno</td></tr><tr><td>IV</td><td>140</td><td>30/turno</td></tr><tr><td>V</td><td>250</td><td>50/turno</td></tr></tbody></table></div><ul class="plain"><li>Os custos raciais e de Fullbring são referências iniciais e não obrigam todas as habilidades do mesmo Poder a custarem o mesmo. Kidō mantém a matriz de Poder e Complexidade; Gintō usa seus tubos.</li><li>Custo percentual mínimo: 5 de Reiatsu. Nenhuma técnica pode recuperar mais energia do que gastou por meio do próprio efeito.</li><li>Dano, custo, alcance, área, duração e efeitos são definidos individualmente na descrição de cada habilidade.</li><li>Nenhuma habilidade concede outra Ação Principal completa sem recarga, limitação e regra expressa.</li></ul>
-    <h4 class="st">Combinações raciais</h4><ul class="plain"><li>Um Quincy pode ter no máximo uma anomalia Épica ou Lendária. Benefícios de cada anomalia seguem a regra de bônus por origem. Com três, apenas uma habilidade ativa de anomalia funciona por vez.</li><li>Os 5 pontos do Quincy Ordinário respeitam o máximo 10 na criação, com no máximo 2 deles no mesmo atributo.</li><li>Formas compatíveis de origens distintas somam seus bônus. Etapas do mesmo poder compartilham a origem, como Shikai e Bankai, Ressurreição e Segunda Etapa, ou Fullbring Completo e Twin Soul.</li><li>Regeneração, redução, absorção e recuperação raciais obedecem à predominância e aos limites universais.</li></ul>
+    <h4 class="st">Combinações raciais</h4><ul class="plain"><li>Um Quincy Anômalo pode registrar até três anomalias distintas. Todas podem ter a mesma raridade, inclusive três Lendárias, três Épicas ou três Raras. O mesmo número de anomalia só pode aparecer uma vez. Benefícios de cada anomalia seguem a regra de bônus por origem. Com três, apenas uma habilidade ativa de anomalia funciona por vez.</li><li>Os 5 pontos do Quincy Ordinário respeitam o máximo 10 na criação, com no máximo 2 deles no mesmo atributo.</li><li>Formas compatíveis de origens distintas somam seus bônus. Etapas do mesmo poder compartilham a origem, como Shikai e Bankai, Ressurreição e Segunda Etapa, ou Fullbring Completo e Twin Soul.</li><li>Regeneração, redução, absorção e recuperação raciais obedecem à predominância e aos limites universais.</li></ul>
   </div>
   <div class="blk" data-t="Balanceamento das transformações">
     <p class="ref">Regras · Comparação entre raças</p>
@@ -2034,10 +2036,20 @@ var q=document.getElementById("fbQ"),g=document.getElementById("fbG"),c=document
 function e(t){return String(t).replace(/[&<>"]/g,function(x){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[x]})}
 function n(t){return t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 var custos={I:10,II:35,III:75,IV:140,V:250}, pesos={I:1,II:1,III:2,IV:3,V:4};
-window.SH_DADOS.fbParametros=function(grau){return {custo:custos[grau],peso:pesos[grau]}};
+var bringerBase = [18,49,79,109,137];
+window.SH_DADOS.fbParametros = function (grau, numero) {
+  var indice = bringerBase.indexOf(numero);
+  if (indice !== -1) {
+    var cel = document.getElementById("bringerLight").tBodies[0].rows[indice].cells;
+    return {custo:Number(cel[3].textContent),peso:Number(cel[4].textContent),
+      movimento:"Percorra até " + cel[2].textContent.trim() + " no total com uma Ação de Movimento, uma vez por turno. " +
+      (indice >= 3 ? cel[5].textContent.trim() : "Impulsione-se por uma superfície material e termine em apoio.")};
+  }
+  return {custo:custos[grau],peso:pesos[grau]};
+};
 function draw(){var s=n(q.value.trim()),r=D.filter(function(d){return(!g.value||d[3]===g.value)&&(!c.value||d[4]===c.value)&&(!s||n(d[0]+" "+d[1]+" "+d[2]+" "+d[5]).indexOf(s)>-1)});
 N.textContent=r.length+" de 150 técnicas";
-L.innerHTML=r.map(function(d){var parametros=window.SH_DADOS.fbParametros(d[3]),peso=parametros.peso;return '<div class="card tec">'+SH_ICO.fb(d[4],d[3])+'<span class="tag">'+String(d[0]).padStart(3,"0")+' · Grau '+d[3]+' · '+e(d[4])+'</span><h4>'+e(d[1])+'</h4><p><b>Custo.</b> '+parametros.custo+' Reiatsu.</p><p><b>Concentração.</b> Exige '+peso+' CCS. Se o efeito permanecer ativo, ocupa '+peso+' CC enquanto durar, salvo valor específico.</p><p><b>Descrição.</b> '+e(d[5])+'</p><p><b>Funcionamento.</b> '+e(d[2])+'</p></div>'}).join("")||'<p>Nenhuma técnica encontrada.</p>'}
+L.innerHTML=r.map(function(d){var parametros=window.SH_DADOS.fbParametros(d[3],d[0]),peso=parametros.peso;return '<div class="card tec">'+SH_ICO.fb(d[4],d[3])+'<span class="tag">'+String(d[0]).padStart(3,"0")+' · Grau '+d[3]+' · '+e(d[4])+'</span><h4>'+e(d[1])+'</h4><p><b>Custo.</b> '+parametros.custo+' Reiatsu.</p><p><b>Concentração.</b> Exige '+peso+' CCS.'+(parametros.movimento ? "" : " Se o efeito permanecer ativo, ocupa " + peso + " CC enquanto durar, salvo valor específico.")+'</p><p><b>Descrição.</b> '+e(d[5])+'</p><p><b>Funcionamento.</b> '+e(parametros.movimento || d[2])+'</p></div>'}).join("")||'<p>Nenhuma técnica encontrada.</p>'}
 [q,g,c].forEach(function(x){x.addEventListener("input",draw)});draw();})();
 /* sorteio do tipo de Fullbringer (1d6) */
 (function(){var btn=document.getElementById("fbTipoRoll"),clr=document.getElementById("fbTipoClear"),face=document.getElementById("fbFace"),res=document.getElementById("fbRes");if(!btn)return;
@@ -2158,7 +2170,7 @@ clr.addEventListener("click",function(){if(busy)return;mark(null);face.textConte
   <div class="blk" data-t="Anomalias">
     <p class="ref">§ 15 · Quincys</p>
     <h3 class="bt">Anomalias — sorteios e evolução <span class="badge b-prop">Versão de trabalho</span></h3>
-<p>Se o personagem é anômalo, role 1d100 para a quantidade: <b>01–85 uma, 86–98 duas, 99–100 três</b>. Role a raridade separadamente para cada anomalia e não acumule duplicatas. A anomalia não ocupa especialização racial e é compatível com Schrift e Vollständig.</p><div class="scroll"><table><thead><tr><th>1d100</th><th>Raridade</th><th>Numeração</th><th>Dado</th><th>Probabilidade</th></tr></thead><tbody><tr><td><b>01–45</b></td><td>Comum</td><td>001–040</td><td>1d40</td><td>45%</td></tr><tr><td><b>46–75</b></td><td>Incomum</td><td>041–075</td><td>1d35</td><td>30%</td></tr><tr><td><b>76–90</b></td><td>Rara</td><td>076–105</td><td>1d30</td><td>15%</td></tr><tr><td><b>91–98</b></td><td>Épica</td><td>106–130</td><td>1d25</td><td>8%</td></tr><tr><td><b>99–100</b></td><td>Lendária</td><td>131–150</td><td>1d20</td><td>2%</td></tr></tbody></table></div><p>O resultado do dado é somado a um deslocamento: comum +0, incomum +40, rara +75, épica +105, lendária +130. Exemplo: raridade Rara e resultado 7 no 1d30 é a anomalia 082.</p><p>Cada anomalia tem potencial individual de <b>1 a 5 estágios</b>, independentemente da raridade: estática, progressiva, adaptativa, condicional, latente ou mutável. Os estágios são Manifestação Natural, Desenvolvimento, Maturação, Evolução Superior e Potencial Pleno. O potencial não aumenta a raridade nem se desbloqueia por nível.</p><div class="tool" style="margin-top:.6rem"><h4>Sorteio de anomalias</h4><p class="sub">Role 1d100 para a quantidade (01–85 uma, 86–98 duas, 99–100 três), depois a raridade de cada uma e o número no dado da raridade. Duplicatas são sorteadas de novo na mesma raridade.</p><div class="fb-roll"><div class="fb-face" id="anFace" aria-hidden="true">?</div><div class="fb-res" id="anRes" aria-live="polite">Clique em sortear. Vale só para personagens de natureza Anômala.</div></div><div class="btns"><button class="go" id="anRoll" type="button">Sortear anomalias</button><button class="go alt" id="anClear" type="button">Limpar</button></div><div class="grid" id="anOut" style="margin-top:.8rem"></div></div><div class="note"><b>Origem dos dados.</b> Os 150 nomes foram preservados ou recuperados. As 40 primeiras entradas do TXT anterior mantêm os efeitos recuperados, e os complementos operacionais são propostas. Nas outras 110, os nomes foram recuperados e os efeitos foram reconstruídos como proposta: <b>não são transcrição fiel nem regra aprovada</b>. Classificações evolutivas e tetos são sugestões de revisão.</div><h4 class="st" data-sub="convenções de teste">Convenções para testar as reconstruções</h4><p>MC é o modificador de Controle; PV, pontos de vida; CC, capacidade de concentração. Salvo indicação diferente, custos percentuais usam a energia máxima, dano ou recuperação percentual de PV usa os PV máximos, o arredondamento é para baixo e o custo positivo mínimo é 1. “+N [atributo]” sem referência a teste é bônus de atributo; “+N em teste” é bônus de teste. Ativar poderes não concede ações extras. Passivos não ocupam CC; poderes com CC exigem concentração conforme o § 1. A recarga em turnos conta após o fim da manifestação, e o descanso recupera a disponibilidade sem acumular usos. Efeitos sustentados terminam quando não podem ser pagos. Bônus não se acumulam com outros da mesma categoria e respeitam os tetos e a predominância. Recuperação não passa da reserva máxima. Poderes conceituais não alteram regras da mesa, não ignoram toda resistência e não concedem efeitos absolutos.</p><p>Se o texto recuperado for ambíguo, o complemento é uma regra temporária de mesa, não correção retroativa.</p><h4 class="st" data-sub="150 anomalias">Lista completa, busca e filtros</h4><div class="fields"><label for="anQ">Buscar<input id="anQ" type="search" placeholder="Nome, efeito ou número" style="font-family:var(--f-body)"></label><label for="anR">Raridade<select id="anR"><option value="">Todas</option><option value="Comum">Comum</option><option value="Incomum">Incomum</option><option value="Rara">Rara</option><option value="Épica">Épica</option><option value="Lendária">Lendária</option></select></label><label for="anP">Potencial<select id="anP"><option value="">Todos</option><option value="Estática">Estática</option><option value="Progressiva">Progressiva</option><option value="Adaptativa">Adaptativa</option><option value="Condicional">Condicional</option><option value="Latente">Latente</option><option value="Mutável">Mutável</option><option value="A definir">A definir</option></select></label><label for="anO">Efeitos<select id="anO"><option value="">Todos</option><option value="Recuperada">Recuperados do TXT anterior (40)</option><option value="Reconstruída">Reconstruídos como proposta (110)</option></select></label></div><p class="small" id="anCount"></p><div class="grid" id="anList"></div>
+<p>Se o personagem é anômalo, role 1d100 para a quantidade: <b>01–85 uma, 86–98 duas, 99–100 três</b>. Role a raridade separadamente para cada anomalia. Qualquer raridade pode aparecer nas três rolagens, inclusive Lendária, Épica ou Rara. Repita apenas o resultado de número já registrado. A anomalia não ocupa especialização racial e é compatível com Schrift e Vollständig.</p><div class="scroll"><table><thead><tr><th>1d100</th><th>Raridade</th><th>Numeração</th><th>Dado</th><th>Probabilidade</th></tr></thead><tbody><tr><td><b>01–45</b></td><td>Comum</td><td>001–040</td><td>1d40</td><td>45%</td></tr><tr><td><b>46–75</b></td><td>Incomum</td><td>041–075</td><td>1d35</td><td>30%</td></tr><tr><td><b>76–90</b></td><td>Rara</td><td>076–105</td><td>1d30</td><td>15%</td></tr><tr><td><b>91–98</b></td><td>Épica</td><td>106–130</td><td>1d25</td><td>8%</td></tr><tr><td><b>99–100</b></td><td>Lendária</td><td>131–150</td><td>1d20</td><td>2%</td></tr></tbody></table></div><p>O resultado do dado é somado a um deslocamento: comum +0, incomum +40, rara +75, épica +105, lendária +130. Exemplo: raridade Rara e resultado 7 no 1d30 é a anomalia 082.</p><p>Cada anomalia tem potencial individual de <b>1 a 5 estágios</b>, independentemente da raridade: estática, progressiva, adaptativa, condicional, latente ou mutável. Os estágios são Manifestação Natural, Desenvolvimento, Maturação, Evolução Superior e Potencial Pleno. O potencial não aumenta a raridade nem se desbloqueia por nível.</p><div class="tool" style="margin-top:.6rem"><h4>Sorteio de anomalias</h4><p class="sub">Role 1d100 para a quantidade (01–85 uma, 86–98 duas, 99–100 três), depois a raridade de cada uma e o número no dado da raridade. Duplicatas são sorteadas de novo na mesma raridade.</p><div class="fb-roll"><div class="fb-face" id="anFace" aria-hidden="true">?</div><div class="fb-res" id="anRes" aria-live="polite">Clique em sortear. Vale só para personagens de natureza Anômala.</div></div><div class="btns"><button class="go" id="anRoll" type="button">Sortear anomalias</button><button class="go alt" id="anClear" type="button">Limpar</button></div><div class="grid" id="anOut" style="margin-top:.8rem"></div></div><div class="note"><b>Origem dos dados.</b> Os 150 nomes foram preservados ou recuperados. As 40 primeiras entradas do TXT anterior mantêm os efeitos recuperados, e os complementos operacionais são propostas. Nas outras 110, os nomes foram recuperados e os efeitos foram reconstruídos como proposta: <b>não são transcrição fiel nem regra aprovada</b>. Classificações evolutivas e tetos são sugestões de revisão.</div><h4 class="st" data-sub="convenções de teste">Convenções para testar as reconstruções</h4><p>MC é o modificador de Controle; PV, pontos de vida; CC, capacidade de concentração. Salvo indicação diferente, custos percentuais usam a energia máxima, dano ou recuperação percentual de PV usa os PV máximos, o arredondamento é para baixo e o custo positivo mínimo é 1. “+N [atributo]” sem referência a teste é bônus de atributo; “+N em teste” é bônus de teste. Ativar poderes não concede ações extras. Passivos não ocupam CC; poderes com CC exigem concentração conforme o § 1. A recarga em turnos conta após o fim da manifestação, e o descanso recupera a disponibilidade sem acumular usos. Efeitos sustentados terminam quando não podem ser pagos. Bônus não se acumulam com outros da mesma categoria e respeitam os tetos e a predominância. Recuperação não passa da reserva máxima. Poderes conceituais não alteram regras da mesa, não ignoram toda resistência e não concedem efeitos absolutos.</p><p>Se o texto recuperado for ambíguo, o complemento é uma regra temporária de mesa, não correção retroativa.</p><h4 class="st" data-sub="150 anomalias">Lista completa, busca e filtros</h4><div class="fields"><label for="anQ">Buscar<input id="anQ" type="search" placeholder="Nome, efeito ou número" style="font-family:var(--f-body)"></label><label for="anR">Raridade<select id="anR"><option value="">Todas</option><option value="Comum">Comum</option><option value="Incomum">Incomum</option><option value="Rara">Rara</option><option value="Épica">Épica</option><option value="Lendária">Lendária</option></select></label><label for="anP">Potencial<select id="anP"><option value="">Todos</option><option value="Estática">Estática</option><option value="Progressiva">Progressiva</option><option value="Adaptativa">Adaptativa</option><option value="Condicional">Condicional</option><option value="Latente">Latente</option><option value="Mutável">Mutável</option><option value="A definir">A definir</option></select></label><label for="anO">Efeitos<select id="anO"><option value="">Todos</option><option value="Recuperada">Recuperados do TXT anterior (40)</option><option value="Reconstruída">Reconstruídos como proposta (110)</option></select></label></div><p class="small" id="anCount"></p><div class="grid" id="anList"></div>
   </div>
   <div class="blk" data-t="Hierarquia Quincy">
     <p class="ref">§ 16 · Quincys</p>
@@ -2283,16 +2295,29 @@ AN[130][5]=AN[130][5].replace("+40% Força e Resistência","+30% Força e Resist
 AN[131][5]=AN[131][5].replace("recupera 20% PV máximos","recupera 15% PV máximos");
 var anConvention=Array.prototype.find.call(document.querySelectorAll("#p-quincys p"),function(p){return p.textContent.indexOf("MC é o modificador de Controle")===0});
 if(anConvention)anConvention.innerHTML='<b>Regra de compatibilidade com o level cap.</b> Anomalias não aumentam atributos permanentes. Antigos bônus fixos de atributo foram convertidos em bônus de teste na proporção de +1 para cada 5 pontos, preservando o impacto do modificador sem ultrapassar o limite do nível. Bônus percentuais de transformações são temporários, seguem a predominância e nunca elevam o valor efetivo acima de 450. MC é o modificador de Controle; PV, pontos de vida; CC, capacidade de concentração. Custos percentuais usam a energia máxima e o custo positivo mínimo é 1. Use o maior bônus equivalente por origem e some os de origens distintas que possam coexistir.';
+/* Repetir um número já registrado é equivalente a rolar entre as faces livres da mesma raridade. */
+(window.SH_DADOS=window.SH_DADOS||{}).sortearAnomalia=function(registradas){
+  var rolagem=Math.floor(Math.random()*100)+1;
+  var r=RAR[rolagem<=45?0:rolagem<=75?1:rolagem<=90?2:rolagem<=98?3:4];
+  var livres=[];
+  for(var num=r[1];num<=r[2];num++) if(!registradas.includes(num)) livres.push(num);
+  var numero=livres[Math.floor(Math.random()*livres.length)];
+  return {numero:numero,raridade:r[0],rolagem:rolagem,face:numero-r[3],faces:r[4]};
+};
 if($("anList")){var aq=$("anQ"),ar=$("anR"),ap=$("anP"),ao=$("anO"),AL=$("anList"),AC=$("anCount");
 function ad(){var s=n(aq.value.trim()),r=AN.filter(function(d){return(!ar.value||d[2]===ar.value)&&(!ap.value||d[7]===ap.value)&&(!ao.value||d[3]===ao.value)&&(!s||n(d[0]+" "+d[1]+" "+d[4]+" "+d[5]).indexOf(s)>-1)});
 AC.textContent=r.length+" de 150 anomalias";AL.innerHTML=r.map(acard).join("")||"<p>Nenhuma anomalia encontrada.</p>"}
 [aq,ar,ap,ao].forEach(function(z){z.addEventListener("input",ad)});ad();
 var rf=$("anFace"),rr=$("anRes"),ro=$("anOut");
-function pick(){var q=Math.floor(Math.random()*100)+1,k=q<=85?1:q<=98?2:3,got=[],log=[],high=false;
-for(var i=0;i<k;i++){var rd=Math.floor(Math.random()*100)+1,R=rd<=45?0:rd<=75?1:rd<=90?2:rd<=98?3:4;if(R>=3&&high)R=2;if(R>=3)high=true;var r=RAR[R],tries=0,num,dd;
-do{dd=Math.floor(Math.random()*r[4])+1;num=r[3]+dd;tries++}while(got.indexOf(num)>-1&&tries<200);
-got.push(num);log.push(r[0]+" (1d100 = "+rd+", 1d"+r[4]+" = "+dd+") → "+String(num).padStart(3,"0"))}
-return{q:q,k:k,got:got,log:log}}
+function pick(){
+  var q=Math.floor(Math.random()*100)+1,k=q<=85?1:q<=98?2:3,got=[],log=[];
+  for(var i=0;i<k;i++){
+    var resultado=window.SH_DADOS.sortearAnomalia(got);
+    got.push(resultado.numero);
+    log.push(resultado.raridade+" (1d100 = "+resultado.rolagem+", 1d"+resultado.faces+" = "+resultado.face+") → "+String(resultado.numero).padStart(3,"0"));
+  }
+  return {q:q,k:k,got:got,log:log};
+}
 spin($("anRoll"),rf,100,function(){var r=pick();rf.textContent=r.k;rf.style.setProperty("--c","#5cc8ff");rr.style.setProperty("--c","#5cc8ff");
 rr.innerHTML="<div><strong>1d100 = "+r.q+" · "+r.k+(r.k===1?" anomalia":" anomalias")+"</strong><span>"+r.log.map(e).join("<br>")+"</span></div>";
 ro.innerHTML=r.got.map(function(n){return acard(AN[n-1])}).join("")});
@@ -2332,7 +2357,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
 <div class="page fxs" id="p-ficha" hidden>
   <section class="fx-view" data-view="carregando"><p class="fx-hint">Carregando…</p></section>
   <section class="fx-view" data-view="ficha" id="vFicha" hidden>
-    <p class="fx-back"><a href="#perfil">← Voltar às fichas</a></p>
+    <p class="fx-back"><a class="fx-backbtn" href="#perfil"><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>Voltar às fichas</a></p>
     <div id="fichasApp"><div id="fxEditor"></div></div>
   </section>
 </div>
@@ -3155,8 +3180,13 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
   table("hAbTable", ["Técnica"].concat(hollow.perfis), hollow.tecnicas.map(function (t) {
     return [t.nome].concat(t.acesso.map(function (g) { return hollow.graus[g] || "—"; }));
   }));
+  function icoHol(t, pequeno) { try { return window.SH_ICO && SH_ICO.hol ? SH_ICO.hol(t.id, t.tipo, pequeno) : ""; } catch (e) { return ""; } }
+  Array.prototype.forEach.call($("hAbTable").querySelectorAll("tbody tr"), function (tr, i) {
+    var t = hollow.tecnicas[i], td = tr.children[0];
+    if (t && td) td.innerHTML = '<span class="zan-c">' + icoHol(t, true) + "<b>" + td.innerHTML + "</b></span>";
+  });
   $("hollowTecnicas").innerHTML = hollow.tecnicas.map(function (t) {
-    return '<article class="card" data-hol-tec="' + t.id + '"><span class="tag">' + esc(t.tipo + " · " + t.acao) + '</span><h4>' +
+    return '<article class="card tec rac" data-hol-tec="' + t.id + '">' + icoHol(t) + '<span class="tag">' + esc(t.tipo + " · " + t.acao) + '</span><h4>' +
       esc(t.nome) + "</h4><p>" + esc(t.efeito) + "</p><p>" + esc(t.regra) + "</p>" +
       (t.ceroMin ? "<p><b>Aprendizado:</b> Cero fundamental de grau " + hollow.graus[t.ceroMin] + " ou superior.</p>" : "") +
       '<div class="scroll"><table><thead><tr><th>Grau</th><th>Custo</th><th>CC e CCS</th><th>Parâmetros</th></tr></thead><tbody>' +
@@ -3266,7 +3296,9 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
     ["Resistência Espiritual", "O treinamento permite desenvolver a capacidade de resistir a interferências e pressões espirituais. Os testes utilizam os atributos apropriados da regra geral; a proposta não estabelece imunidade nem bônus automático."],
     ["Desenvolvimento Espiritual", "A evolução do Shinigami é construída por prática, estudo, missões e superação. O sistema distingue nível espiritual, domínio da arma e proficiência das quatro artes, permitindo especializações independentes."]
   ];
-  $("shRacGrid").innerHTML = SHRAC.map(function (c, i) { return '<div class="card"><span class="tag">Proposta ' + (i + 1) + "</span><h4>" + esc(c[0]) + "</h4><p>" + esc(c[1]) + "</p></div>"; }).join("");
+  var SHRAC_IC = ["r_shin", "foc", "rei", "zanpakuto", "res", "progressao"];
+  function icoRac(k) { try { return window.SH_ICO && SH_ICO.st ? SH_ICO.st(k) : ""; } catch (e) { return ""; } }
+  $("shRacGrid").innerHTML = SHRAC.map(function (c, i) { return '<div class="card tec rac">' + icoRac(SHRAC_IC[i]) + '<span class="tag">Proposta ' + (i + 1) + "</span><h4>" + esc(c[0]) + "</h4><p>" + esc(c[1]) + "</p></div>"; }).join("");
 
   var TODO = [
     "Testar em campanha a fórmula balanceada de pressão espiritual.",
@@ -3350,7 +3382,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
   }
   $("lvIn").addEventListener("input", updLv); updLv();
 
-  table("evoXpTable", ["Evolução", "XP Hollow necessário"], [["Hollow comum → Menos Grande / Gillian", "1.000 XP"], ["Menos Grande / Gillian → Adjuchas", "2.000 XP"], ["Adjuchas → Vasto Lorde", "3.500 XP"]], [1]);
+  table("evoXpTable", ["Evolução", "XP Hollow necessário"], ["Hollow comum → Menos Grande / Gillian", "Menos Grande / Gillian → Adjuchas", "Adjuchas → Vasto Lorde"].map(function (transicao, i) { return [transicao, SHHollow.metasXp[i].toLocaleString("pt-BR") + " XP"]; }), [1]);
   table("hxpTable", ["Situação", "XP Espiritual", "XP Hollow"], [
     ["Consumir almas", "Não recebe automaticamente", "Recebe conforme a regra de consumo"],
     ["Subir nível de personagem", "É utilizado", "Não é utilizado"],
@@ -3841,9 +3873,9 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
 })();
 </script>
 <script src="gavetas.js?v=3"></script>
-<script src="catalogos.js?v=11"></script>
-<script src="raciais.js?v=9"></script>
-<script src="fichas.js?v=28"></script>
+<script src="catalogos.js?v=13"></script>
+<script src="raciais.js?v=10"></script>
+<script src="fichas.js?v=32"></script>
 <script type="module" src="nuvem.js?v=6"></script>
 </body>
 </html>
