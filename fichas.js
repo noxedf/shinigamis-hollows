@@ -183,7 +183,7 @@
     Object.keys(BLOCOS).forEach(function (b) { d[b] = {}; BLOCOS[b].f.forEach(function (c) { d[b][c.k] = c.def; }); });
     Object.keys(LISTAS).forEach(function (k) { l[k] = []; });
     return {
-      id: uid(), nome: "Novo personagem", raca: "Shinigami", nivel: 1, xp: 0, xpHollow: 0, retrato: "", ptsIni: origin.sum, dinheiro: 0,
+      id: uid(), nome: "Novo personagem", raca: "Shinigami", nivel: 1, nivelHp: 1, xp: 0, xpHollow: 0, retrato: "", ptsIni: origin.sum, dinheiro: 0,
       attrs: at, buffs: [],
       res: { hp: { a: origin.hp, m: origin.hp }, rei: { a: 55 + origin.values.esp * 5, m: null }, con: { a: 0, m: 0 } },
       reiBaseForma: null,
@@ -201,6 +201,7 @@
     f.nome = str(src.nome, 80) || "Sem nome";
     f.raca = src.raca === "Arrancar" ? "Hollow" : pick(src.raca, RACAS, "Shinigami");
     f.nivel = clamp(src.nivel, 1, 100);
+    f.nivelHp = clamp(src.nivelHp, f.nivel, 100);
     f.xp = clamp(src.xp, 0, 1e9);
     f.xpHollow = clamp(src.xpHollow, 0, 1e9);
     f.dinheiro = clamp(src.dinheiro, 0, 1e12);
@@ -956,7 +957,8 @@
       '<div class="fx-bar2" aria-hidden="true"><i id="fxXpBar"></i></div>' +
       '<div class="fx-actions fx-noprint"><button type="button" class="go alt" id="fxLvUp" data-act="lvup">Subir de nível</button>' +
       '<label class="fx-f inline"><span>Soma inicial dos atributos</span><input type="number" inputmode="numeric" data-b="ptsIni" data-t="n" data-min="0" data-max="100000" min="0" value="' + f.ptsIni + '"></label></div>' +
-      '<p class="fx-hint">XP do nível = 100 + (nível × 50). Cada avanço dá 3 pontos de atributo. Limite permanente = 10 + 3 × (nível − 1), até 300; teto temporário: 450.</p></section>' +
+      '<p class="fx-hint">XP do nível = 100 + (nível × 50). Cada avanço dá 3 pontos de atributo. Limite permanente = 10 + 3 × (nível − 1), até 300; teto temporário: 450.</p>' +
+      '<p class="fx-hint">Subir de nível gasta XP. A edição manual mantém o XP registrado e concede HP pelos níveis novos. Se você baixar o nível para corrigir o registro, a ficha mantém o HP já aplicado.</p></section>' +
 
       '<section class="fx-sec"><h4 class="st">Recursos</h4><div class="fx-res">' + RECURSOS.map(function (r) { return meter(f, r); }).join("") + "</div>" +
       '<div class="fx-grid" style="margin-top:12px">' + inpN("dinheiro", f.dinheiro, "💴 Dinheiro", 0, 1000000000000) + '<div class="fx-box"><span>CCS máxima</span><b id="fxCcs">—</b><small>derivada do Controle permanente</small></div></div>' +
@@ -1522,15 +1524,33 @@
     clearTimeout(saveTimer); state.pendente = false;
     if (state.hooks.excluir) state.hooks.excluir(f);
   }
+  function atualizarNivel(f, nivel, xpGasto) {
+    var hp = f.res.hp;
+    var novosNiveis = Math.max(0, nivel - f.nivelHp);
+    var porNivel = 5 + Math.max(0, Math.min(10, mod(f.attrs.res.b + f.attrs.res.x)));
+    var ganho = Math.min(novosNiveis * porNivel, 1000000000 - hp.m);
+    f.nivel = nivel;
+    f.nivelHp = Math.max(f.nivelHp, nivel);
+    f.xp -= xpGasto;
+    hp.m += ganho;
+    hp.a = Math.min(1000000000, hp.a + ganho);
+    [["fxNivel", nivel], ["fx-hp-m", hp.m], ["fx-hp-a", hp.a]].forEach(function (campo) {
+      var input = $(campo[0]);
+      if (input) input.value = campo[1];
+    });
+    var xp = root.querySelector('[data-b="xp"]');
+    if (xp) xp.value = f.xp;
+    touch(f); save(); derive();
+    return ganho;
+  }
+
   function levelUp() {
     var f = cur(); if (!f) return;
     var need = xpNeed(f.nivel);
     if (f.nivel >= 100 || f.xp < need) return;
-    var hpGain = 5 + Math.max(0, Math.min(10, mod(f.attrs.res.b + f.attrs.res.x)));
-    f.xp -= need; f.nivel++; f.res.hp.m += hpGain; f.res.hp.a += hpGain; touch(f); save();
-    var n = $("fxNivel"), x = root.querySelector('[data-b="xp"]');
-    if (n) n.value = f.nivel; if (x) x.value = f.xp;
-    derive(); msg("Nível " + f.nivel + ". Você ganhou 3 pontos de atributo e " + hpGain + " de HP máximo.");
+    var ganho = atualizarNivel(f, f.nivel + 1, need);
+    msg("Nível " + f.nivel + ". Você ganhou 3 pontos de atributo" +
+      (ganho ? " e " + ganho + " de HP máximo." : "."));
   }
 
   function rerollOrigin(btn) {
@@ -1547,6 +1567,7 @@
     ATTRS.forEach(function (a) { f.attrs[a[0]] = { b: origin.values[a[0]], x: 0 }; });
     f.ptsIni = origin.sum;
     f.res.hp = { a: origin.hp, m: origin.hp };
+    f.nivelHp = 1;
     f.res.rei.a = 55 + origin.values.esp * 5;
     touch(f); save(); renderEditor(); msg("Novos valores iniciais aplicados. HP: " + origin.hpDice + " nos dados + " + origin.values.res + " de Resistência = " + origin.hp + ".");
   }
@@ -1606,7 +1627,7 @@
   root.addEventListener("change", function (e) { if (e.target.id && e.target.id.indexOf("fxp-") === 0) updPressao(); });
   root.addEventListener("input", function (e) {
     var t = e.target, p = t.getAttribute && t.getAttribute("data-b"), f = cur();
-    if (!p || !f) return;
+    if (!p || !f || p === "nivel") return;
     var type = t.getAttribute("data-t"), v;
     if (type === "n") v = clamp(t.value, parseInt(t.getAttribute("data-min"), 10), parseInt(t.getAttribute("data-max"), 10));
     else if (type === "nopt") v = t.value.trim() === "" ? null : clamp(t.value, parseInt(t.getAttribute("data-min"), 10), parseInt(t.getAttribute("data-max"), 10));
@@ -1647,6 +1668,13 @@
   });
   root.addEventListener("change", function (e) {
     var t = e.target, p = t.getAttribute && t.getAttribute("data-b"), f = cur();
+    if (p === "nivel" && f) {
+      var nivel = t.value.trim() ? clamp(t.value, 1, 100) : f.nivel;
+      if (nivel === f.nivel) { t.value = nivel; return; }
+      var ganho = atualizarNivel(f, nivel, 0);
+      msg("Nível " + nivel + " registrado." + (ganho ? " +" + ganho + " de HP máximo." : ""));
+      return;
+    }
     if (p === "xpHollow" && f && evoluirPorXp(f)) {
       touch(f); save(true); renderEditor(); msg("Evolução Hollow registrada. O XP Hollow desta etapa foi zerado.");
       return;

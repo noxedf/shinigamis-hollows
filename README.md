@@ -307,3 +307,8 @@ Só `ficha.css` (bloco "MOBILE · LEVA 2" no fim) e o `?v=10` do `ficha.css` em 
 
 - O título de cada seção abre ou recolhe a seção por clique, Enter ou Espaço tanto no computador quanto no celular. A barra de ações também permite recolher ou abrir todas.
 - Os atalhos da ficha e do complemento racial abrem a seção de destino. O estado de recolhimento é de visualização e o conteúdo continua disponível na impressão.
+
+## Leva 28 — HP na progressão
+
+- O botão de subir de nível e o campo de nível manual usam o mesmo cálculo de ganho de HP. Os campos de HP atual e máximo são atualizados na hora. O botão consome XP, enquanto a edição manual deixa o XP no valor registrado.
+- A ficha registra o maior nível já contabilizado para evitar somar HP novamente ao corrigir um nível manualmente. Fichas antigas mantêm os valores registrados e passam a contabilizar ganhos nos níveis seguintes.
