@@ -659,7 +659,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <div class="btns"><a class="go" href="#regras">Consultar regras gerais</a><a class="go alt" href="#perfil">Minhas fichas</a><a class="go alt" href="#kido">Kidō: Hadō, Bakudō e Kaidō</a></div>
     <div class="status"><span class="badge b-prop">Em desenvolvimento</span> O sistema ainda não está completo. Cada tópico indica se a regra está definida, é uma proposta ou ainda será desenvolvida.</div>
     <div class="legend"><span class="lg"><span class="badge b-def">Definido</span> <span>regra estabelecida</span></span><span class="lg"><span class="badge b-prop">Proposta</span> <span>ideia em discussão</span></span><span class="lg"><span class="badge b-todo">Pendente</span> <span>ainda sem regras</span></span></div>
-    <h3 class="st">O sistema em números</h3><div class="stats"><div class="tile"><svg class="ic"><use href="#i-attr"/></svg><b>9</b><span>Atributos</span></div><div class="tile"><svg class="ic"><use href="#i-bars"/></svg><b>300</b><span>Limite permanente</span></div><div class="tile"><svg class="ic"><use href="#i-plus"/></svg><b>+145</b><span>Mod. permanente máximo</span></div><div class="tile"><svg class="ic"><use href="#i-stairs"/></svg><b>1 a 100</b><span>Níveis</span></div><div class="tile"><svg class="ic"><use href="#i-flame"/></svg><b>Espírito × 10</b><span>Reiatsu máx.</span></div><div class="tile"><svg class="ic"><use href="#i-users"/></svg><b>4</b><span>Raças</span></div><div class="tile"><svg class="ic"><use href="#i-skull"/></svg><b>10 (1d10)</b><span>Aspectos da Morte</span></div><div class="tile"><svg class="ic"><use href="#i-hourglass"/></svg><b>Em desenvolvimento</b><span>Status</span></div></div>
+    <h3 class="st">O sistema em números</h3><div class="stats"><div class="tile"><svg class="ic"><use href="#i-attr"/></svg><b>9</b><span>Atributos</span></div><div class="tile"><svg class="ic"><use href="#i-bars"/></svg><b>300</b><span>Limite permanente</span></div><div class="tile"><svg class="ic"><use href="#i-plus"/></svg><b>+58</b><span>Mod. permanente máximo</span></div><div class="tile"><svg class="ic"><use href="#i-stairs"/></svg><b>1 a 100</b><span>Níveis</span></div><div class="tile"><svg class="ic"><use href="#i-flame"/></svg><b>Espírito × 10</b><span>Reiatsu máx.</span></div><div class="tile"><svg class="ic"><use href="#i-users"/></svg><b>4</b><span>Raças</span></div><div class="tile"><svg class="ic"><use href="#i-skull"/></svg><b>10 (1d10)</b><span>Aspectos da Morte</span></div><div class="tile"><svg class="ic"><use href="#i-hourglass"/></svg><b>Em desenvolvimento</b><span>Status</span></div></div>
     <h3 class="st">Explore o site</h3>
     <nav class="index" aria-label="Seções do site">
       <a href="#sistema"><span class="ib"><svg class="ic"><use href="#i-book"/></svg></span><span class="tag">Compêndio</span><h4>Índice do sistema</h4><p>Encontre os capítulos de regras gerais e as quatro raças.</p></a>
@@ -1280,15 +1280,15 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
   <div class="blk" data-t="Modificadores">
     <p class="ref">§ 4 · Modificadores de atributos</p>
     <h3 class="bt">Modificadores <span class="badge b-def">Definido</span></h3>
-    <p>Até 7, o modificador é −2. Para 8 e 9, é −1. A partir de 10, subtraia 10 do atributo efetivo, divida por 2 e arredonde para baixo. Por exemplo, 40 e 41 dão +15. O teto permanente é 300 pontos, com modificador máximo de +145. Bônus temporários podem elevar o atributo até 450 (+220). O limite disponível depende do nível do personagem.</p>
-    <code class="formula">Modificador = máx(−2, ⌊(<b>Atributo</b> − 10) ÷ 2⌋)</code>
+    <p>Até 7, o modificador é −2. Para 8 e 9, é −1. A partir de 10, subtraia 10 do atributo efetivo, divida por 5 e arredonde para baixo. De 10 a 14 o modificador é 0. De 40 a 44 é +6. O teto permanente é 300 pontos, com modificador máximo de +58. Bônus temporários podem elevar o atributo até 450 (+88). O limite disponível depende do nível do personagem.</p>
+    <code class="formula">A partir de 10, modificador = ⌊(<b>Atributo</b> − 10) ÷ 5⌋</code>
     <div class="two">
       <div class="scroll"><table id="modTable"></table></div>
       <div class="tool" style="margin-top:0">
         <h4>Calculadora de modificador</h4>
         <p class="sub">Digite o valor de um atributo para ver o modificador.</p>
         <div class="fields"><label for="modIn">Atributo (1 a 450)<input id="modIn" type="number" min="1" max="450" value="150" inputmode="numeric"></label></div>
-        <div class="out"><div class="stat"><small>Modificador</small><strong id="modOut">+70</strong></div></div>
+        <div class="out"><div class="stat"><small>Modificador</small><strong id="modOut">+28</strong></div></div>
       </div>
     </div>
   </div>
@@ -1332,7 +1332,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
       <div class="fields"><label for="espIn">Espírito<input id="espIn" type="number" min="1" max="450" value="120" inputmode="numeric"></label><label for="reiLv">Nível<input id="reiLv" type="number" min="1" max="100" value="30" inputmode="numeric"></label></div>
       <div class="out">
         <div class="stat"><small>Reiatsu máxima</small><strong id="reiOut">800</strong></div>
-        <div class="stat"><small>Mod. Espírito</small><strong id="reiMod">+55</strong></div>
+        <div class="stat"><small>Mod. Espírito</small><strong id="reiMod">+22</strong></div>
       </div>
     </div>
   </div>
@@ -1394,25 +1394,23 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
   </div>
   <div class="blk" data-t="Pressão espiritual">
     <p class="ref">§ 7 · Pressão espiritual</p>
-    <h3 class="bt">Pressão espiritual <span class="badge b-def">Faixas definidas</span><span class="badge b-prop">Teste em proposta</span></h3>
-    <p>O modificador de Espírito do emissor dá a potência espiritual. A diferença entre os modificadores de Espírito do emissor e do alvo dá o grau de superioridade.</p>
-    <code class="formula">Diferença espiritual = <b>Mod. Espírito do emissor</b> − <b>Mod. Espírito do alvo</b></code>
-    <p>Positivo: o emissor tem superioridade. Zero: equivalentes. Negativo: o alvo tem o maior modificador. As faixas foram reduzidas para a progressão não ficar abrupta demais.</p>
+    <h3 class="bt">Pressão espiritual</h3>
+    <p>Compare os modificadores de Espírito efetivo, incluindo os bônus ativos. O Espírito do alvo determina o grau de pressão que ele enfrenta. A Vontade ajuda a resistir.</p>
+    <code class="formula">Diferença = Mod. Espírito do emissor − Mod. Espírito do alvo</code>
+    <p>Se a diferença for zero ou negativa, o alvo não sofre pressão. Uma diferença positiva determina o grau na tabela. Use o grau de 1 a 6 para calcular a CD.</p>
     <div class="scroll"><table id="pressTable"></table></div>
-    <p class="small" style="margin-top:.6rem">A classificação indica o potencial do efeito, não uma consequência automática. O teste de resistência decide quanto o alvo é afetado.</p>
-
-    <h4 class="st">Intensidade da liberação <span class="badge b-prop">Proposta</span></h4>
-    <p class="small">O personagem escolhe com que intensidade libera a Reiatsu. A diferença dos modificadores dá a categoria de superioridade, e a intensidade representa quanto poder está sendo liberado. Os bônus são uma proposta de trabalho.</p>
+    <h4 class="st">Intensidade da liberação</h4>
+    <p>Com a pressão suprimida, ninguém testa. Ao liberar a pressão, escolha uma intensidade. Ela aumenta a CD sem mudar o grau do efeito.</p>
     <div class="scroll" style="max-width:420px"><table id="intTable"></table></div>
-
-    <h4 class="st">Resistência à pressão <span class="badge b-prop">Proposta</span></h4>
-    <p class="small">O alvo testa com Espírito e Vontade, porque os dois têm papéis diferentes: Espírito ajuda a suportar a opressão, e Vontade resiste à intimidação, à submissão e à interferência mental.</p>
-    <code class="formula">Teste do alvo = 1d20 + piso((<b>Mod. Espírito</b> + <b>Mod. Vontade</b>) ÷ 2)<br>CD = 10 + <b>Mod. Espírito do emissor</b> + <b>bônus de intensidade</b></code>
-    <div class="note">A média impede que dois atributos completos sejam somados, enquanto Espírito e Vontade continuam igualmente relevantes para resistir.</div>
+    <h4 class="st">Resistência à pressão</h4>
+    <code class="formula">CD = 7 + grau + intensidade<br>Teste do alvo = 1d20 + ajuste de Vontade</code>
+    <p>Subtraia o Mod. Espírito do emissor do Mod. Vontade do alvo. Divida por 2 e descarte as casas decimais, inclusive nos valores negativos. Limite o ajuste entre −2 e +4.</p>
+    <p>Igualar ou superar a CD evita o efeito. Um 20 natural sempre resiste e um 1 natural sempre falha. Em caso de falha, consulte as tabelas abaixo. O efeito dura até o fim do próximo turno do alvo. Se várias pressões incidirem ao mesmo tempo, aplique apenas o maior grau resultante.</p>
+    <div class="note"><b>Exemplo de intensidade moderada.</b> Espírito 40 (+6) contra Espírito 25 (+3) dá diferença 3, grau 2. A CD é 7 + 2 + 2 = 11. Com Vontade 30 (+4), o alvo rola 1d20 − 1 e precisa tirar 12 ou mais (45%).</div>
 
     <div class="tool">
       <h4>Simulador de pressão espiritual</h4>
-      <p class="sub">Usa a fórmula em proposta. Os valores já vêm preenchidos como exemplo.</p>
+      <p class="sub">Informe os atributos efetivos. A chance indica a probabilidade de evitar todo o efeito.</p>
       <div class="fields">
         <label for="pEmi">Espírito do emissor<input id="pEmi" type="number" min="1" max="450" value="300" inputmode="numeric"></label>
         <label for="pAlvo">Espírito do alvo<input id="pAlvo" type="number" min="1" max="450" value="120" inputmode="numeric"></label>
@@ -1420,12 +1418,12 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
         <label for="pInt">Intensidade<select id="pInt"></select></label>
       </div>
       <div class="out">
-        <div class="stat"><small>Mod. emissor</small><strong id="pModE">+145</strong></div>
-        <div class="stat"><small>Mod. alvo (Espírito)</small><strong id="pModA">+55</strong></div>
-        <div class="stat"><small>Diferença</small><strong id="pDif">+90</strong></div>
+        <div class="stat"><small>Mod. emissor</small><strong id="pModE">+58</strong></div>
+        <div class="stat"><small>Mod. alvo (Espírito)</small><strong id="pModA">+22</strong></div>
+        <div class="stat"><small>Diferença</small><strong id="pDif">+36</strong></div>
         <div class="stat"><small>Classificação</small><strong class="txt" id="pCls">—</strong></div>
         <div class="stat"><small>CD</small><strong id="pCD">—</strong></div>
-        <div class="stat"><small>Bônus do alvo no teste</small><strong id="pBon">—</strong></div>
+        <div class="stat"><small>Ajuste de Vontade</small><strong id="pBon">—</strong></div>
       </div>
       <div class="result" id="pEff"></div>
       <div class="btns"><button class="go" id="pRoll" type="button">Rolar teste de resistência</button></div>
@@ -1434,7 +1432,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
 
     <h4 class="st">Efeitos potenciais por classificação <span class="badge b-def">Definido</span></h4>
     <div class="scroll"><table id="effTable"></table></div>
-    <h4 class="st">Faixas de resultado do teste <span class="badge b-prop">Proposta</span></h4>
+    <h4 class="st">Resultado da resistência</h4>
     <div class="scroll"><table id="bandTable"></table></div>
   </div>
   <div class="blk" data-t="Bônus e predominância">
@@ -1469,7 +1467,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <p>Quando o resultado de uma ação é incerto e relevante para a cena, role 1d20 e some o modificador do atributo apropriado. A técnica, a situação e a regra de combate determinam qual atributo utilizar.</p>
     <code class="formula">Resultado = 1d20 + Mod. do atributo + bônus de teste aplicáveis</code>
     <p>O resultado é comparado à Classe de Dificuldade (CD) ou ao resultado do teste oposto, de acordo com a resolução da técnica. A predominância define quais bônus são aplicáveis; as regras de acerto, defesa, raspão e críticos estão neste capítulo.</p>
-    <div class="note"><b>Exemplo:</b> atributo 40 ⇒ modificador +15. Uma rolagem de 13 resulta em 28 antes de outros bônus.</div>
+    <div class="note"><b>Exemplo:</b> atributo 40 ⇒ modificador +6. Uma rolagem de 13 resulta em 19 antes de outros bônus.</div>
     <h4 class="st">CDs de resistência</h4>
     <p>Quando uma técnica pede resistência, o alvo rola 1d20 + o modificador do atributo de defesa indicado + os bônus de teste aplicáveis. Empatar ou superar a CD é um sucesso. Se a técnica seguir a regra padrão, a CD é <b>10 + Mod. do atributo de execução + Grau de Poder</b>. Use o grau executado quando a disciplina tiver apenas uma escala de I a V. Em Kidō, use Poder para a CD e Complexidade para a conjuração.</p>
     <p>Em resistências a técnicas hostis, 1 natural é falha e 20 natural é sucesso. O efeito de uma resistência bem-sucedida vem da descrição da técnica, como reduzir o dano à metade ou evitar uma condição. Testes opostos, CDs fixas do ambiente e fórmulas específicas seguem suas próprias regras.</p>
@@ -2432,7 +2430,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
   var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
   var fmt = function (n) { return n.toLocaleString("pt-BR"); };
   var sgn = function (n) { return (n >= 0 ? "+" : "−") + fmt(Math.abs(n)); };
-  var mod = window.SHModificador = function (a) { return Math.max(-2, Math.floor((a - 10) / 2)); };
+  var mod = window.SHModificador = function (a) { return a <= 7 ? -2 : a < 10 ? -1 : Math.floor((a - 10) / 5); };
   var clamp = function (v, lo, hi) { v = parseInt(v, 10); if (isNaN(v)) v = lo; return Math.min(hi, Math.max(lo, v)); };
   var roll = function (n) { return Math.floor(Math.random() * n) + 1; };
 
@@ -2482,22 +2480,38 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
   var rarityOf = function (n) { for (var i = 0; i < RARITY.length; i++) if (n <= RARITY[i][0]) return RARITY[i][1]; return "Mítica"; };
 
   var PRESS = [
-    [0, 4, "Equivalente", "Nenhum efeito significativo."],
-    [5, 9, "Superioridade leve", "Desconforto ou intimidação."],
-    [10, 19, "Superioridade moderada", "Dificuldade de concentração."],
-    [20, 34, "Superioridade elevada", "Dificuldade de concentração e movimentação."],
-    [35, 59, "Superioridade esmagadora", "Dificuldade para executar técnicas espirituais."],
-    [60, 99, "Superioridade avassaladora", "Restrição de movimentos e dificuldade de combate."],
-    [100, Infinity, "Supremacia espiritual", "Possibilidade de submissão ou paralisia espiritual."]
+    [0, 0, "Equivalente", "Sem penalidade."],
+    [1, 2, "Superioridade leve", "−1 em testes de concentração."],
+    [3, 5, "Superioridade moderada", "−2 em testes de concentração e −1 m de movimento."],
+    [6, 9, "Superioridade elevada", "−2 em concentração e execução de técnicas espirituais. Movimento reduzido em 2 m."],
+    [10, 15, "Superioridade esmagadora", "−3 em concentração e execução de técnicas espirituais. Movimento reduzido à metade."],
+    [16, 24, "Superioridade avassaladora", "−3 em ataques, concentração e execução de técnicas espirituais. Movimento limitado a 1 m."],
+    [25, Infinity, "Supremacia espiritual", "Sem deslocamento voluntário. −4 em ataques, concentração e execução de técnicas espirituais."]
   ];
-  var INTENS = [["Suprimida", 0], ["Leve", 1], ["Moderada", 2], ["Elevada", 3], ["Máxima", 5]];
-  var pressOf = function (d) { d = Math.abs(d); for (var i = 0; i < PRESS.length; i++) if (d >= PRESS[i][0] && d <= PRESS[i][1]) return PRESS[i]; return PRESS[0]; };
-  var pressao = {
-    intensidades: INTENS,
-    classificar: pressOf,
-    cd: function (modEmissor, intensidade) { return 10 + modEmissor + INTENS[intensidade][1]; },
-    resistencia: function (modEspirito, modVontade) { return Math.floor((modEspirito + modVontade) / 2); }
-  };
+  var INTENS = [["Suprimida", 0], ["Leve", 1], ["Moderada", 2], ["Elevada", 3], ["Máxima", 4]];
+  function pressOf(d) { return PRESS.find(function (p) { return Math.max(0,d) <= p[1]; }); }
+  function simularPressao(emissor, alvo, vontade, intensidade) {
+    var me = mod(emissor), ma = mod(alvo), diff = me - ma;
+    var grau = PRESS.indexOf(pressOf(diff));
+    var motivo = !intensidade ? "Pressão suprimida" : diff < 0 ? "Alvo superior" : !grau ? "Equivalente" : "";
+    if (motivo) return {ativa:false, diff:diff, nome:motivo, resumo:motivo + ". Sem efeito ou teste de resistência."};
+    var bonus = Math.max(-2, Math.min(4, Math.trunc((mod(vontade) - me) / 2))) || 0;
+    var cd = 7 + grau + INTENS[intensidade][1], minimo = clamp(cd - bonus, 2, 20);
+    var teste = "1d20" + (bonus ? (bonus < 0 ? " − " : " + ") + Math.abs(bonus) : "");
+    var chance = (21 - minimo) * 5;
+    return {ativa:true, diff:diff, grau:grau, nome:PRESS[grau][2] + " · Grau " + grau,
+      cd:cd, bonus:bonus, teste:teste, minimo:minimo, chance:chance,
+      resumo:teste + " contra CD " + cd + " · " + minimo + " ou mais no dado (" + chance + "% de resistência). Efeito base: " + PRESS[grau][3]};
+  }
+  function resolverPressao(p, dado) {
+    if (!p.ativa) return p.resumo;
+    var total = dado + p.bonus, falta = p.cd - total;
+    var inicio = "Dado " + dado + " · Total " + total + " contra CD " + p.cd + ". ";
+    if (dado === 20 || (dado !== 1 && falta <= 0)) return inicio + "Resistência completa.";
+    var grau = clamp(p.grau + (falta >= 10 ? 1 : falta <= 2 ? -1 : 0), 1, 6);
+    return inicio + "Falha · Grau " + grau + ". " + PRESS[grau][3] + " Até o fim do próximo turno do alvo.";
+  }
+  var pressao = {intensidades:INTENS, classificar:pressOf, simular:simularPressao, resolver:resolverPressao};
   (window.SH_DADOS = window.SH_DADOS || {}).pressao = pressao;
 
   /* ---- static fills ---- */
@@ -2518,17 +2532,18 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
     ["Vontade", "Determinação, força de vontade e resistência mental; opõe-se a intimidação, submissão e interferências sobre a consciência."]
   ];
   $("attrGrid").innerHTML = ATTR.map(function (a) { return '<div class="card"><h4>' + a[0] + "</h4><p>" + esc(a[1]) + "</p></div>"; }).join("");
-  table("modTable", ["Atributo", "Modificador"], [1, 4, 7, 8, 9, 10, 11, 12, 20, 40, 50, 100, 150, 200, 250, 300, 450].map(function (a) { return [fmt(a), sgn(mod(a))]; }), [0, 1]);
+  table("modTable", ["Atributo", "Modificador"], [1, 4, 7, 8, 9, 10, 14, 15, 20, 40, 50, 100, 150, 200, 250, 300, 450].map(function (a) { return [fmt(a), sgn(mod(a))]; }), [0, 1]);
 
-  table("pressTable", ["Diferença absoluta", "Classificação"], PRESS.map(function (p) { return [p[1] === Infinity ? "100 ou mais" : p[0] + "–" + p[1], p[2]]; }), [0]);
-  table("intTable", ["Intensidade", "Bônus na CD"], INTENS.map(function (i) { return [i[0], "+" + i[1]]; }), [1]);
-  table("effTable", ["Classificação", "Efeitos potenciais"], PRESS.map(function (p) { return [p[2], p[3]]; }));
-  table("bandTable", ["Resultado em relação à CD", "Consequência sugerida"], [
-    ["Sucesso por 10 ou mais", "Resistência completa."],
-    ["Sucesso", "Reduz os efeitos em um grau."],
-    ["Falha por até 5", "Sofre os efeitos normais da classificação."],
-    ["Falha por 6–10", "Sofre efeitos agravados."],
-    ["Falha por 11 ou mais", "Sofre efeitos severos."]
+  table("pressTable", ["Diferença", "Grau", "Classificação"], PRESS.map(function (p,i) {
+    return [!i ? "0 ou menos" : p[1] === Infinity ? p[0] + " ou mais" : p[0] + "–" + p[1], String(i), i ? p[2] : "Sem pressão"];
+  }), [0,1]);
+  table("intTable", ["Intensidade", "Bônus na CD"], INTENS.map(function (i) { return [i[0], i[1] ? "+" + i[1] : "Sem teste"]; }), [1]);
+  table("effTable", ["Grau", "Efeito base"], PRESS.map(function (p,i) { return [i + " · " + p[2], p[3]]; }));
+  table("bandTable", ["Resultado", "Consequência"], [
+    ["Sucesso", "Resiste completamente."],
+    ["Falha por 1 ou 2", "Reduza o grau em um, até o mínimo de 1."],
+    ["Falha por 3 a 9", "Aplique o grau original."],
+    ["Falha por 10 ou mais", "Aumente o grau em um, até o máximo de 6."]
   ]);
 
   var SK = [
@@ -3084,32 +3099,19 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
   var P = {};
   function updP() {
     var e = clamp($("pEmi").value, 1, 450), a = clamp($("pAlvo").value, 1, 450), v = clamp($("pVon").value, 1, 450);
-    var me = mod(e), ma = mod(a), mv = mod(v), diff = me - ma, cls = pressOf(diff);
-    P = { cd: pressao.cd(me, +$("pInt").value), bonus: pressao.resistencia(ma, mv), diff: diff, cls: cls };
-    $("pModE").textContent = sgn(me); $("pModA").textContent = sgn(ma);
-    $("pDif").textContent = sgn(diff); $("pCls").textContent = cls[2];
-    $("pCD").textContent = fmt(P.cd); $("pBon").textContent = sgn(P.bonus);
-    var msg;
-    if (diff < 0 && cls[2] !== "Equivalente") msg = "O alvo tem " + esc(cls[2].toLowerCase()) + " sobre o emissor. A pressão do emissor não tem efeito sobre ele.";
-    else msg = "<b>" + esc(cls[2]) + ":</b> " + esc(cls[3]);
-    $("pEff").innerHTML = msg;
-    $("pRes").textContent = "Clique em rolar para ver o resultado do teste.";
+    P = pressao.simular(e,a,v,+$("pInt").value);
+    $("pModE").textContent = sgn(mod(e)); $("pModA").textContent = sgn(mod(a));
+    $("pDif").textContent = sgn(P.diff); $("pCls").textContent = P.nome;
+    $("pCD").textContent = P.ativa ? P.cd : "—"; $("pBon").textContent = P.ativa ? sgn(P.bonus) : "—";
+    $("pEff").textContent = P.resumo;
+    $("pRoll").disabled = !P.ativa;
+    $("pRes").textContent = P.ativa ? "Role para testar a resistência do alvo." : "";
   }
-  ["pEmi", "pAlvo", "pVon"].forEach(function (id) { $(id).addEventListener("input", updP); });
-  $("pInt").addEventListener("change", updP); updP();
-
-  $("pRoll").addEventListener("click", function () {
-    var d = roll(20), total = d + P.bonus, margin = total - P.cd, cls = P.cls[2], out;
-    if (P.diff <= 0 || cls === "Equivalente") out = "Sem superioridade do emissor, a pressão não produz efeito significativo.";
-    else if (d === 20 && margin < 0) out = "20 natural: resistência bem-sucedida. Os efeitos caem um grau.";
-    else if (d === 1 && margin >= 0) out = "1 natural: falha na resistência. Aplique os efeitos normais de <b>" + esc(cls) + "</b>.";
-    else if (margin >= 10) out = "Resistência completa.";
-    else if (margin >= 0) out = "Sucesso: os efeitos de <b>" + esc(cls) + "</b> caem um grau.";
-    else if (margin >= -5) out = "Falha por até 5: efeitos normais de <b>" + esc(cls) + "</b>: " + esc(P.cls[3]);
-    else if (margin >= -10) out = "Falha por 6–10: efeitos agravados de <b>" + esc(cls) + "</b>.";
-    else out = "Falha por 11 ou mais: efeitos severos de <b>" + esc(cls) + "</b>.";
-    $("pRes").innerHTML = "1d20 = <b>" + d + "</b> · total " + fmt(total) + " contra CD " + fmt(P.cd) + " (" + (margin >= 0 ? "+" : "−") + fmt(Math.abs(margin)) + ")<br>" + out;
+  ["pEmi","pAlvo","pVon","pInt"].forEach(function(id) {
+    ["input","change"].forEach(function(ev) { $(id).addEventListener(ev,updP); });
   });
+  updP();
+  $("pRoll").addEventListener("click",function() { $("pRes").textContent = pressao.resolver(P,roll(20)); });
 
   /* ---- Zanpakutō roller ---- */
   var F2M = ["floresta eterna", "oceano infinito", "montanha celestial", "cidade abandonada", "templo espiritual", "deserto", "jardim de flores", "campo de neve", "castelo", "céu estrelado", "biblioteca infinita", "labirinto", "ilhas flutuantes", "lago espelhado", "planície de cristal", "mundo submerso", "floresta de bambu", "observatório celestial", "vale de névoa", "mundo mutável"];
@@ -3331,7 +3333,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
     ["Catálogo de Bakudō 1 a 99", "Catálogo completo e pronto; custos, CDs e balanceamento numérico seguem pendentes", "d"],
     ["Categorias raciais: Shinigami, Hollow, Fullbringer e Quincy", "Definido na organização mais recente", "d"],
     ["Nove atributos e suas funções", "Definido", "d"],
-    ["Modificador mínimo de −2, teto permanente 300", "Definido", "d"],
+    ["Modificador mínimo de −2, divisor 5 a partir de 10, teto permanente 300", "Definido", "d"],
     ["100 níveis, compartilhados pelas quatro categorias", "Definido", "d"],
     ["3 pontos de atributo por nível; limite permanente = 10 + 3 × (Nível − 1)", "Definido", "d"],
     ["XP Espiritual para o próximo nível = 100 + (Nível × 50)", "Definido", "d"],
@@ -3877,7 +3879,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
 <script src="raciais.js?v=10"></script>
 <link rel="stylesheet" href="enquadrar.css">
 <script src="enquadrar.js"></script>
-<script src="fichas.js?v=37"></script>
+<script src="fichas.js?v=38"></script>
 <script type="module" src="nuvem.js?v=7"></script>
 </body>
 </html>

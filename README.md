@@ -99,11 +99,11 @@ Nova página **Quincys** (`#quincys`, no grupo Mundo, depois de Fullbringers), m
 - Sistema de Jogo funciona como índice. Kidō permanece em uma página de catálogo vinculada a Shinigamis (para manter a consulta das 297 técnicas).
 - Vaizards passa a integrar Shinigamis; o catálogo e o sorteio de características Hollow preservam seus IDs.
 - As páginas raciais possuem visão geral e roteiro de desenvolvimento. Foram revisadas as descrições raciais, as 250 características Hollow e as 150 técnicas Fullbring, com separação entre conceito e efeito.
-- O modificador usa o divisor 2 em Regras e na ficha. O teto permanente agora é 300 (+145) e o temporário é 450 (+220). O limite por nível é `10 + 3 × (nível − 1)`, acompanhando os 3 pontos recebidos por avanço até o nível 100.
+- Até 7 o modificador é −2, em 8 e 9 é −1. De 10 em diante, use piso((atributo − 10) ÷ 5). O teto permanente agora é 300 (+58) e o temporário é 450 (+88). O limite por nível é `10 + 3 × (nível − 1)`, acompanhando os 3 pontos recebidos por avanço até o nível 100.
 - A criação usa `2d4 + 2` para cada atributo e `2d20 + Resistência inicial` para o HP. A ficha aplica as rolagens automaticamente e permite refazê-las no nível 1 mediante confirmação.
 - Todos os 297 Kidō recebem custo de Reiatsu calculado por Poder e Complexidade, em uma matriz calibrada pela escala energética dos Gintō. Técnicas mantidas pagam 20% do custo-base por turno, arredondado para cima em múltiplos de 5.
 - As anomalias Quincy não concedem mais aumentos no atributo bruto. Os antigos bônus fixos foram convertidos em bônus de teste equivalentes (+1 para cada 5 pontos), enquanto amplificações percentuais continuam temporárias e limitadas ao teto efetivo 450.
-- O núcleo de combate foi balanceado: Reiatsu máxima `50 + Espírito × 5 + Nível × 5`, HP ganha de 5 a 15 pontos por avanço, CDs usam metade do modificador, redução normal para em 50% e cura/regeneração recebeu limites. As faixas de dano por Poder são somente uma régua aproximada para compreender a ordem de grandeza de cada Grau; não calculam, limitam ou modificam o dano individual das habilidades.
+- O núcleo de combate foi balanceado: Reiatsu máxima `50 + Espírito × 5 + Nível × 5`, HP ganha de 5 a 15 pontos por avanço, CDs padrão usam 10 + modificador de execução + grau, redução normal para em 50% e cura/regeneração recebeu limites. As faixas de dano por Poder são somente uma régua aproximada para compreender a ordem de grandeza de cada Grau; não calculam, limitam ou modificam o dano individual das habilidades.
 - As tabelas, efeitos originais dos catálogos e propostas pendentes permanecem. A revisão editorial não representa um rebalanceamento.
 
 ## Ficha, leva 1 (10/12/2026)
@@ -182,13 +182,11 @@ Só `ficha.css` (bloco "MOBILE · LEVA 2" no fim) e o `?v=10` do `ficha.css` em 
 - Lado a lado: Status espirituais + Combate, Outras proficiências + Habilidades, Equipamentos + Inventário. `fichas.js` marca cada seção com `data-s` (slug do título) para o CSS poder escolher quais.
 - `index.html`: `ficha.css?v=14` e `fichas.js?v=22`.
 
-### Ficha: cálculo de pressão espiritual (11/12/2026)
+### Pressão espiritual na Leva 32
 
-- Nova seção **Pressão espiritual** na ficha (depois de Combate), com a regra do Compêndio (§ 7): Diferença = Mod. Espírito do emissor − Mod. Espírito do alvo; classificação pelas faixas; CD = 10 + Mod. Espírito do emissor + bônus de intensidade; teste do alvo = 1d20 + piso((Mod. Espírito + Mod. Vontade) ÷ 2).
-- Usa o Espírito e a Vontade efetivos da própria ficha. Dois painéis: "Quando você pressiona" (informe o Espírito do alvo e a intensidade) e "Quando você é pressionado" (informe o Espírito do emissor e a intensidade; mostra a sua CD e quanto precisa tirar no d20). Os campos do simulador não são salvos.
-- Compêndio e ficha usam o mesmo cálculo e as mesmas faixas de Pressão Espiritual em `SH_DADOS.pressao`.
-- O campo de texto "Pressão Espiritual" em Status espirituais continua para anotações.
-- `index.html`: `ficha.css?v=15` e `fichas.js?v=23`.
+- Compare os modificadores de Espírito. Diferenças positivas de 1, 3, 6, 10, 16 e 25 iniciam os graus 1 a 6. Pressão suprimida ou diferença não positiva dispensa o teste.
+- CD = 7 + grau + intensidade (1 a 4). Role 1d20 + trunc((Mod. Vontade do alvo − Mod. Espírito do emissor) ÷ 2), limitando o ajuste entre −2 e +4.
+- A ficha e o compêndio usam SH_DADOS.pressao para calcular chance, teste e efeito. Veja Regras, § 7. Os campos de simulação não são salvos na ficha.
 
 ### Ficha, mobile leva 3 (11/12/2026)
 

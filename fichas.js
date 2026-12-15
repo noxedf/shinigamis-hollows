@@ -521,33 +521,37 @@
     var opt = PRESSAO.intensidades.map(function (i, k) { return '<option value="' + k + '"' + (k === 2 ? " selected" : "") + ">" + i[0] + " (+" + i[1] + ")</option>"; }).join("");
     function num(id, label, v) { return '<label class="fx-f"><span>' + label + '</span><input type="number" inputmode="numeric" id="' + id + '" min="1" max="450" value="' + v + '"></label>'; }
     function box(id, label) { return '<div class="fx-box"><span>' + label + '</span><b id="' + id + '">—</b></div>'; }
-    return '<section class="fx-sec fx-press"><h4 class="st">Pressão espiritual <span class="badge b-prop">Teste em proposta</span></h4>' +
+    return '<section class="fx-sec fx-press"><h4 class="st">Pressão espiritual</h4>' +
       '<p class="fx-hint">Calculada com o Espírito e a Vontade desta ficha (valores efetivos, com bônus). Os campos abaixo são só para simular e não são salvos.</p>' +
       '<div class="fx-pself">' + box("fxp-me", "Seu Mod. Espírito") + box("fxp-mv", "Seu Mod. Vontade") + box("fxp-bon", "Seu teste de resistência") + "</div>" +
       '<div class="fx-pgrid">' +
-      '<div class="fx-pp"><h5>Quando você pressiona</h5><div class="fx-grid">' + num("fxp-a-esp", "Espírito do alvo", 10) + '<label class="fx-f"><span>Intensidade</span><select id="fxp-a-int">' + opt + "</select></label></div>" +
+      '<div class="fx-pp"><h5>Quando você pressiona</h5><div class="fx-grid">' + num("fxp-a-esp", "Espírito do alvo", 10) + num("fxp-a-von", "Vontade do alvo", 10) + '<label class="fx-f"><span>Intensidade</span><select id="fxp-a-int">' + opt + "</select></label></div>" +
       '<div class="fx-pout">' + box("fxp-a-dif", "Diferença") + box("fxp-a-cd", "CD do alvo") + '<div class="fx-box wide"><span>Classificação</span><b class="txt" id="fxp-a-cls">—</b></div></div>' +
-      '<p class="fx-pmsg" id="fxp-a-msg"></p></div>' +
+      '<p class="fx-pmsg" id="fxp-a-msg"></p><button type="button" class="go alt fx-noprint" id="fxp-a-roll" data-press-roll="a">Rolar resistência</button><p class="fx-pmsg" aria-live="polite" id="fxp-a-res"></p></div>' +
       '<div class="fx-pp"><h5>Quando você é pressionado</h5><div class="fx-grid">' + num("fxp-b-esp", "Espírito do emissor", 10) + '<label class="fx-f"><span>Intensidade</span><select id="fxp-b-int">' + opt + "</select></label></div>" +
       '<div class="fx-pout">' + box("fxp-b-dif", "Diferença") + box("fxp-b-cd", "Sua CD") + '<div class="fx-box wide"><span>Classificação</span><b class="txt" id="fxp-b-cls">—</b></div></div>' +
-      '<p class="fx-pmsg" id="fxp-b-msg"></p></div></div>' +
-      '<p class="fx-hint">Teste do alvo = 1d20 + piso((Mod. Espírito + Mod. Vontade) ÷ 2). CD = 10 + Mod. Espírito do emissor + bônus de intensidade. Diferença = Mod. Espírito do emissor − Mod. Espírito do alvo.</p></section>';
+      '<p class="fx-pmsg" id="fxp-b-msg"></p><button type="button" class="go alt fx-noprint" id="fxp-b-roll" data-press-roll="b">Rolar resistência</button><p class="fx-pmsg" aria-live="polite" id="fxp-b-res"></p></div></div>' +
+      '<p class="fx-hint">A diferença entre os modificadores de Espírito determina o grau. CD = 7 + grau + intensidade. Role 1d20 com metade da diferença entre o Mod. Vontade do alvo e o Mod. Espírito do emissor, descartando decimais e limitando o ajuste entre −2 e +4. Igualar a CD evita o efeito. Os efeitos de várias pressões não se somam.</p></section>';
   }
-  function updPressao() {
+  function updPressao(rolar) {
     var f = cur(); if (!f || !$("fxp-me")) return;
-    var me = mod(attrEfetivo(f, "esp")), mv = mod(attrEfetivo(f, "von")), bon = PRESSAO.resistencia(me, mv);
-    setT("fxp-me", sgn(me)); setT("fxp-mv", sgn(mv)); setT("fxp-bon", "1d20 " + (bon >= 0 ? "+ " : "− ") + Math.abs(bon));
-    function val(id) { return clamp($(id).value, 1, 450); }
-    /* você emite */
-    var ma = mod(val("fxp-a-esp")), da = me - ma, ca = PRESSAO.classificar(da);
-    setT("fxp-a-dif", sgn(da)); setT("fxp-a-cd", String(PRESSAO.cd(me, +$("fxp-a-int").value))); setT("fxp-a-cls", da < 0 ? "Sem efeito (alvo superior)" : ca[2]);
-    $("fxp-a-msg").textContent = da <= 0 || ca[2] === "Equivalente" ? "Sem superioridade sua, a pressão não produz efeito significativo." : ca[3] + " O alvo testa contra a CD acima.";
-    /* você recebe */
-    var mb = mod(val("fxp-b-esp")), db = mb - me, cb = PRESSAO.classificar(db);
-    var cdb = PRESSAO.cd(mb, +$("fxp-b-int").value), need = clamp(cdb - bon, 2, 20);
-    setT("fxp-b-dif", sgn(db)); setT("fxp-b-cd", String(cdb)); setT("fxp-b-cls", db <= 0 ? "Sem efeito sobre você" : cb[2]);
-    $("fxp-b-msg").textContent = db <= 0 || cb[2] === "Equivalente" ? "O emissor não tem superioridade sobre você." :
-      cb[3] + " Você precisa de " + (need === 20 ? "um 20 natural no d20" : need + " ou mais no d20") + " para resistir.";
+    var esp = attrEfetivo(f, "esp"), von = attrEfetivo(f, "von");
+    setT("fxp-me",sgn(mod(esp))); setT("fxp-mv",sgn(mod(von)));
+    function val(id) { return clamp($(id).value,1,450); }
+    function painel(lado,emissor,alvo,vontade) {
+      var k = "fxp-" + lado + "-", n = +$(k+"int").value;
+      var p = PRESSAO.simular(emissor,alvo,vontade,n);
+      setT(k+"dif",sgn(p.diff)); setT(k+"cd",p.ativa ? String(p.cd) : "—");
+      setT(k+"cls",p.nome); setT(k+"msg",p.resumo);
+      if (lado === "b") setT("fxp-bon",p.teste || "—");
+      var btn = $(k+"roll"), chave = [emissor,alvo,vontade,n].join("/");
+      btn.disabled = !p.ativa;
+      if (btn.dataset.cenario !== chave) setT(k+"res","");
+      btn.dataset.cenario = chave;
+      if (rolar === lado && p.ativa) setT(k+"res",PRESSAO.resolver(p,roll(20)));
+    }
+    painel("a",esp,val("fxp-a-esp"),val("fxp-a-von"));
+    painel("b",val("fxp-b-esp"),esp,von);
   }
 
   function notasHtml(f) {
@@ -964,7 +968,7 @@
       '<div id="fxBuffs">' + linhasBuffs(f) + '</div>' +
       '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="buff-add">Adicionar bônus</button></div></details>' +
       '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="origin">Rolar novamente os valores iniciais</button></div>' +
-      '<p class="fx-hint">Cada atributo inicial usa 2d4 + 2. Até 7, o modificador é −2. Para 8 e 9, é −1. A partir de 10, use (atributo − 10) ÷ 2 e arredonde para baixo. Bônus temporários podem elevar o valor efetivo até 450.</p></section>' +
+      '<p class="fx-hint">Cada atributo inicial usa 2d4 + 2. Até 7, o modificador é −2. Para 8 e 9, é −1. A partir de 10, use (atributo − 10) ÷ 5 e arredonde para baixo. Bônus temporários podem elevar o valor efetivo até 450.</p></section>' +
 
       blocoHtml("status", f) + blocoHtml("combate", f,
         '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="iniciativa">Rolar iniciativa</button>' +
@@ -1683,6 +1687,7 @@
   root.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("button"); if (!b || !root.contains(b)) return;
     var f = cur();
+    if (b.hasAttribute("data-press-roll")) return updPressao(b.dataset.pressRoll);
     if (b.hasAttribute("data-adj")) { var a = b.getAttribute("data-adj").split(":"); adjust(a[0], a[1]); return; }
     if (b.id === "editPhoto" && f) return photo(f.retrato);
     if (b.hasAttribute("data-editimg")) return editarGaleria(f,b.dataset.editimg);
