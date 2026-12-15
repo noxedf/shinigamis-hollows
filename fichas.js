@@ -964,7 +964,7 @@
       '<div id="fxBuffs">' + linhasBuffs(f) + '</div>' +
       '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="buff-add">Adicionar bônus</button></div></details>' +
       '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="origin">Rolar novamente os valores iniciais</button></div>' +
-      '<p class="fx-hint">Cada atributo inicial usa 2d4 + 2. Modificador = piso((atributo − 10) ÷ 2). Bônus temporários podem elevar o valor efetivo até 450.</p></section>' +
+      '<p class="fx-hint">Cada atributo inicial usa 2d4 + 2. Até 7, o modificador é −2. Para 8 e 9, é −1. A partir de 10, use (atributo − 10) ÷ 2 e arredonde para baixo. Bônus temporários podem elevar o valor efetivo até 450.</p></section>' +
 
       blocoHtml("status", f) + blocoHtml("combate", f,
         '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="iniciativa">Rolar iniciativa</button>' +

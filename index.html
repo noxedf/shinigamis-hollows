@@ -1280,8 +1280,8 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
   <div class="blk" data-t="Modificadores">
     <p class="ref">§ 4 · Modificadores de atributos</p>
     <h3 class="bt">Modificadores <span class="badge b-def">Definido</span></h3>
-    <p>Subtraia 10 do atributo efetivo, divida por 2 e arredonde para baixo. Por exemplo, 40 e 41 dão +15. O teto permanente é 300 pontos, com modificador máximo de +145. Bônus temporários podem elevar o atributo até 450 (+220). O limite disponível depende do nível do personagem.</p>
-    <code class="formula">Modificador = arredondar para baixo( (<b>Atributo</b> − 10) ÷ 2 )</code>
+    <p>Até 7, o modificador é −2. Para 8 e 9, é −1. A partir de 10, subtraia 10 do atributo efetivo, divida por 2 e arredonde para baixo. Por exemplo, 40 e 41 dão +15. O teto permanente é 300 pontos, com modificador máximo de +145. Bônus temporários podem elevar o atributo até 450 (+220). O limite disponível depende do nível do personagem.</p>
+    <code class="formula">Modificador = máx(−2, ⌊(<b>Atributo</b> − 10) ÷ 2⌋)</code>
     <div class="two">
       <div class="scroll"><table id="modTable"></table></div>
       <div class="tool" style="margin-top:0">
@@ -2432,7 +2432,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
   var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
   var fmt = function (n) { return n.toLocaleString("pt-BR"); };
   var sgn = function (n) { return (n >= 0 ? "+" : "−") + fmt(Math.abs(n)); };
-  var mod = window.SHModificador = function (a) { return Math.floor((a - 10) / 2); };
+  var mod = window.SHModificador = function (a) { return Math.max(-2, Math.floor((a - 10) / 2)); };
   var clamp = function (v, lo, hi) { v = parseInt(v, 10); if (isNaN(v)) v = lo; return Math.min(hi, Math.max(lo, v)); };
   var roll = function (n) { return Math.floor(Math.random() * n) + 1; };
 
@@ -2518,7 +2518,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
     ["Vontade", "Determinação, força de vontade e resistência mental; opõe-se a intimidação, submissão e interferências sobre a consciência."]
   ];
   $("attrGrid").innerHTML = ATTR.map(function (a) { return '<div class="card"><h4>' + a[0] + "</h4><p>" + esc(a[1]) + "</p></div>"; }).join("");
-  table("modTable", ["Atributo", "Modificador"], [4, 6, 8, 10, 20, 40, 50, 100, 150, 200, 250, 300, 450].map(function (a) { return [fmt(a), sgn(mod(a))]; }), [0, 1]);
+  table("modTable", ["Atributo", "Modificador"], [1, 4, 7, 8, 9, 10, 11, 12, 20, 40, 50, 100, 150, 200, 250, 300, 450].map(function (a) { return [fmt(a), sgn(mod(a))]; }), [0, 1]);
 
   table("pressTable", ["Diferença absoluta", "Classificação"], PRESS.map(function (p) { return [p[1] === Infinity ? "100 ou mais" : p[0] + "–" + p[1], p[2]]; }), [0]);
   table("intTable", ["Intensidade", "Bônus na CD"], INTENS.map(function (i) { return [i[0], "+" + i[1]]; }), [1]);
@@ -3331,7 +3331,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
     ["Catálogo de Bakudō 1 a 99", "Catálogo completo e pronto; custos, CDs e balanceamento numérico seguem pendentes", "d"],
     ["Categorias raciais: Shinigami, Hollow, Fullbringer e Quincy", "Definido na organização mais recente", "d"],
     ["Nove atributos e suas funções", "Definido", "d"],
-    ["Modificador ⌊(Atributo − 10) ÷ 2⌋, teto permanente 300", "Definido", "d"],
+    ["Modificador mínimo de −2, teto permanente 300", "Definido", "d"],
     ["100 níveis, compartilhados pelas quatro categorias", "Definido", "d"],
     ["3 pontos de atributo por nível; limite permanente = 10 + 3 × (Nível − 1)", "Definido", "d"],
     ["XP Espiritual para o próximo nível = 100 + (Nível × 50)", "Definido", "d"],
@@ -3877,7 +3877,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
 <script src="raciais.js?v=10"></script>
 <link rel="stylesheet" href="enquadrar.css">
 <script src="enquadrar.js"></script>
-<script src="fichas.js?v=36"></script>
+<script src="fichas.js?v=37"></script>
 <script type="module" src="nuvem.js?v=7"></script>
 </body>
 </html>
