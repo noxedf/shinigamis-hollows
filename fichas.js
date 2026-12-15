@@ -150,7 +150,7 @@
   function icoCor(k) { try { return window.SH_ICO && SH_ICO.stCor ? SH_ICO.stCor(k) : ""; } catch (e) { return ""; } }
   function fmt(n) { return Number(n).toLocaleString("pt-BR"); }
   function sgn(n) { return (n >= 0 ? "+" : "−") + fmt(Math.abs(n)); }
-  function mod(a) { return Math.floor((a - 10) / 5); }
+  var mod = window.SHModificador;
   function clamp(v, lo, hi) { v = parseInt(v, 10); if (isNaN(v)) v = lo; return Math.min(hi, Math.max(lo, v)); }
   function uid() { return "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function $(id) { return document.getElementById(id); }
@@ -609,7 +609,7 @@
       return '<figure class="gal-i" data-img="' + m.id + '"><button type="button" class="gal-v" data-ver="' + m.id + '" aria-label="Ampliar imagem"><img src="' + m.src + '" alt="' + esc(m.leg || m.cat) + '" loading="lazy"></button>' +
         '<div class="gal-f fx-noprint"><select data-b="' + p + 'cat" data-t="s" data-gal="1" aria-label="Categoria">' + optHtml(IMG_CATS, m.cat) + "</select>" +
         '<textarea class="fx-grow" rows="1" data-b="' + p + 'leg" data-t="s" maxlength="80" placeholder="Legenda" aria-label="Legenda">\n' + esc(m.leg) + '</textarea>' +
-        '<button type="button" class="fx-x" data-imgdel="' + m.id + '" aria-label="Remover imagem">×</button></div>' +
+        '<button type="button" class="fx-x" data-imgdel="' + m.id + '" aria-label="Remover imagem">×</button><button type="button" class="go alt" data-editimg="' + m.id + '">Enquadrar</button></div>' +
         '<figcaption class="gal-p"><span class="tag">' + esc(m.cat) + "</span>" + (m.leg ? "<b>" + esc(m.leg) + "</b>" : "") + "</figcaption></figure>";
     }).join("");
   }
@@ -643,29 +643,18 @@
     if (c) { h.setAttribute("data-capa", "1"); h.style.setProperty("--capa", "url(" + c.src + ")"); }
     else { h.removeAttribute("data-capa"); h.style.removeProperty("--capa"); }
   }
-  /* reduz a imagem (lado maior 900 px, JPEG) e tenta caber em ~140 KB */
-  function reduzirImg(file, cb, compacto) {
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { msg("Use PNG, JPG ou WebP."); return cb(null); }
-    var rd = new FileReader();
-    rd.onerror = function () { cb(null); };
-    rd.onload = function () {
-      var im = new Image();
-      im.onerror = function () { msg("Não consegui abrir essa imagem."); cb(null); };
-      im.onload = function () {
-        var lado = compacto ? 640 : 900, alvo = compacto ? 65000 : 190000, q = 0.8, out = "";
-        for (var t = 0; t < 5; t++) {
-          var r = Math.min(1, lado / Math.max(im.width, im.height)), c = document.createElement("canvas");
-          c.width = Math.max(1, Math.round(im.width * r)); c.height = Math.max(1, Math.round(im.height * r));
-          var x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
-          out = c.toDataURL("image/jpeg", q);
-          if (out.length <= alvo) break;
-          q = Math.max(0.5, q - 0.08); lado = Math.round(lado * 0.82);
-        }
-        cb(out.length <= 290000 ? out : null);
-      };
-      im.src = rd.result;
-    };
-    rd.readAsDataURL(file);
+  function reduzirImg(file, cb, compacto, cat) {
+    var hero = $("fxHero"), ratio = cat === "Capa" && hero && hero.clientHeight ? hero.clientWidth / hero.clientHeight : 0;
+    window.enquadrar(file, compacto ? "Habilidade" : cat, ratio).then(cb, function (err) { msg(err.message); cb(null); });
+  }
+  async function editarGaleria(f,id) {
+    var m = f && f.imgs.find(item => item.id === id);
+    if (!m) return;
+    reduzirImg(m.src, function(url) {
+      if (!url || cur() !== f || !f.imgs.includes(m)) return;
+      if (imgBytes(f) - m.src.length + url.length > IMG_ORCAMENTO) return msg("O recorte ultrapassa o espaço disponível na ficha.");
+      m.src = url; touch(f); save(); galRefresh(); msg("Enquadramento atualizado.");
+    }, false, m.cat);
   }
   function galAdd(files, cat) {
     var f = cur(); if (!f || !files || !files.length) return;
@@ -677,10 +666,10 @@
       if (f.imgs.length >= IMG_MAX) { recusadas += 1 + lista.length; lista = []; return prox(); }
       reduzirImg(file, function (url) {
         if (cur() !== f) return;
-        if (!url) { recusadas++; return prox(); }
+        if (!url) return prox();
         if (imgBytes(f) + url.length > IMG_ORCAMENTO) { recusadas++; msg("Limite de tamanho da ficha atingido. Remova uma imagem para colocar outra."); return prox(); }
         f.imgs.push({ id: uid(), cat: cat, leg: "", src: url }); feitas++; prox();
-      });
+      }, false, cat);
     })();
   }
   function ver(id) {
@@ -707,7 +696,7 @@
         '<img src="' + esc(r.img) + '" alt="" loading="lazy"></button>' : "") +
       '<div class="fx-hab-acoes fx-noprint"><label class="go alt fx-file fx-hab-file">' + acao +
       '<input type="file" accept="image/png,image/jpeg,image/webp" data-hab-file="' + p + '"></label>' +
-      (r.img ? '<button type="button" class="go alt" data-hab-remover="' + p + '">Remover imagem</button>' : "") +
+      (r.img ? '<button type="button" class="go alt" data-edithab="' + p + '">Enquadrar</button><button type="button" class="go alt" data-hab-remover="' + p + '">Remover imagem</button>' : "") +
       '</div></div>';
   }
   function atualizarImagemHabilidade(f, r, p, url) {
@@ -729,7 +718,7 @@
       uploadsHabilidade.delete(r);
       var partes = p.split("."), pos = f[partes[0]][partes[1]].indexOf(r);
       if (pos < 0) return;
-      if (!url) { msg("Não foi possível adicionar a imagem. Use um arquivo PNG, JPG ou WebP válido."); return; }
+      if (!url) return;
       if (imgBytes(f) - (r.img || "").length + url.length > IMG_ORCAMENTO) {
         msg("O espaço para imagens da ficha está cheio. Remova uma imagem ou escolha um arquivo menor."); return;
       }
@@ -940,7 +929,7 @@
       '<section class="fx-sec"><h4 class="st">Identidade</h4><div class="fx-ident">' +
       '<div class="fx-portrait"><div class="fx-pic" id="fxPic">' + (f.retrato ? '<img src="' + esc(f.retrato) + '" alt="Retrato de ' + esc(f.nome) + '">' : "<span>Sem retrato</span>") + "</div>" +
       '<div class="fx-pbtn fx-noprint"><label class="go alt fx-file">Escolher<input type="file" accept="image/png,image/jpeg,image/webp" id="fxPhoto" hidden></label>' +
-      '<button type="button" class="go alt" data-act="nophoto"' + (f.retrato ? "" : " hidden") + ' id="fxNoPhoto">Remover</button></div></div>' +
+      '<button type="button" class="go alt" id="editPhoto"' + (f.retrato ? "" : " hidden") + '>Enquadrar</button><button type="button" class="go alt" data-act="nophoto"' + (f.retrato ? "" : " hidden") + ' id="fxNoPhoto">Remover</button></div></div>' +
       '<div class="fx-grid">' + inpT("nome", f.nome, "Nome", { max: 80 }) + inpT("d.ident.idade", f.d.ident.idade, "Idade") + inpT("d.ident.altura", f.d.ident.altura, "Altura") +
       sel("raca", f.raca, "Raça", RACAS) + I.slice(2).filter(function (c) { return c.k !== "variacao" || f.d.ident.variacao; }).map(function (c) { return campo("ident", c, f); }).join("") + "</div></div>" +
       (window.SHRacial ? SHRacial.guia("criacao", "Criação no nível 1") : "") + "</section>" +
@@ -975,7 +964,7 @@
       '<div id="fxBuffs">' + linhasBuffs(f) + '</div>' +
       '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="buff-add">Adicionar bônus</button></div></details>' +
       '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="origin">Rolar novamente os valores iniciais</button></div>' +
-      '<p class="fx-hint">Cada atributo inicial usa 2d4 + 2. Modificador = piso((atributo − 10) ÷ 5). Bônus temporários podem elevar o valor efetivo até 450.</p></section>' +
+      '<p class="fx-hint">Cada atributo inicial usa 2d4 + 2. Modificador = piso((atributo − 10) ÷ 2). Bônus temporários podem elevar o valor efetivo até 450.</p></section>' +
 
       blocoHtml("status", f) + blocoHtml("combate", f,
         '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="iniciativa">Rolar iniciativa</button>' +
@@ -1094,7 +1083,7 @@
   function heroAv(f) {
     var e = $("fxHeroAv"); if (!e) return;
     var k = f.retrato ? "i" + f.retrato.length : "n" + (f.nome || "?").charAt(0);
-    if (e.getAttribute("data-k") === k) return; e.setAttribute("data-k", k);
+    if (e.getAttribute("data-k") === k && (!f.retrato || e.firstChild?.src === f.retrato)) return; e.setAttribute("data-k", k);
     e.innerHTML = f.retrato ? '<img src="' + esc(f.retrato) + '" alt="">' : "<b>" + esc((f.nome || "?").trim().charAt(0).toUpperCase() || "?") + "</b>";
   }
 
@@ -1486,23 +1475,15 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   function exportOne() { var f = cur(); if (!f) return; download("ficha-" + slug(f.nome) + ".json", { tipo: "shinigamis-hollows-ficha", versao: 2, ficha: f }); msg("Ficha exportada."); }
-  function photo(file) {
+  async function photo(file) {
     var f = cur(); if (!f || !file) return;
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { msg("Use PNG, JPG ou WebP."); return; }
-    var rd = new FileReader();
-    rd.onload = function () {
-      var img = new Image();
-      img.onload = function () {
-        var S = 240, c = document.createElement("canvas"); c.width = S; c.height = S;
-        var ctx = c.getContext("2d"), r = Math.max(S / img.width, S / img.height), w = img.width * r, h = img.height * r;
-        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, S, S); ctx.drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
-        f.retrato = c.toDataURL("image/jpeg", 0.82); touch(f); save();
-        $("fxPic").innerHTML = '<img src="' + f.retrato + '" alt="Retrato de ' + esc(f.nome) + '">'; heroAv(f);
-        $("fxNoPhoto").hidden = false; };
-      img.onerror = function () { msg("Não consegui abrir essa imagem."); };
-      img.src = rd.result;
-    };
-    rd.readAsDataURL(file);
+    try {
+      var url = await window.enquadrar(file, "Retrato");
+      if (!url || cur() !== f) return;
+      f.retrato = url; touch(f); save();
+      $("fxPic").innerHTML = '<img src="' + url + '" alt="Retrato de ' + esc(f.nome) + '">';
+      heroAv(f); $("fxNoPhoto").hidden = $("editPhoto").hidden = false;
+    } catch (err) { msg(err.message); }
   }
 
   /* ---------- ações ---------- */
@@ -1703,6 +1684,13 @@
     var b = e.target.closest && e.target.closest("button"); if (!b || !root.contains(b)) return;
     var f = cur();
     if (b.hasAttribute("data-adj")) { var a = b.getAttribute("data-adj").split(":"); adjust(a[0], a[1]); return; }
+    if (b.id === "editPhoto" && f) return photo(f.retrato);
+    if (b.hasAttribute("data-editimg")) return editarGaleria(f,b.dataset.editimg);
+    if (b.hasAttribute("data-edithab") && f) {
+      var item = getPath(f,b.dataset.edithab);
+      if (item) carregarImagemHabilidade(item.img,b.dataset.edithab);
+      return;
+    }
     if (b.hasAttribute("data-ver")) { ver(b.getAttribute("data-ver")); return; }
     if (b.hasAttribute("data-hab-ver")) {
       var p = b.getAttribute("data-hab-ver"), r = f && getPath(f, p);
@@ -1808,7 +1796,7 @@
         break;
       case "discord": showDiscord(); break;
       case "closetxt": $("fxTxtBox").hidden = true; break;
-      case "nophoto": if (f) { f.retrato = ""; touch(f); save(); $("fxPic").innerHTML = "<span>Sem retrato</span>"; b.hidden = true; } break;
+      case "nophoto": if (f) { f.retrato = ""; touch(f); save(); $("fxPic").innerHTML = "<span>Sem retrato</span>"; heroAv(f); $("editPhoto").hidden = b.hidden = true; } break;
     }
   });
   window.addEventListener("beforeprint", function () {
@@ -1834,7 +1822,7 @@
     /* chegou uma versão nova da nuvem: aplica se ninguém estiver digitando */
     externo: function (f) {
       if (!state.f || state.f.id !== f.id) return false;
-      if (state.pendente || emUso()) return false;
+      if (state.pendente || emUso() || $("enquadrar")) return false;
       state.f = normalize(f); state.f.id = f.id; renderEditor(); return true;
     },
     aplicar: function (f) { if (!state.f) return; clearTimeout(saveTimer); state.pendente = false; state.f = normalize(f); state.f.id = f.id; renderEditor(); },

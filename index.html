@@ -659,7 +659,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <div class="btns"><a class="go" href="#regras">Consultar regras gerais</a><a class="go alt" href="#perfil">Minhas fichas</a><a class="go alt" href="#kido">Kidō: Hadō, Bakudō e Kaidō</a></div>
     <div class="status"><span class="badge b-prop">Em desenvolvimento</span> O sistema ainda não está completo. Cada tópico indica se a regra está definida, é uma proposta ou ainda será desenvolvida.</div>
     <div class="legend"><span class="lg"><span class="badge b-def">Definido</span> <span>regra estabelecida</span></span><span class="lg"><span class="badge b-prop">Proposta</span> <span>ideia em discussão</span></span><span class="lg"><span class="badge b-todo">Pendente</span> <span>ainda sem regras</span></span></div>
-    <h3 class="st">O sistema em números</h3><div class="stats"><div class="tile"><svg class="ic"><use href="#i-attr"/></svg><b>9</b><span>Atributos</span></div><div class="tile"><svg class="ic"><use href="#i-bars"/></svg><b>300</b><span>Limite permanente</span></div><div class="tile"><svg class="ic"><use href="#i-plus"/></svg><b>+58</b><span>Mod. permanente máximo</span></div><div class="tile"><svg class="ic"><use href="#i-stairs"/></svg><b>1 a 100</b><span>Níveis</span></div><div class="tile"><svg class="ic"><use href="#i-flame"/></svg><b>Espírito × 10</b><span>Reiatsu máx.</span></div><div class="tile"><svg class="ic"><use href="#i-users"/></svg><b>4</b><span>Raças</span></div><div class="tile"><svg class="ic"><use href="#i-skull"/></svg><b>10 (1d10)</b><span>Aspectos da Morte</span></div><div class="tile"><svg class="ic"><use href="#i-hourglass"/></svg><b>Em desenvolvimento</b><span>Status</span></div></div>
+    <h3 class="st">O sistema em números</h3><div class="stats"><div class="tile"><svg class="ic"><use href="#i-attr"/></svg><b>9</b><span>Atributos</span></div><div class="tile"><svg class="ic"><use href="#i-bars"/></svg><b>300</b><span>Limite permanente</span></div><div class="tile"><svg class="ic"><use href="#i-plus"/></svg><b>+145</b><span>Mod. permanente máximo</span></div><div class="tile"><svg class="ic"><use href="#i-stairs"/></svg><b>1 a 100</b><span>Níveis</span></div><div class="tile"><svg class="ic"><use href="#i-flame"/></svg><b>Espírito × 10</b><span>Reiatsu máx.</span></div><div class="tile"><svg class="ic"><use href="#i-users"/></svg><b>4</b><span>Raças</span></div><div class="tile"><svg class="ic"><use href="#i-skull"/></svg><b>10 (1d10)</b><span>Aspectos da Morte</span></div><div class="tile"><svg class="ic"><use href="#i-hourglass"/></svg><b>Em desenvolvimento</b><span>Status</span></div></div>
     <h3 class="st">Explore o site</h3>
     <nav class="index" aria-label="Seções do site">
       <a href="#sistema"><span class="ib"><svg class="ic"><use href="#i-book"/></svg></span><span class="tag">Compêndio</span><h4>Índice do sistema</h4><p>Encontre os capítulos de regras gerais e as quatro raças.</p></a>
@@ -1280,15 +1280,15 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
   <div class="blk" data-t="Modificadores">
     <p class="ref">§ 4 · Modificadores de atributos</p>
     <h3 class="bt">Modificadores <span class="badge b-def">Definido</span></h3>
-    <p>A fórmula é inspirada no modificador de D&amp;D, mas usa uma escala ampliada. O valor bruto do atributo não deve ser confundido com o modificador. O teto permanente é 300 pontos, com modificador máximo de +58. Bônus temporários podem elevar o atributo até 450 (+88). O limite disponível depende do nível do personagem.</p>
-    <code class="formula">Modificador = arredondar para baixo( (<b>Atributo</b> − 10) ÷ 5 )</code>
+    <p>Subtraia 10 do atributo efetivo, divida por 2 e arredonde para baixo. Por exemplo, 40 e 41 dão +15. O teto permanente é 300 pontos, com modificador máximo de +145. Bônus temporários podem elevar o atributo até 450 (+220). O limite disponível depende do nível do personagem.</p>
+    <code class="formula">Modificador = arredondar para baixo( (<b>Atributo</b> − 10) ÷ 2 )</code>
     <div class="two">
       <div class="scroll"><table id="modTable"></table></div>
       <div class="tool" style="margin-top:0">
         <h4>Calculadora de modificador</h4>
         <p class="sub">Digite o valor de um atributo para ver o modificador.</p>
         <div class="fields"><label for="modIn">Atributo (1 a 450)<input id="modIn" type="number" min="1" max="450" value="150" inputmode="numeric"></label></div>
-        <div class="out"><div class="stat"><small>Modificador</small><strong id="modOut">+28</strong></div></div>
+        <div class="out"><div class="stat"><small>Modificador</small><strong id="modOut">+70</strong></div></div>
       </div>
     </div>
   </div>
@@ -1332,7 +1332,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
       <div class="fields"><label for="espIn">Espírito<input id="espIn" type="number" min="1" max="450" value="120" inputmode="numeric"></label><label for="reiLv">Nível<input id="reiLv" type="number" min="1" max="100" value="30" inputmode="numeric"></label></div>
       <div class="out">
         <div class="stat"><small>Reiatsu máxima</small><strong id="reiOut">800</strong></div>
-        <div class="stat"><small>Mod. Espírito</small><strong id="reiMod">+22</strong></div>
+        <div class="stat"><small>Mod. Espírito</small><strong id="reiMod">+55</strong></div>
       </div>
     </div>
   </div>
@@ -1420,9 +1420,9 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
         <label for="pInt">Intensidade<select id="pInt"></select></label>
       </div>
       <div class="out">
-        <div class="stat"><small>Mod. emissor</small><strong id="pModE">+58</strong></div>
-        <div class="stat"><small>Mod. alvo (Espírito)</small><strong id="pModA">+22</strong></div>
-        <div class="stat"><small>Diferença</small><strong id="pDif">36</strong></div>
+        <div class="stat"><small>Mod. emissor</small><strong id="pModE">+145</strong></div>
+        <div class="stat"><small>Mod. alvo (Espírito)</small><strong id="pModA">+55</strong></div>
+        <div class="stat"><small>Diferença</small><strong id="pDif">+90</strong></div>
         <div class="stat"><small>Classificação</small><strong class="txt" id="pCls">—</strong></div>
         <div class="stat"><small>CD</small><strong id="pCD">—</strong></div>
         <div class="stat"><small>Bônus do alvo no teste</small><strong id="pBon">—</strong></div>
@@ -1469,7 +1469,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <p>Quando o resultado de uma ação é incerto e relevante para a cena, role 1d20 e some o modificador do atributo apropriado. A técnica, a situação e a regra de combate determinam qual atributo utilizar.</p>
     <code class="formula">Resultado = 1d20 + Mod. do atributo + bônus de teste aplicáveis</code>
     <p>O resultado é comparado à Classe de Dificuldade (CD) ou ao resultado do teste oposto, de acordo com a resolução da técnica. A predominância define quais bônus são aplicáveis; as regras de acerto, defesa, raspão e críticos estão neste capítulo.</p>
-    <div class="note"><b>Exemplo:</b> atributo 50 ⇒ modificador +8. Uma rolagem de 13 resulta em 21 antes de outros bônus.</div>
+    <div class="note"><b>Exemplo:</b> atributo 40 ⇒ modificador +15. Uma rolagem de 13 resulta em 28 antes de outros bônus.</div>
     <h4 class="st">CDs de resistência</h4>
     <p>Quando uma técnica pede resistência, o alvo rola 1d20 + o modificador do atributo de defesa indicado + os bônus de teste aplicáveis. Empatar ou superar a CD é um sucesso. Se a técnica seguir a regra padrão, a CD é <b>10 + Mod. do atributo de execução + Grau de Poder</b>. Use o grau executado quando a disciplina tiver apenas uma escala de I a V. Em Kidō, use Poder para a CD e Complexidade para a conjuração.</p>
     <p>Em resistências a técnicas hostis, 1 natural é falha e 20 natural é sucesso. O efeito de uma resistência bem-sucedida vem da descrição da técnica, como reduzir o dano à metade ou evitar uma condição. Testes opostos, CDs fixas do ambiente e fórmulas específicas seguem suas próprias regras.</p>
@@ -2432,7 +2432,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
   var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
   var fmt = function (n) { return n.toLocaleString("pt-BR"); };
   var sgn = function (n) { return (n >= 0 ? "+" : "−") + fmt(Math.abs(n)); };
-  var mod = function (a) { return Math.floor((a - 10) / 5); };
+  var mod = window.SHModificador = function (a) { return Math.floor((a - 10) / 2); };
   var clamp = function (v, lo, hi) { v = parseInt(v, 10); if (isNaN(v)) v = lo; return Math.min(hi, Math.max(lo, v)); };
   var roll = function (n) { return Math.floor(Math.random() * n) + 1; };
 
@@ -2518,7 +2518,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
     ["Vontade", "Determinação, força de vontade e resistência mental; opõe-se a intimidação, submissão e interferências sobre a consciência."]
   ];
   $("attrGrid").innerHTML = ATTR.map(function (a) { return '<div class="card"><h4>' + a[0] + "</h4><p>" + esc(a[1]) + "</p></div>"; }).join("");
-  table("modTable", ["Atributo", "Modificador"], [4, 6, 8, 10, 20, 50, 100, 150, 200, 250, 300, 450].map(function (a) { return [fmt(a), sgn(mod(a))]; }), [0, 1]);
+  table("modTable", ["Atributo", "Modificador"], [4, 6, 8, 10, 20, 40, 50, 100, 150, 200, 250, 300, 450].map(function (a) { return [fmt(a), sgn(mod(a))]; }), [0, 1]);
 
   table("pressTable", ["Diferença absoluta", "Classificação"], PRESS.map(function (p) { return [p[1] === Infinity ? "100 ou mais" : p[0] + "–" + p[1], p[2]]; }), [0]);
   table("intTable", ["Intensidade", "Bônus na CD"], INTENS.map(function (i) { return [i[0], "+" + i[1]]; }), [1]);
@@ -3331,7 +3331,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
     ["Catálogo de Bakudō 1 a 99", "Catálogo completo e pronto; custos, CDs e balanceamento numérico seguem pendentes", "d"],
     ["Categorias raciais: Shinigami, Hollow, Fullbringer e Quincy", "Definido na organização mais recente", "d"],
     ["Nove atributos e suas funções", "Definido", "d"],
-    ["Modificador ⌊(Atributo − 10) ÷ 5⌋, teto permanente 300", "Definido", "d"],
+    ["Modificador ⌊(Atributo − 10) ÷ 2⌋, teto permanente 300", "Definido", "d"],
     ["100 níveis, compartilhados pelas quatro categorias", "Definido", "d"],
     ["3 pontos de atributo por nível; limite permanente = 10 + 3 × (Nível − 1)", "Definido", "d"],
     ["XP Espiritual para o próximo nível = 100 + (Nível × 50)", "Definido", "d"],
@@ -3875,7 +3875,9 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
 <script src="gavetas.js?v=3"></script>
 <script src="catalogos.js?v=13"></script>
 <script src="raciais.js?v=10"></script>
-<script src="fichas.js?v=34"></script>
-<script type="module" src="nuvem.js?v=6"></script>
+<link rel="stylesheet" href="enquadrar.css">
+<script src="enquadrar.js"></script>
+<script src="fichas.js?v=36"></script>
+<script type="module" src="nuvem.js?v=7"></script>
 </body>
 </html>

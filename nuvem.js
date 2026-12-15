@@ -37,6 +37,7 @@ $("sair").onclick = async () => {
 
 /* ---------- sessão ---------- */
 onAuthStateChanged(auth, async u => {
+  window.enquadrar.limpar();
   authPronto = true; carregouFichas = false;
   unsub.forEach(f => f()); unsub = []; fichas = new Map(); dono = {}; usuarios = new Map();
   if (!u) { eu = null; document.body.removeAttribute("data-fx-mestre"); $("fxbar").hidden = true; estado(""); if (aberta) { F.fechar(); aberta = null; } rotear(); return; }
@@ -136,7 +137,7 @@ function perfil() {
     <div class="grid pcs"><button type="button" class="fcard novo" id="nova"><span class="plus" aria-hidden="true">+</span>Nova ficha</button>${lista.map(cartao).join("")}</div>
     <p class="fx-hint">Tudo é salvo na nuvem, na sua conta. Nada fica guardado neste navegador.</p></section>
   <section class="pane"><div class="pane-h"><h3>Minha conta</h3></div><div class="conta">
-    <div class="conta-img"><span class="av lg">${avatar(img0, eu.name)}</span><div class="fx-pbtn"><label class="fx-file">Escolher imagem<input type="file" id="pImg" accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" id="pSemImg">Remover</button></div></div>
+    <div class="conta-img"><span class="av lg">${avatar(img0, eu.name)}</span><div class="fx-pbtn"><label class="fx-file">Escolher imagem<input type="file" id="pImg" accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" id="pEdit" ${img0 ? "" : "hidden"}>Enquadrar</button><button type="button" id="pSemImg">Remover</button></div></div>
     <div class="conta-f"><label class="fld"><span>Nome de exibição</span><input id="pNome" maxlength="60" value="${esc(eu.name)}"></label>
     <div class="fx-bar"><button class="go" type="button" id="pSalvar">Salvar perfil</button><button type="button" id="pSenha">Enviar link para trocar a senha</button></div><p class="msg" id="pMsg" aria-live="polite"></p></div></div></section>`;
   $("nova").onclick = nova;
@@ -144,8 +145,20 @@ function perfil() {
   $("imp").onclick = () => $("impF").click(); $("impF").onchange = e => importar(e.target.files[0]);
   $("expTodas").onclick = () => lista.length ? F.baixar("fichas-shinigamis-hollows.json", { tipo: "shinigamis-hollows-backup", versao: 2, fichas: lista }) : F.msg("Não há fichas.");
   let img = eu.avatarImage;
-  $("pImg").onchange = e => reduzir(e.target.files[0], 192, d => { img = d; document.querySelector(".conta-img .av").innerHTML = avatar(d, eu.name); $("pMsg").textContent = "Imagem pronta. Clique em Salvar perfil."; });
-  $("pSemImg").onclick = () => { img = ""; document.querySelector(".conta-img .av").innerHTML = avatar("", eu.name); $("pMsg").textContent = "Imagem removida. Clique em Salvar perfil."; };
+  const campo = $("pImg");
+  async function editarPerfil(file) {
+    if (!file) return;
+    try {
+      const d = await window.enquadrar(file,"Perfil");
+      if (!d || !campo.isConnected) return;
+      img = d; $("pEdit").hidden = false;
+      document.querySelector(".conta-img .av").innerHTML = avatar(d, eu.name);
+      $("pMsg").textContent = "Imagem pronta. Clique em Salvar perfil.";
+    } catch (err) { if (campo.isConnected) $("pMsg").textContent = err.message; }
+  }
+  campo.onchange = () => { editarPerfil(campo.files[0]); campo.value = ""; };
+  $("pEdit").onclick = () => editarPerfil(img);
+  $("pSemImg").onclick = () => { $("pEdit").hidden = true; img = ""; document.querySelector(".conta-img .av").innerHTML = avatar("", eu.name); $("pMsg").textContent = "Imagem removida. Clique em Salvar perfil."; };
   $("pSalvar").onclick = async () => {
     const name = $("pNome").value.trim().slice(0, 60); if (!name) { $("pMsg").textContent = "Digite um nome."; return; }
     try {
@@ -157,14 +170,6 @@ function perfil() {
   };
   $("pSenha").onclick = () => sendPasswordResetEmail(auth, eu.email).then(() => $("pMsg").textContent = "Link enviado para " + eu.email).catch(e => $("pMsg").textContent = ERROS[e.code] || e.code);
 }
-function reduzir(file, S, cb) {
-  if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) return;
-  const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => {
-    const c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d"), r = Math.max(S / im.width, S / im.height);
-    x.fillStyle = "#000"; x.fillRect(0, 0, S, S); x.drawImage(im, (S - im.width * r) / 2, (S - im.height * r) / 2, im.width * r, im.height * r); cb(c.toDataURL("image/jpeg", .82)); }; im.src = rd.result; };
-  rd.readAsDataURL(file);
-}
-
 /* ---------- fichas na nuvem ---------- */
 async function gravarNovo(f) {
   const json = JSON.stringify(f); ultimoJson[f.id] = json; fichas.set(f.id, f); dono[f.id] = { uid: eu.uid, nome: eu.name };
