@@ -796,7 +796,6 @@ body[data-page="ficha"] .cols{grid-template-columns:minmax(0,1fr)}
 @media(min-width:761px){
   .fxs #fxEditor{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:20px;align-items:stretch}
   .fxs #fxEditor>*{grid-column:1/-1;min-width:0}
-  .fxs #fxEditor>.fx-sec[data-s="status-espirituais"],.fxs #fxEditor>.fx-sec[data-s="combate"],
   .fxs #fxEditor>.fx-sec[data-s="equipamentos"],.fxs #fxEditor>.fx-sec[data-s="inventario"],
   .fxs #fxEditor>.fx-sec[data-s="outras-proficiencias"],.fxs #fxEditor>.fx-sec[data-s="habilidades"]{grid-column:span 3}
   .fxs #fxEditor>.fx-nav{grid-column:auto}
@@ -827,7 +826,7 @@ body[data-page="ficha"] .cols{grid-template-columns:minmax(0,1fr)}
   .fxs .fx-attr-f{display:none}
 
   /* seções em metade de largura não precisam de tanto respiro */
-  .fxs .fx-sec[data-s="status-espirituais"] .fx-grid,.fxs .fx-sec[data-s="combate"] .fx-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .fxs .fx-sec[data-s="combate"] .fx-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 }
 @media(min-width:1500px){
   body[data-page="ficha"] .wrap{max-width:1280px}
@@ -895,3 +894,10 @@ body[data-page="ficha"] .cols{grid-template-columns:minmax(0,1fr)}
   .fxs .fx-race-h::before,.fxs .fx-race-h::after{display:none}
   .fxs .fx-race-h span{display:block!important;margin-bottom:4px}
 }
+
+.formas-previa .formas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(156px,100%),1fr));gap:12px;margin:14px 0}
+.formas-previa .formas-grid label:not([hidden]){display:grid;gap:5px;color:var(--muted);font-size:.88rem}
+.formas-previa [hidden]{display:none!important}
+.formas-previa :is(select,input){width:100%;min-width:0;box-sizing:border-box;min-height:42px;border:1px solid var(--blood-d);border-radius:9px;color:inherit;background:#10131e;padding:8px;font-size:16px}
+.formas-previa output{display:block;padding:12px;border-left:3px solid var(--gold,#cca359);background:#ffffff08;font-weight:600;line-height:1.6}
+.formas-previa p{font-size:.87rem;line-height:1.55;color:var(--muted)}

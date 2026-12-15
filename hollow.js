@@ -212,6 +212,7 @@
   }
 
   function totalMarcos(f) {
+    if(f.raca!=="Hollow") return 0;
     var p = perfil(f);
     return p === undefined ? 0 : p >= 4 ? p - 3 : p;
   }

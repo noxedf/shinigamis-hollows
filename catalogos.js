@@ -60,12 +60,12 @@
   var CATS = {
     tr: {
       titulo: "Características Hollow", um: "característica", limite: 3,
-      dica: "Todo Hollow começa com três características permanentes de 1d250, sem duplicatas. Os resultados seguem com o Arrancar.",
+      dica: "Todo Hollow começa com três características permanentes de 1d250, sem duplicatas. Os resultados seguem com o Arrancar. Use o maior bônus entre efeito básico, treino e evolução por característica. Some até +6 por teste.",
       f1: "Grupo", f2: null, sortear: true, prefixo: "#",
       linhas: function () {
         var d = dados(), G = d.GRUPOS_TR || [];
         return (d.TR || []).map(function (t) {
-          return { i: t[0], nome: t[1], sub: G[t[3]] || "", tags: [], efeito: t[2], desc: t[4], f1: G[t[3]] || "",
+          return { i: t[0], nome: t[1], traco:true, sub: G[t[3]] || "", tags: [], efeito: t[2], desc: t[4], f1: G[t[3]] || "",
             icone: ico(function () { return SH_ICO.tr(t[3], t[1]); }) };
         });
       }
@@ -88,8 +88,8 @@
       f1: "Raridade", f2: "Origem", sortear: true, prefixo: "#",
       linhas: function () {
         return (dados().AN || []).map(function (a) {
-          return { i: a[0], nome: a[1], sub: a[2], tags: [a[7] === "A definir" ? "potencial a definir" : "potencial " + a[7] + (a[8] ? " até " + a[8] : "")],
-            efeito: a[5], desc: a[4], extra: a[6] ? "Complemento proposto: " + a[6] : "",
+          return { i: a[0], nome: a[1], sub: a[2], anomalia:true, pesoAn:a[10], tags: [a[10]?a[10]+" CCS ao ativar":"Passiva", a[7] === "A definir" ? "potencial a definir" : "potencial " + a[7] + (a[8] ? " até " + a[8] : "")],
+            efeito: a[5], desc: a[4], extra: a[6] ? "Uso em mesa: " + a[6] : "",
             f1: a[2], f2: a[3] === "Recuperada" ? "Recuperada do manual" : "Reconstruída (proposta)", cor: RCOR[a[2]],
             icone: ico(function () { return SH_ICO.an(a[2]); }) };
         });
@@ -225,6 +225,24 @@
       ? "Requer Manipulação da Alma da Matéria " + r.fullbring.nivel + "." : "";
   }
   function parametros(r, f, it, contexto) {
+    if (r.traco) {
+      if (f.raca==="Shinigami" && !f.d.vaiz.hollowficado) return ["Inativa sem Hollowficação."];
+      var dicas=[], mc=contexto.mod(contexto.attrEfetivo(f,"con"));
+      if (/\bCD\b/.test(r.efeito) && r.i!==183 && r.i!==110) dicas.push("CD de resistência "+(11+mc)+".");
+      if (/\bME\b/.test(r.efeito)) dicas.push("Mod. Espírito "+contexto.mod(contexto.attrEfetivo(f,"esp"))+".");
+      if (/\bMC\b/.test(r.efeito)) dicas.push("Mod. Controle "+mc+".");
+      if (/1 CC\./.test(r.efeito)&&contexto.cc<=f.res.con.a) dicas.push("Sem CC livre para sustentar outra manifestação.");
+      if (r.i===84 || r.i===183) dicas.push("Incluída na calculadora de pressão.");
+      return dicas;
+    }
+    if (r.anomalia) {
+      if(f.raca!=="Quincy" || f.d.qn.nat!=="Anômalo")return ["Inativa nesta natureza."];
+      var avisosAn=[], mc=contexto.mod(contexto.attrEfetivo(f,"con"));
+      var cdAn=r.efeito.match(/CD \((\d+) \+ MC\)/);
+      if(cdAn)avisosAn.push("CD de resistência "+(Number(cdAn[1])+mc)+".");
+      if(r.pesoAn>contexto.ccs)avisosAn.push("CCS insuficiente para ativar. Passivos continuam disponíveis.");
+      return avisosAn;
+    }
     if (r.hollow) {
       var g = SHHollow.grauUsado(r.hollow, f, it);
       var linha = g && r.hollow.niveis[g - 1];
@@ -272,6 +290,7 @@
     if (!window.SHHollow) return "";
     var p = SHHollow.progresso(f, it);
     var gm = ["", " I", " II", " III"];
+    if(it.i===84 || it.i===183) return "Treino "+p.treino+" · Corporal "+p.corporal+" · "+(it.i===84?"Resistência à pressão +"+Math.min(2,Math.max(1,p.bonus))+" até +4":"CD de pressão +1 até 17");
     return "Treino" + (p.treino ? gm[p.treino] : " inicial") + " · " +
       (p.corporal ? "Corporal" + gm[p.corporal] : "Sem aprimoramento corporal") +
       " · " + (p.bonus ? "+" + p.bonus + " em teste ligado à característica" : "Sem bônus de evolução");
@@ -294,7 +313,7 @@
         '>Esse Kidō requer proficiência de grau ' + r.grau + '.</p>' : "") +
       (r.hollow ? seletorGrau(r, f, it, p) : "") +
       (tags.length ? '<div class="cat-tags"' + (r.hollow ? ' id="hol-tags-' + idx + '" aria-live="polite"' : "") + '>' + tagHtml(tags) + "</div>" : "") +
-      ((r.hollow || r.ginto || r.fullbring) ? '<p class="fx-hint fx-aviso" data-cat-param="' + k + ":" + idx + '" hidden></p>' : "") +
+      ((r.hollow || r.ginto || r.fullbring || r.anomalia || r.traco) ? '<p class="fx-hint fx-aviso" data-cat-param="' + k + ":" + idx + '" hidden></p>' : "") +
       (r.ginto ? '<label class="fx-f cat-n"><span>Domínio individual</span><select data-b="' + p +
         'dominio" data-t="n" data-min="1" data-max="5">' + grausHtml(5, it.dominio || 1, "") + '</select></label>' : "") +
       (r.efeito ? '<p class="cat-ef">' + esc(r.efeito) + "</p>" : "") +
@@ -324,9 +343,10 @@
     var C = CATS[k], vaiz = k === "tr" && f.raca === "Shinigami";
     var tag = embutido ? "div" : "section", cab = embutido ? "h5" : "h4";
     return '<' + tag + ' class="' + (embutido ? "fx-subsec" : "fx-sec") + '" data-cat="' + k + '"><' + cab + (embutido ? "" : ' class="st"') + '>' + esc(vaiz ? "Características Hollow do Vaizard" : C.titulo) + ' <span class="badge b-def" id="fx-catn-' + k + '">' + esc(contagem(k, f)) + "</span></h4>" +
+      (k==="an"?'<p class="fx-hint" id="fxAnLimites" hidden></p>':"") +
       '<div class="cat-list" id="fx-cat-' + k + '">' + lista(k, f) + "</div>" +
       '<div class="cat-bar fx-noprint" id="fx-catbar-' + k + '">' + acoes(k, f) + "</div>" +
-      '<p class="fx-hint">' + esc(vaiz ? "O Vaizard pode ter até duas características Hollow, sorteadas com 1d250 (sem duplicatas). Registre aqui as que o mestre liberou." : C.dica) + "</p>" + arquivo(k, f) + (extra || "") + "</" + tag + ">";
+      '<p class="fx-hint">' + esc(vaiz ? "O Vaizard pode ter até duas características Hollow, sorteadas com 1d250 (sem duplicatas). Registre aqui as que o mestre liberou. Treino até +2 por característica, sem marcos corporais." : C.dica) + "</p>" + arquivo(k, f) + (extra || "") + "</" + tag + ">";
   }
   function arquivo(k, f) {
     var itens = f.catArquivo && f.catArquivo[k];
@@ -358,9 +378,9 @@
       var r = achar(k, it.i), C = CATS[k];
       if (!r) return "➤ " + C.prefixo + it.i;
       var dadosFicha = r.hollow ? tagsDaFicha(r, f, it) : k === "tr" ? [resumoCarac(f, it)] :
-        (r.ginto || r.fullbring) ? r.tags : [];
-      if (window.SHFicha && (r.hollow || r.ginto || r.fullbring)) dadosFicha = dadosFicha.concat(parametros(r, f, it, SHFicha.contextoRacial(f)));
-      return "➤ " + C.prefixo + (C.prefixo === "#" ? pad3(r.i) : r.i) + " " + r.nome + (r.sub ? " (" + r.sub + ")" : "") + (dadosFicha.length ? " [" + dadosFicha.join(" · ") + "]" : "") + (r.efeito ? " — " + r.efeito : "") + (it.n ? " [" + it.n + "]" : "");
+        (r.ginto || r.fullbring || r.anomalia) ? r.tags : [];
+      if (window.SHFicha && (r.hollow || r.ginto || r.fullbring || r.anomalia || r.traco)) dadosFicha = dadosFicha.concat(parametros(r, f, it, SHFicha.contextoRacial(f)));
+      return "➤ " + C.prefixo + (C.prefixo === "#" ? pad3(r.i) : r.i) + " " + r.nome + (r.sub ? " (" + r.sub + ")" : "") + (dadosFicha.length ? " [" + dadosFicha.join(" · ") + "]" : "") + (r.efeito ? " — " + r.efeito : "") + (r.anomalia && r.extra ? " " + r.extra : "") + (it.n ? " [" + it.n + "]" : "");
     }).join("\n");
   }
 

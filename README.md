@@ -179,7 +179,7 @@ Só `ficha.css` (bloco "MOBILE · LEVA 2" no fim) e o `?v=10` do `ficha.css` em 
 - Cabeçalho em uma linha: retrato maior, nome menor sem quebrar em 3 linhas, anel de nível e HP/Reiatsu. Entre 761 e 1199 px, HP/Reiatsu descem para uma linha própria.
 - Barra fixa com nome, HP e Reiatsu também no PC, ao rolar a página.
 - Progressão com os 5 itens numa linha; atributos com Base, Ajuste e Total alinhados.
-- Lado a lado: Status espirituais + Combate, Outras proficiências + Habilidades, Equipamentos + Inventário. `fichas.js` marca cada seção com `data-s` (slug do título) para o CSS poder escolher quais.
+- Lado a lado: Outras proficiências + Habilidades, Equipamentos + Inventário. `fichas.js` marca cada seção com `data-s` (slug do título) para o CSS poder escolher quais.
 - `index.html`: `ficha.css?v=14` e `fichas.js?v=22`.
 
 ### Pressão espiritual na Leva 32
@@ -310,3 +310,26 @@ Só `ficha.css` (bloco "MOBILE · LEVA 2" no fim) e o `?v=10` do `ficha.css` em 
 
 - O botão de subir de nível e o campo de nível manual usam o mesmo cálculo de ganho de HP. Os campos de HP atual e máximo são atualizados na hora. O botão consome XP, enquanto a edição manual deixa o XP no valor registrado.
 - A ficha registra o maior nível já contabilizado para evitar somar HP novamente ao corrigir um nível manualmente. Fichas antigas mantêm os valores registrados e passam a contabilizar ganhos nos níveis seguintes.
+
+## Leva 35 — Transformações
+
+O bestiário é distribuído em PDF separado. A seção antiga de status espirituais saiu da ficha. As anotações anteriores ficam preservadas no JSON. A calculadora de pressão continua na ficha.
+
+Em Regras e Atributos, use Simular transformações para comparar o valor permanente, os bônus de origens distintas e o espaço até 450. O teste não gasta recursos e não muda os bônus ativos. A prévia permite consultar qualquer raça e grau. O mestre valida os desbloqueios, os atributos selecionados, o treinamento e os custos.
+
+Em Bônus de atributo por origem, informe o nome com o grau (por exemplo, Bankai V ou Máscara Hollow V), a unidade % da base e o percentual. O valor manual é preservado, mas o cálculo limita percentuais reconhecidos à tabela. Bônus fixos são registrados em pontos. As etapas de uma mesma liberação não se somam. Desative a forma anterior ao trocar. Shikai e Shunkō são contextuais. Letzt Stil suspende Vollständig. O Letzt Stil III concede 45% em Força, Destreza e Velocidade, 55% em Foco e Espírito, 65% em Controle e 35% em Resistência. O teto de 450 permanece. Ao encerrar, o Quincy perde os poderes raciais. O dano espiritual mantém o bônus de 65%.
+
+## Leva 36 — Anomalias Quincy
+
+As 150 entradas conservam os identificadores, nomes, raridades e potenciais. A revisão altera o texto de uso ou o efeito de 73 entradas e identifica o peso de ativação de cada manifestação. O sorteio continua permitindo três anomalias distintas da mesma raridade.
+
+A ficha inclui a reserva extra no máximo automático, a CC da 048 e a resistência à pressão da 129. Um máximo de Reiatsu preenchido manualmente prevalece. PV, efeitos condicionais, bônus de teste, duração e consumo são controlados na mesa. A ficha mostra os limites aplicáveis, sem alterar a vida atual ou gastar energia. Os exemplos e limites estão no capítulo Quincy.
+
+Os valores foram testados numericamente. A força relativa das combinações deve ser avaliada em campanha.
+
+## Leva 37 — Características Hollow e Bankai
+
+- Revisão dos 250 efeitos no catálogo compartilhado pela ficha e pelo compêndio. Os números foram preservados para manter os vínculos das fichas salvas.
+- O grupo aplica os limites situacionais conforme o teste, o dano e a cena. A ficha calcula a progressão individual e inclui as características 084 e 183 na pressão espiritual.
+- O Arrancar conserva os marcos de origem. O Vaizard usa apenas treino.
+- Bankai e máscara usam até dois atributos cada. A ficha prioriza os atributos indicados e completa vagas na ordem dos bônus ativos. Para combinar com Bankai, a máscara exige grau IV ou V.

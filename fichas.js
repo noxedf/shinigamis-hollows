@@ -59,7 +59,8 @@
 
   var BLOCOS = {
     ident:   { t: "Identidade", f: [T("idade", "Idade"), T("altura", "Altura"), T("variacao", "Variação Racial"), T("afiliacao", "Afiliação"), T("patente", "Patente"), T("titulo", "Título")] },
-    status:  { t: "Status espirituais", f: [T("pressao", "Pressão Espiritual"), T("regen", "Regeneração Espiritual")] },
+    /* Compatibilidade com anotações de fichas antigas. */
+    status:  { t: "", f: [T("pressao", "Pressão Espiritual"), T("regen", "Regeneração Espiritual")] },
     combate: { t: "Combate", f: [T("desloc", "Deslocamento", "5 metros"), T("armaP", "Arma Principal"), T("armaS", "Arma Secundária")] },
     historia:{ t: "História", f: [T("pers", "Personalidade"), T("objetivo", "Objetivo"), L("historia", "História", LIMITE_HISTORIA)] },
 
@@ -525,10 +526,10 @@
       '<p class="fx-hint">Calculada com o Espírito e a Vontade desta ficha (valores efetivos, com bônus). Os campos abaixo são só para simular e não são salvos.</p>' +
       '<div class="fx-pself">' + box("fxp-me", "Seu Mod. Espírito") + box("fxp-mv", "Seu Mod. Vontade") + box("fxp-bon", "Seu teste de resistência") + "</div>" +
       '<div class="fx-pgrid">' +
-      '<div class="fx-pp"><h5>Quando você pressiona</h5><div class="fx-grid">' + num("fxp-a-esp", "Espírito do alvo", 10) + num("fxp-a-von", "Vontade do alvo", 10) + '<label class="fx-f"><span>Intensidade</span><select id="fxp-a-int">' + opt + "</select></label></div>" +
+      '<div class="fx-pp"><h5>Quando você pressiona</h5><div class="fx-grid">' + num("fxp-a-esp", "Espírito do alvo", 10) + num("fxp-a-von", "Vontade do alvo", 10) + '<label class="fx-f"><span>Intensidade</span><select id="fxp-a-int">' + opt + '</select></label><label class="fx-f inline"><input type="checkbox" id="fxp-a-alma"> Alvo com Alma Soberana (129)</label><label class="fx-f"><span>Alvo com característica 084</span><select id="fxp-a-84"><option value="0">Sem 084</option><option value="1">Inicial / Treino I (+1)</option><option value="2">Treino II ou corporal (+2)</option></select></label></div>'  +
       '<div class="fx-pout">' + box("fxp-a-dif", "Diferença") + box("fxp-a-cd", "CD do alvo") + '<div class="fx-box wide"><span>Classificação</span><b class="txt" id="fxp-a-cls">—</b></div></div>' +
       '<p class="fx-pmsg" id="fxp-a-msg"></p><button type="button" class="go alt fx-noprint" id="fxp-a-roll" data-press-roll="a">Rolar resistência</button><p class="fx-pmsg" aria-live="polite" id="fxp-a-res"></p></div>' +
-      '<div class="fx-pp"><h5>Quando você é pressionado</h5><div class="fx-grid">' + num("fxp-b-esp", "Espírito do emissor", 10) + '<label class="fx-f"><span>Intensidade</span><select id="fxp-b-int">' + opt + "</select></label></div>" +
+      '<div class="fx-pp"><h5>Quando você é pressionado</h5><div class="fx-grid">' + num("fxp-b-esp", "Espírito do emissor", 10) + '<label class="fx-f"><span>Intensidade</span><select id="fxp-b-int">' + opt + '</select></label><label class="fx-f inline"><input type="checkbox" id="fxp-b-183"> Emissor com Reiatsu intimidante (183)</label></div>'  +
       '<div class="fx-pout">' + box("fxp-b-dif", "Diferença") + box("fxp-b-cd", "Sua CD") + '<div class="fx-box wide"><span>Classificação</span><b class="txt" id="fxp-b-cls">—</b></div></div>' +
       '<p class="fx-pmsg" id="fxp-b-msg"></p><button type="button" class="go alt fx-noprint" id="fxp-b-roll" data-press-roll="b">Rolar resistência</button><p class="fx-pmsg" aria-live="polite" id="fxp-b-res"></p></div></div>' +
       '<p class="fx-hint">A diferença entre os modificadores de Espírito determina o grau. CD = 7 + grau + intensidade. Role 1d20 com metade da diferença entre o Mod. Vontade do alvo e o Mod. Espírito do emissor, descartando decimais e limitando o ajuste entre −2 e +4. Igualar a CD evita o efeito. Os efeitos de várias pressões não se somam.</p></section>';
@@ -540,11 +541,18 @@
     function val(id) { return clamp($(id).value,1,450); }
     function painel(lado,emissor,alvo,vontade) {
       var k = "fxp-" + lado + "-", n = +$(k+"int").value;
-      var p = PRESSAO.simular(emissor,alvo,vontade,n);
+      var alma=lado==="b" ? temAn(f,129) : $("fxp-a-alma").checked;
+      var tracos=f.raca==="Hollow" || (f.raca==="Shinigami" && f.d.vaiz.hollowficado) ? f.cat.tr : [];
+      var defesa=tracos.find(function(it){return it.i===84;});
+      var d84=lado==="a" ? +$("fxp-a-84").value : defesa ? Math.min(2,Math.max(1,SHHollow.progresso(f,defesa).bonus)) : 0;
+      var a183=lado==="b" ? $("fxp-b-183").checked : tracos.some(function(it){return it.i===183;});
+      var p = PRESSAO.simular(emissor,alvo,vontade,n,alma,d84,a183);
+      if(p.ativa && d84) p.resumo+=" Resistência 084 (+"+d84+", até +4).";
+      if(p.ativa && a183) p.resumo+=" Reiatsu intimidante (+1 na CD, até 17).";
       setT(k+"dif",sgn(p.diff)); setT(k+"cd",p.ativa ? String(p.cd) : "—");
-      setT(k+"cls",p.nome); setT(k+"msg",p.resumo);
+      setT(k+"cls",p.nome); setT(k+"msg",p.resumo + (alma && p.ativa ? " Alma Soberana incluída (+2 até +4)." : ""));
       if (lado === "b") setT("fxp-bon",p.teste || "—");
-      var btn = $(k+"roll"), chave = [emissor,alvo,vontade,n].join("/");
+      var btn = $(k+"roll"), chave = [emissor,alvo,vontade,n,alma,d84,a183].join("/");
       btn.disabled = !p.ativa;
       if (btn.dataset.cenario !== chave) setT(k+"res","");
       btn.dataset.cenario = chave;
@@ -963,14 +971,15 @@
 
       '<section class="fx-sec"><h4 class="st">Atributos <span class="badge b-def">Definido</span></h4>' +
       '<div class="fx-attrs">' + ATTRS.map(function (a) { return attrCard(f, a); }).join("") + "</div>" +
+      '<details class="fx-subgrid fx-noprint"><summary>Simular transformações</summary><div id="simFicha" class="formas-previa"></div></details>' +
       '<details class="fx-subgrid"' + (f.buffs.length ? " open" : "") + '><summary>Bônus de atributo por origem</summary>' +
-      '<p class="fx-hint">A ficha aplica o maior bônus ativo por origem e soma os de origens diferentes. Use Zanpakutō para Bankai e Hollowficação para a máscara. Os bônus de Shikai e Shunkō valem nos testes ligados à forma e podem ser consultados nos cartões das liberações.</p>' +
+      '<p class="fx-hint">A ficha aplica o maior bônus ativo por origem e soma os de origens diferentes. Em Origem, use o nome e o grau, como Bankai V. Selecione “% da base” e digite o bônus. Sem grau, a ficha usa o limite máximo da forma reconhecida. Shikai e Shunkō entram apenas na prévia de testes. Bankai e máscara usam até dois atributos cada. As escolhas da ficha têm prioridade e os espaços livres seguem a ordem dos bônus ativos. Desative a forma anterior ao trocar. Os bônus de Shikai e Shunkō valem nos testes ligados à forma e podem ser consultados nos cartões das liberações.</p>' +
       '<div id="fxBuffs">' + linhasBuffs(f) + '</div>' +
       '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="buff-add">Adicionar bônus</button></div></details>' +
       '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="origin">Rolar novamente os valores iniciais</button></div>' +
       '<p class="fx-hint">Cada atributo inicial usa 2d4 + 2. Até 7, o modificador é −2. Para 8 e 9, é −1. A partir de 10, use (atributo − 10) ÷ 5 e arredonde para baixo. Bônus temporários podem elevar o valor efetivo até 450.</p></section>' +
 
-      blocoHtml("status", f) + blocoHtml("combate", f,
+      blocoHtml("combate", f,
         '<div class="fx-actions fx-noprint"><button type="button" class="go alt" data-act="iniciativa">Rolar iniciativa</button>' +
         '<output id="fxIniciativa" aria-live="polite">1d20 + Mod. Velocidade</output></div>') + pressaoHtml() + notasHtml(f) +
 
@@ -978,6 +987,7 @@
       listaHtml("prof", f, "Outras proficiências") + listaHtml("hab", f) + listaHtml("autorais", f) + kidoHtml(f) +
       listaHtml("equip", f) + listaHtml("inv", f) +
       racaCabHtml(f) + racaHtml(f) + blocoHtml("historia", f);
+    SHFormas.montar($("simFicha"), function(i){ return f.attrs[ATTRS[i][0]].b; });
     /* etiqueta cada seção pelo título, para o CSS do PC poder dispor algumas lado a lado */
     Array.prototype.forEach.call(box.querySelectorAll(".fx-sec"), function (sec) {
       var h = sec.querySelector("h4"); if (!h) return;
@@ -1097,19 +1107,66 @@
   function origemBuff(texto) {
     var nome = texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
     if (/^(bankai|shikai)( |$)/.test(nome)) return "zanpakuto";
-    if (nome === "mascara hollow" || nome === "mascara vaizard") return "hollowficacao";
+    if (SHFormas.identificar(nome) === "mascara") return "hollowficacao";
+    if (/^(letzt stil|vollstandig)( |$)/.test(nome)) return "liberacao quincy";
     if (/^(ressurreicao|segunda etapa)( |$)/.test(nome)) return "ressurreicao";
     if (/^(fullbring completo|twin soul)( |$)/.test(nome)) return "fullbring";
     return nome;
   }
 
-  function attrAntesDoTeto(f, k, ignorarOrigem) {
+  function idForma(buff) {
+    var nome=buff.origem.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\s+/g," ");
+    return SHFormas.identificar(nome);
+  }
+  function atributosLiberados(f,forma) {
+    var dados=forma==="bankai"?f.d.shikai:f.d.vaiz;
+    var nomes=[dados.atrib1,dados.atrib2].filter(Boolean);
+    f.buffs.forEach(function(b){
+      if(b.ativo && b.valor>0 && b.atributo && idForma(b)===forma) nomes.push(b.atributo);
+    });
+    return Array.from(new Set(nomes)).slice(0,2);
+  }
+  function attrAntesDoTeto(f, k, ignorarOrigem, avisos) {
     var atributo = f.attrs[k], maiores = new Map();
     (f.buffs || []).forEach(function (buff) {
       if (!buff.ativo || buff.atributo !== ATTR_NAME[k]) return;
       var origem = origemBuff(buff.origem);
       if (!origem || origem === ignorarOrigem) return;
-      var pontos = buff.tipo === "% da base" ? Math.floor(atributo.b * buff.valor / 100) : buff.valor;
+      var forma = idForma(buff), valor = buff.valor;
+      if (forma==="bankai" || forma==="mascara") {
+        if(!atributosLiberados(f,forma).includes(buff.atributo)){
+          if(avisos) avisos.push("Fora dos dois atributos da forma. Confira as escolhas e os bônus ativos.");
+          return;
+        }
+        var tetoForma=SHFormas.taxa(forma,buff.atributo,buff.origem);
+        if(forma==="bankai" && f.d.bankai.desbl==="Sim"){
+          tetoForma=Math.min(tetoForma,SHFormas.taxa(forma,buff.atributo,f.d.bankai.grau));
+        }
+        if(forma==="mascara" && f.d.vaiz.desbl==="Sim"){
+          tetoForma=Math.min(tetoForma,SHFormas.taxa(forma,buff.atributo,f.d.vaiz.grau));
+        }
+        if(forma==="mascara" && f.buffs.some(function(b){return b.ativo && b.atributo && b.valor>0 && idForma(b)==="bankai";}) && tetoForma<16){
+          if(avisos) avisos.push("A máscara exige domínio IV para combinar com a Bankai.");
+          return;
+        }
+        var maximo= buff.tipo==="% da base" ? tetoForma : Math.floor(atributo.b*tetoForma/100);
+        if(valor>maximo && avisos) avisos.push(buff.origem+" limitada a "+tetoForma+"% da base.");
+        valor=Math.min(valor,maximo);
+      }
+      if (forma === "shikai" || forma === "shunko") {
+        if (avisos) avisos.push("Bônus contextual. Use o simulador para o teste específico.");
+        return;
+      }
+      if (forma === "voll" && f.buffs.some(function(b){return b.ativo && b.atributo && b.valor > 0 && idForma(b)==="letzt";})) {
+        if (avisos) avisos.push("Vollständig suspenso durante o Letzt Stil.");
+        return;
+      }
+      if (forma && buff.tipo === "% da base") {
+        var teto = SHFormas.taxa(forma,buff.atributo,buff.origem);
+        if (valor > teto && avisos) avisos.push(buff.origem + " limitado a " + teto + "% neste atributo.");
+        valor = Math.min(valor,teto);
+      }
+      var pontos = buff.tipo === "% da base" ? Math.floor(atributo.b * valor / 100) : valor;
       maiores.set(origem, Math.max(maiores.get(origem) || 0, pontos));
     });
     var total = atributo.b + atributo.x;
@@ -1117,7 +1174,19 @@
     return total;
   }
   function attrEfetivo(f, k) { return Math.min(450, attrAntesDoTeto(f, k)); }
-  function reiPorEspirito(f, esp) { return Math.max(0, 50 + esp * 5 + f.nivel * 5); }
+  function temAn(f,id) {
+    return f.raca==="Quincy" && f.d.qn.nat==="Anômalo" && f.cat.an.some(function(it){return it.i===id;});
+  }
+  function reservasAn(f) {
+    var rei=0,hp=0;
+    [[5,10],[44,15],[133,25],[146,20],[150,15]].forEach(function(x){if(temAn(f,x[0])) rei+=x[1];});
+    [[1,5],[76,15],[106,15],[131,20]].forEach(function(x){if(temAn(f,x[0])) hp+=x[1];});
+    return {rei:Math.min(30,rei),hp:Math.min(20,hp)};
+  }
+  function reiPorEspirito(f, esp) {
+    var base = Math.max(0,50 + esp*5 + f.nivel*5);
+    return base + Math.floor(base*reservasAn(f).rei/100);
+  }
   function autoRei(f) { return reiPorEspirito(f, attrEfetivo(f, "esp")); }
   function reiDaForma(f) {
     if (f.reiBaseForma !== null) return f.reiBaseForma;
@@ -1133,7 +1202,7 @@
   }
   function resMax(f, k) {
     if (k === "rei") return f.res.rei.m !== null ? f.res.rei.m : autoRei(f);
-    if (k === "con") return ccMax(f.attrs.con.b) + (especialQuincy(f, "Controle espiritual") ? 1 : 0);
+    if (k === "con") return ccMax(f.attrs.con.b) + (temAn(f,48) ? 1 : 0) + (especialQuincy(f, "Controle espiritual") ? 1 : 0);
     return f.res[k].m;
   }
   function grauDe(xp) { var g = 0; PROF_GRAUS.forEach(function (t, i) { if (xp >= t[0]) g = i; }); return g; }
@@ -1154,9 +1223,23 @@
   function derive() {
     var f = cur(); if (!f || !$("fxEditor").firstChild) return;
     updPressao();
+    var painelAn=$("fxAnLimites");
+    if(painelAn){
+      var limites=reservasAn(f), ativo=f.raca==="Quincy" && f.d.qn.nat==="Anômalo" && f.cat.an.length;
+      painelAn.hidden=!ativo;
+      if(ativo) painelAn.textContent=[
+        ativo===3?"Três anomalias. Apenas uma manifestação ativa por vez.":"",
+        "Limites combinados de +6 por teste e +40% no dano de um ataque.",
+        limites.rei?"Reiatsu máxima +"+limites.rei+"%"+(f.res.rei.m===null?" já incluída no máximo automático.":" com máximo manual. Confira se o bônus já está incluído."):"",
+        limites.hp?"PV máximos +"+limites.hp+"%. Aplique uma vez sobre a base sem anomalias no campo manual de PV.":"",
+        temAn(f,48)?"+1 CC já incluída.":"",
+        temAn(f,129)?"Alma Soberana incluída na resistência à pressão.":""
+      ].filter(Boolean).join(" ");
+    }
+    if ($("simFicha")) $("simFicha").atualizar();
     var cap = attrCap(f.nivel), soma = 0, flags = [];
     ATTRS.forEach(function (a) {
-      var k = a[0], b = f.attrs[k].b, total = attrAntesDoTeto(f, k), eff = Math.min(450, total), w = [];
+      var k = a[0], b = f.attrs[k].b, w = [], total = attrAntesDoTeto(f, k, null, w), eff = Math.min(450, total);
       soma += b;
       var antes = ultimoEff[k]; ultimoEff[k] = eff;
       setT("fx-eff-" + k, fmt(eff)); setT("fx-mod-" + k, sgn(mod(eff)));
@@ -1174,7 +1257,7 @@
       var gb = $("fx-g-" + k); if (gb) gb.style.width = pct(Math.max(0, eff), 300) + "%";
       var mc = $("fx-mod-" + k); if (mc) mc.classList.toggle("neg", mod(eff) < 0);
       if (b > cap) { w.push("Base acima do limite (" + fmt(cap) + ") do nível " + f.nivel + "."); flags.push(a[1] + " acima do limite do nível"); }
-      if (total > 450) w.push("Valor efetivo limitado a 450.");
+      if (total > 450) w.push("Teto de 450 atingido. Excedente de " + (total - 450) + " pontos.");
       var wEl = $("fx-warn-" + k); if (wEl) { wEl.hidden = !w.length; wEl.textContent = w.join(" "); }
       var card = $("fx-card-" + k); if (card) card.classList.toggle("over", w.length > 0);
     });
@@ -1385,9 +1468,6 @@
       var v = f.attrs[a[0]], efetivo = attrEfetivo(f, a[0]);
       return pad("{" + a[1] + "}", 16) + "《" + two(v.b) + "》|《" + (efetivo - v.b) + "》|《" + mod(efetivo) + "》";
     }).join("\n"));
-    if (d.status.pressao || d.status.regen) {
-      sec.push(H("STATUS ESPIRITUAIS · ANOTAÇÕES ANTIGAS") + "\n\n" + kv("Pressão Espiritual", d.status.pressao) + "\n" + kv("Regeneração Espiritual", d.status.regen));
-    }
     sec.push(blk("combate"));
     sec.push(H("ANOTAÇÕES") + "\n\n" + N(f.notas));
     ["prof:PROFICIÊNCIAS", "hab:HABILIDADES", "autorais:TÉCNICAS AUTORAIS", "equip:EQUIPAMENTOS", "inv:INVENTÁRIO"].forEach(function (s) { var p = s.split(":"); sec.push(H(p[1]) + "\n\n" + items(p[0])); });
@@ -1608,7 +1688,11 @@
     window.addEventListener("resize", function () { prepararCrescer(root); });
     if (document.fonts) document.fonts.ready.then(function () { prepararCrescer(root); });
   }
-  root.addEventListener("input", function (e) { if (e.target.id && e.target.id.indexOf("fxp-") === 0) updPressao(); });
+  root.addEventListener("input", function(e) {
+    if(e.target.id==="fxp-a-alma" && e.target.checked) $("fxp-a-84").value="0";
+    if(e.target.id==="fxp-a-84" && +e.target.value) $("fxp-a-alma").checked=false;
+    if(e.target.id && e.target.id.indexOf("fxp-")===0) updPressao();
+  });
   root.addEventListener("change", function (e) { if (e.target.id && e.target.id.indexOf("fxp-") === 0) updPressao(); });
   root.addEventListener("input", function (e) {
     var t = e.target, p = t.getAttribute && t.getAttribute("data-b"), f = cur();
