@@ -1179,7 +1179,7 @@
   }
   function reservasAn(f) {
     var rei=0,hp=0;
-    [[5,10],[44,15],[133,25],[146,20],[150,15]].forEach(function(x){if(temAn(f,x[0])) rei+=x[1];});
+    [[5,10],[44,15],[133,25],[146,25],[150,25]].forEach(function(x){if(temAn(f,x[0])) rei+=x[1];});
     [[1,5],[76,15],[106,15],[131,20]].forEach(function(x){if(temAn(f,x[0])) hp+=x[1];});
     return {rei:Math.min(30,rei),hp:Math.min(20,hp)};
   }

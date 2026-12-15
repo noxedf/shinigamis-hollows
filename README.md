@@ -333,3 +333,44 @@ Os valores foram testados numericamente. A força relativa das combinações dev
 - O grupo aplica os limites situacionais conforme o teste, o dano e a cena. A ficha calcula a progressão individual e inclui as características 084 e 183 na pressão espiritual.
 - O Arrancar conserva os marcos de origem. O Vaizard usa apenas treino.
 - Bankai e máscara usam até dois atributos cada. A ficha prioriza os atributos indicados e completa vagas na ordem dos bônus ativos. Para combinar com Bankai, a máscara exige grau IV ou V.
+## Leva 38 — Essência da Transcendência
+
+A anomalia 150 concede +4 nos testes dos três atributos escolhidos, +2 nos demais e +25% de Reiatsu máxima. O limite conjunto das anomalias continua em 30% da reserva.
+
+## Leva 39 — Anomalias Quincy épicas
+
+| Número | Ajuste | Referência lendária |
+|---|---|---|
+| 108 | Recarga de 4 para 5 turnos para conter o dano sustentado em Controle alto | 137 |
+| 110 | Prolongamento de 2 para 1 turno | 135 |
+| 111 | Liberação de +25% para +15% de dano espiritual | 140 |
+| 112 | Forma ofensiva de +30% para +20% de dano espiritual | 140 |
+| 126 | Redução de integridade de 35% para 30%, uma tentativa por descanso curto. O reparo mantém a recarga de 5 turnos | 139 |
+| 128 | Uma repetição por descanso longo, mantendo o segundo resultado | 141 |
+
+Os números das anomalias nas fichas permanecem os mesmos. As 20 lendárias conservam os efeitos da Leva 38.
+
+## Leva 40 — Anomalias lendárias Quincy
+
+| Anomalia | Efeito | Antes | Agora |
+|---|---|---|---|
+| 131 — Corpo do Deus Guerreiro | Força e Resistência | +4 nos testes | +5 nos testes |
+| 132 — Alma Imortal | Espírito e Vontade | +4 em testes | +5 em testes |
+| 133 — Núcleo do Infinito | Recuperação interna por turno | internamente 4% | internamente 5% |
+| 134 — Autoridade sobre o Espaço | Raio | raio 10 m | raio 11 m |
+| 135 — Autoridade sobre o Tempo | Movimento | +30% movimento | +35% movimento |
+| 136 — Transcendência Evolutiva | Testes de três atributos | +3 em testes | +4 em testes |
+| 137 — Autoridade Elemental Primordial | Dano do elemento ativo | +25% dano | +30% dano |
+| 138 — Arquivo Akáshico | Inteligência | +4 em testes | +5 em testes |
+| 139 — Autoridade sobre a Realidade Espiritual | Integridade da construção adversária | −40% integridade | −45% integridade |
+| 140 — Universo Interior Manifestado | Dano espiritual do domínio | +20% dano | +25% dano |
+| 141 — Autoridade sobre a Probabilidade | Alcance da Reação | até 15 m | até 20 m |
+| 142 — Existência Multidimensional | Dano físico recebido | −35% dano | −40% dano |
+| 143 — Devorador de Fenômenos | Integridade assimilável | 40+2MC | 45+2MC |
+| 144 — Gêmeos da Existência | Integridade da projeção | 10d10+2MC | 11d10+2MC |
+| 145 — Olhos da Verdade Espiritual | Foco | +4 em testes | +5 em testes |
+| 146 — Coração das Estrelas | Reiatsu máxima | +20% de Reiatsu | +25% de Reiatsu |
+| 147 — Tecelão do Destino | Teste com vínculo | +5 em um único teste | +6 em um único teste |
+| 148 — Trono da Criação | Integridade das estruturas | 20d10+4MC | 21d10+4MC |
+| 149 — Singularidade Espiritual | Redução de movimento em caso de falha | movimento em 50% | movimento em 55% |
+| 150 — Essência da Transcendência | Redução do tempo de desenvolvimento de técnicas próprias | reduza em 20% | reduza em 25% |
