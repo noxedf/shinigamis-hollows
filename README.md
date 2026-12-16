@@ -374,3 +374,12 @@ Os números das anomalias nas fichas permanecem os mesmos. As 20 lendárias cons
 | 148 — Trono da Criação | Integridade das estruturas | 20d10+4MC | 21d10+4MC |
 | 149 — Singularidade Espiritual | Redução de movimento em caso de falha | movimento em 50% | movimento em 55% |
 | 150 — Essência da Transcendência | Redução do tempo de desenvolvimento de técnicas próprias | reduza em 20% | reduza em 25% |
+
+
+## Leva 41 — Balanceamento geral de HP
+
+- HP inicial: 2d10 (2 a 20, média 11), independentemente de Resistência.
+- Cada novo nível adiciona exatamente 5 HP máximos e 5 HP atuais, respeitando o limite de armazenamento. Do nível 1 ao 100 são 99 avanços (+495 HP); a reserva base no nível 100 fica entre 497 e 515 (média 506).
+- Fichas antigas não perdem HP automaticamente. Em Recursos, a opção **Adequar HP à nova regra** permite informar o novo máximo aprovado pelo mestre (a sugestão usa a média 11 + 5 × avanços). O HP atual conserva aproximadamente sua proporção; uma ficha com HP zero permanece com zero. A opção é concluída uma única vez e não altera atributos, XP ou outros recursos.
+- A edição manual de nível e a subida por XP aplicam o mesmo ganho. Níveis já contabilizados não dão HP novamente. O gerador de criação e a tabela de exemplo dos Ceros seguem os novos valores.
+- Nenhuma fórmula de dano, habilidade, bônus racial específico, custo, modificador, Reiatsu ou regra de cura foi alterada. É recomendável testar o nível 1: rolagens baixas de HP podem tornar um ataque forte decisivo.

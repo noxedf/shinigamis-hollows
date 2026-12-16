@@ -1239,11 +1239,11 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <p class="ref">Regras · criação de personagem</p>
     <h3 class="bt">HP e atributos iniciais <span class="badge b-def">Definido</span></h3>
     <p>Cada um dos nove atributos começa com <b>2d4 + 2</b>, produzindo valores entre 4 e 10. Isso cria diferenças entre personagens sem permitir que um atributo ultrapasse o limite do nível 1.</p>
-    <code class="formula">HP inicial = 2d20 + Resistência inicial</code>
-    <p>O resultado de HP é registrado uma vez na criação. Aumentar Resistência depois não recalcula retroativamente essa rolagem inicial.</p>
+    <code class="formula">HP inicial = 2d10</code>
+    <p>O resultado de HP é registrado uma vez na criação, sem somar atributos. A Resistência continua sendo usada nos testes e efeitos pertinentes, mas não aumenta o HP inicial nem o ganho por nível.</p>
     <div class="tool" id="originTool">
       <h4>Gerador de valores iniciais</h4>
-      <p class="sub">Rola os nove atributos e, em seguida, o HP usando a Resistência obtida.</p>
+      <p class="sub">Rola os nove atributos e, separadamente, o HP inicial com 2d10.</p>
       <div class="btns"><button class="go" id="originRoll" type="button">Rolar personagem</button><button class="go alt" id="originClear" type="button">Limpar</button></div>
       <div class="out" id="originAttrs"></div>
       <div class="result" id="originResult" aria-live="polite">Clique em rolar para gerar os valores iniciais.</div>
@@ -1257,7 +1257,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <ol class="plain">
       <li><b>Identidade:</b> defina nome, raça, aparência e história. Registre a patente somente se o personagem fizer parte de uma organização.</li>
       <li><b>Atributos:</b> role 2d4 + 2 para cada um dos nove atributos ou use a distribuição de 63 pontos, entre 4 e 10 por atributo. Registre a soma do método escolhido na Progressão.</li>
-      <li><b>Recursos:</b> role o HP inicial uma vez, depois de definir Resistência. Calcule Reiatsu e comece com HP e Reiatsu cheios e CC ocupada igual a zero. A CC e a CCS máximas iniciais são 1.</li>
+      <li><b>Recursos:</b> role 2d10 para o HP inicial uma vez, independentemente dos atributos. Calcule Reiatsu e comece com HP e Reiatsu cheios e CC ocupada igual a zero. A CC e a CCS máximas iniciais são 1.</li>
       <li><b>Traços e equipamento:</b> aplique o pacote racial abaixo e registre as técnicas iniciais na ficha. Cada liberação superior segue seu próprio desbloqueio.</li>
     </ol>
     <div class="scroll"><table id="criacaoRacial">
@@ -1362,7 +1362,7 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <div class="scroll"><table><thead><tr><th>Poder</th><th>Referência de alvo único</th><th>Referência de área ou persistência</th><th>CD resistida</th></tr></thead><tbody><tr><td><b>I</b></td><td>2d6–3d6</td><td>2d4–2d6</td><td>10 + Mod. + 1</td></tr><tr><td><b>II</b></td><td>4d6–5d8</td><td>3d6–4d8</td><td>10 + Mod. + 2</td></tr><tr><td><b>III</b></td><td>6d8–8d8</td><td>5d8–6d8</td><td>10 + Mod. + 3</td></tr><tr><td><b>IV</b></td><td>8d10–12d10</td><td>7d10–9d10</td><td>10 + Mod. + 4</td></tr><tr><td><b>V</b></td><td>14d10–20d10</td><td>10d10–14d10</td><td>10 + Mod. + 5</td></tr></tbody></table></div>
     <div class="note"><b>Esta tabela não é uma regra de cálculo.</b> Ela não estabelece dano mínimo, dano máximo, redução obrigatória, compensação por área ou limite para uma habilidade. O dano verdadeiro permanece escrito individualmente em cada técnica e pode ser menor, maior ou completamente diferente da referência. O Grau de Poder indica somente a ordem de grandeza esperada.</div>
     <code class="formula">CD resistida = 10 + Mod. do atributo de execução + Grau de Poder</code>
-    <div class="grid"><div class="card"><h4>HP por nível</h4><p>Ao subir de nível, recebe <b>5 + Mod. Resistência</b> em HP máximo. A contribuição do modificador fica entre 0 e 10; portanto, o ganho varia de 5 a 15.</p></div><div class="card"><h4>Cura</h4><p>Regeneração contínua: máximo 2% do HP por turno. Cura emergencial: máximo 15% por uso. Cura em área divide a reserva entre os alvos.</p></div><div class="card"><h4>Redução</h4><p>Reduções da mesma origem usam a maior. Some as reduções de origens distintas antes do teto. Redução normal máxima 50%; uma Reação pode elevá-la a 70% contra um único evento.</p></div><div class="card"><h4>Transformações</h4><p>Liberação inicial 10%, desenvolvida 15%, superior 20%, máxima 25% e excepcional limitada a 30%. Letzt Stil III tem uma exceção sacrificial própria. Essas faixas valem por liberação. Origens independentes podem combinar suas amplificações.</p></div></div>
+    <div class="grid"><div class="card"><h4>HP por nível</h4><p>Ao subir de nível, recebe <b>+5 HP máximos fixos</b>, sem somar Resistência ou seu modificador. HP máximo base = HP inicial + 5 × (nível − 1). Bônus específicos de raça e habilidades continuam regidos por seus próprios efeitos.</p></div><div class="card"><h4>Cura</h4><p>Regeneração contínua: máximo 2% do HP por turno. Cura emergencial: máximo 15% por uso. Cura em área divide a reserva entre os alvos.</p></div><div class="card"><h4>Redução</h4><p>Reduções da mesma origem usam a maior. Some as reduções de origens distintas antes do teto. Redução normal máxima 50%; uma Reação pode elevá-la a 70% contra um único evento.</p></div><div class="card"><h4>Transformações</h4><p>Liberação inicial 10%, desenvolvida 15%, superior 20%, máxima 25% e excepcional limitada a 30%. Letzt Stil III tem uma exceção sacrificial própria. Essas faixas valem por liberação. Origens independentes podem combinar suas amplificações.</p></div></div>
     <h4 class="st">Custos e economia</h4><div class="scroll"><table><thead><tr><th>Poder</th><th>Custo racial/Fullbring de referência</th><th>Manutenção de referência</th></tr></thead><tbody><tr><td>I</td><td>10</td><td>5/turno</td></tr><tr><td>II</td><td>35</td><td>10/turno</td></tr><tr><td>III</td><td>75</td><td>15/turno</td></tr><tr><td>IV</td><td>140</td><td>30/turno</td></tr><tr><td>V</td><td>250</td><td>50/turno</td></tr></tbody></table></div><ul class="plain"><li>Os custos raciais e de Fullbring são referências iniciais e não obrigam todas as habilidades do mesmo Poder a custarem o mesmo. Kidō mantém a matriz de Poder e Complexidade; Gintō usa seus tubos.</li><li>Custo percentual mínimo: 5 de Reiatsu. Nenhuma técnica pode recuperar mais energia do que gastou por meio do próprio efeito.</li><li>Dano, custo, alcance, área, duração e efeitos são definidos individualmente na descrição de cada habilidade.</li><li>Nenhuma habilidade concede outra Ação Principal completa sem recarga, limitação e regra expressa.</li></ul>
     <h4 class="st">Combinações raciais</h4><ul class="plain"><li>Um Quincy Anômalo pode registrar até três anomalias distintas. Todas podem ter a mesma raridade, inclusive três Lendárias, três Épicas ou três Raras. O mesmo número de anomalia só pode aparecer uma vez. Benefícios de cada anomalia seguem a regra de bônus por origem. Com três, apenas uma habilidade ativa de anomalia funciona por vez. A soma das anomalias tem limites próprios de +6 por teste, +20% nos PV máximos, +30% na Reiatsu máxima e +40% de dano por ataque. Consulte as regras de combinação no capítulo Quincy.</li><li>Os 5 pontos do Quincy Ordinário respeitam o máximo 10 na criação, com no máximo 2 deles no mesmo atributo.</li><li>Formas compatíveis de origens distintas somam seus bônus. Etapas do mesmo poder compartilham a origem, como Shikai e Bankai, Ressurreição e Segunda Etapa, ou Fullbring Completo e Twin Soul.</li><li>Regeneração, redução, absorção e recuperação raciais obedecem à predominância e aos limites universais.</li></ul>
   </div>
@@ -1817,16 +1817,16 @@ body[data-page="inicio"] .crumb,body[data-page="inicio"] .page-toc{display:none}
     <div class="grid" id="hollowTecnicas"></div>
     <h4 class="st">Potência dos Ceros e escala de PV</h4>
     <p>O <b>Cero fundamental</b> é o feixe de uso recorrente. O <b>Cero Oscuras</b> concentra mais dano em um alvo durante a liberação, com recarga. O <b>Gran Rey Cero</b> tem o maior dano-base total em cada grau. Contra um alvo isolado, concentra o dano inteiro. Em linha com várias criaturas, reparte o dano do disparo. O <b>Bala</b> economiza Reiatsu e o <b>Cero Doble</b> é uma defesa que pode devolver parte de um Cero fundamental.</p>
-    <p>A régua abaixo usa 21 como média de 2d20, Resistência 8 na criação e +1 de Resistência a cada dois níveis. A cada avanço, o ganho de PV usa o modificador de Resistência antes da subida, limitado à contribuição de 0 a 10. A coluna de Reiatsu usa Espírito 8, 25, 35, 45 e 55 nos cinco níveis, respectivamente. São exemplos de fichas para comparação, independentes dos requisitos de aprendizado e de estágio.</p>
+    <p>A régua abaixo usa 11 como média de 2d10 no nível 1 e +5 PV fixos por nível alcançado, sem contribuição de Resistência ou bônus raciais. A coluna de Reiatsu usa Espírito 8, 25, 35, 45 e 55 nos cinco níveis, respectivamente. São exemplos de fichas para comparação, independentes dos requisitos de aprendizado e de estágio.</p>
     <div class="scroll"><table id="ceroEscala"><thead><tr><th>Nível e grau de referência</th><th>PV / Reiatsu máxima</th><th>Cero · dano médio / custo</th><th>Oscuras · dano médio / custo</th><th>Gran Rey · dano médio / custo</th></tr></thead><tbody>
-      <tr><th>1 · I</th><td>29 / 95</td><td>9 / 10</td><td>—</td><td>—</td></tr>
-      <tr><th>20 · II</th><td>129 / 275</td><td>13,5 / 25</td><td>17 / 55</td><td>31 / 75</td></tr>
-      <tr><th>40 · III</th><td>269 / 425</td><td>27,5 / 50</td><td>32 / 85</td><td>50 / 115</td></tr>
-      <tr><th>60 · IV</th><td>449 / 575</td><td>45,5 / 90</td><td>56,5 / 130</td><td>89,5 / 185</td></tr>
-      <tr><th>80 · V</th><td>669 / 725</td><td>75 / 140</td><td>91,5 / 190</td><td>141 / 270</td></tr>
+      <tr><th>1 · I</th><td>11 / 95</td><td>9 / 10</td><td>—</td><td>—</td></tr>
+      <tr><th>20 · II</th><td>106 / 275</td><td>13,5 / 25</td><td>17 / 55</td><td>31 / 75</td></tr>
+      <tr><th>40 · III</th><td>206 / 425</td><td>27,5 / 50</td><td>32 / 85</td><td>50 / 115</td></tr>
+      <tr><th>60 · IV</th><td>306 / 575</td><td>45,5 / 90</td><td>56,5 / 130</td><td>89,5 / 185</td></tr>
+      <tr><th>80 · V</th><td>406 / 725</td><td>75 / 140</td><td>91,5 / 190</td><td>141 / 270</td></tr>
     </tbody></table></div>
     <p class="small">O dano da tabela é de um acerto limpo em alvo isolado, antes de transformação, crítico e mitigação. O nível 1 serve de referência para o PV inicial, e estágio, grau aprendido e CCS continuam determinando o acesso. Os custos são em Reiatsu, antes de descontos.</p>
-    <div class="note">Contra os 29 PV médios da criação, um Cero I tira em média 9 PV em um acerto limpo ou 18 PV em um crítico. No exemplo de nível 80, o Gran Rey Cero V tira em média 141 de 669 PV (21%) por 270 de 725 Reiatsu (37%). Contra um alvo do mesmo nível que manteve Resistência 8 e tem 424 PV, os mesmos 141 PV representam 33%, ou 67% em um crítico. Bônus de transformação podem elevar esse impacto.</div>
+    <div class="note">Contra os 11 PV médios da criação, um Cero I tira em média 9 PV (82%) em um acerto limpo ou 18 PV em um crítico. No exemplo de nível 80, o Gran Rey Cero V tira em média 141 de 406 PV (35%) por 270 de 725 Reiatsu (37%). A Resistência não altera essa reserva base. Bônus de transformação, mitigação e outros efeitos específicos podem alterar o impacto.</div>
     <h4 class="st">Ceros autorais</h4>
     <p>Um Hollow ou Arrancar que já saiba usar um Cero pode desenvolver uma técnica de assinatura a partir dele. Escolha o Cero-base, dê um nome à variante e defina como sua forma, seu Aspecto da Morte ou uma característica Hollow influenciam o disparo. A autoria fica registrada na técnica quando ela é ensinada. Consulte também a regra de técnicas autorais no capítulo <a href="#regras">Regras</a>.</p>
     <ol class="plain">
@@ -3227,9 +3227,9 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
   var ORIGIN_ATTRS = ["Força", "Destreza", "Foco", "Espírito", "Inteligência", "Resistência", "Velocidade", "Controle", "Vontade"];
   function rollOrigin() {
     var values = ORIGIN_ATTRS.map(function () { return roll(4) + roll(4) + 2; });
-    var hpDice = roll(20) + roll(20), hp = hpDice + values[5];
+    var hpDice = roll(10) + roll(10), hp = hpDice;
     $("originAttrs").innerHTML = values.map(function (v, i) { return '<div class="stat"><small>' + ORIGIN_ATTRS[i] + '</small><strong>' + v + '</strong><em>2d4 + 2</em></div>'; }).join("");
-    $("originResult").innerHTML = '<b>HP inicial: ' + hp + '</b> · 2d20 = ' + hpDice + ' + Resistência ' + values[5] + '<br>Soma dos atributos: ' + values.reduce(function (a, b) { return a + b; }, 0) + ' pontos.';
+    $("originResult").innerHTML = '<b>HP inicial: ' + hp + '</b> · 2d10 = ' + hpDice + '<br>Soma dos atributos: ' + values.reduce(function (a, b) { return a + b; }, 0) + ' pontos.';
   }
   $("originRoll").addEventListener("click", rollOrigin);
   $("originClear").addEventListener("click", function () { $("originAttrs").innerHTML = ""; $("originResult").textContent = "Clique em rolar para gerar os valores iniciais."; });
@@ -4272,7 +4272,7 @@ $("anClear").addEventListener("click",function(){rf.textContent="?";rf.style.rem
 <link rel="stylesheet" href="enquadrar.css">
 <script src="enquadrar.js"></script>
 <script src="formas.js?v=2"></script>
-<script src="fichas.js?v=41"></script>
+<script src="fichas.js?v=42"></script>
 <script type="module" src="nuvem.js?v=7"></script>
 </body>
 </html>

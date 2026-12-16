@@ -165,12 +165,12 @@
   function rollInitial() {
     var values = {};
     ATTRS.forEach(function (a) { values[a[0]] = roll(4) + roll(4) + 2; });
-    var hpDice = roll(20) + roll(20);
+    var hpDice = roll(10) + roll(10);
     return {
       values: values,
       sum: ATTRS.reduce(function (sum, a) { return sum + values[a[0]]; }, 0),
       hpDice: hpDice,
-      hp: hpDice + values.res
+      hp: hpDice
     };
   }
 
@@ -184,7 +184,7 @@
     Object.keys(BLOCOS).forEach(function (b) { d[b] = {}; BLOCOS[b].f.forEach(function (c) { d[b][c.k] = c.def; }); });
     Object.keys(LISTAS).forEach(function (k) { l[k] = []; });
     return {
-      id: uid(), nome: "Novo personagem", raca: "Shinigami", nivel: 1, nivelHp: 1, xp: 0, xpHollow: 0, retrato: "", ptsIni: origin.sum, dinheiro: 0,
+      id: uid(), nome: "Novo personagem", raca: "Shinigami", nivel: 1, nivelHp: 1, hpRegra: 2, xp: 0, xpHollow: 0, retrato: "", ptsIni: origin.sum, dinheiro: 0,
       attrs: at, buffs: [],
       res: { hp: { a: origin.hp, m: origin.hp }, rei: { a: 55 + origin.values.esp * 5, m: null }, con: { a: 0, m: 0 } },
       reiBaseForma: null,
@@ -203,6 +203,7 @@
     f.raca = src.raca === "Arrancar" ? "Hollow" : pick(src.raca, RACAS, "Shinigami");
     f.nivel = clamp(src.nivel, 1, 100);
     f.nivelHp = clamp(src.nivelHp, f.nivel, 100);
+    f.hpRegra = src.hpRegra === 2 ? 2 : 1;
     f.xp = clamp(src.xp, 0, 1e9);
     f.xpHollow = clamp(src.xpHollow, 0, 1e9);
     f.dinheiro = clamp(src.dinheiro, 0, 1e12);
@@ -967,7 +968,8 @@
       '<input id="fxReiBaseForma" type="number" inputmode="numeric" data-b="reiBaseForma" data-t="nopt" data-min="0" data-max="1000000000" min="0" max="1000000000" value="' +
       (f.reiBaseForma === null ? "" : f.reiBaseForma) + '"></label></div>' +
       '<p class="fx-hint">O custo das formas usa a reserva sem a amplificação. Informe a reserva anterior se ela já incluía algum efeito. Com o campo vazio, a ficha usa o máximo manual ou calcula a base pelo Espírito permanente.</p>' +
-      '<p class="fx-hint">Reiatsu máxima automática = 50 + (Espírito × 5) + (Nível × 5). HP inicial = 2d20 + Resistência; cada nível seguinte concede de 5 a 15 HP. CC e CCS são calculadas pelo Controle permanente; registre no campo de CC apenas o espaço atualmente ocupado.</p></section>' +
+      '<p class="fx-hint">Reiatsu máxima automática = 50 + (Espírito × 5) + (Nível × 5). HP inicial = 2d10; cada novo nível concede +5 HP fixos, sem somar Resistência. CC e CCS são calculadas pelo Controle permanente; registre no campo de CC apenas o espaço atualmente ocupado.</p>' +
+      (f.hpRegra !== 2 ? '<div class="note fx-noprint"><b>Ficha criada antes do balanceamento de HP.</b> Os valores salvos foram preservados. Adeque o máximo à nova regra com a aprovação do mestre, mantendo os bônus específicos que se aplicarem.<div class="fx-actions"><button type="button" class="go alt" data-act="hp-rebalance">Adequar HP à nova regra</button></div></div>' : '') + '</section>' +
 
       '<section class="fx-sec"><h4 class="st">Atributos <span class="badge b-def">Definido</span></h4>' +
       '<div class="fx-attrs">' + ATTRS.map(function (a) { return attrCard(f, a); }).join("") + "</div>" +
@@ -1592,8 +1594,7 @@
   function atualizarNivel(f, nivel, xpGasto) {
     var hp = f.res.hp;
     var novosNiveis = Math.max(0, nivel - f.nivelHp);
-    var porNivel = 5 + Math.max(0, Math.min(10, mod(f.attrs.res.b + f.attrs.res.x)));
-    var ganho = Math.min(novosNiveis * porNivel, 1000000000 - hp.m);
+    var ganho = Math.min(novosNiveis * 5, 1000000000 - hp.m);
     f.nivel = nivel;
     f.nivelHp = Math.max(f.nivelHp, nivel);
     f.xp -= xpGasto;
@@ -1618,6 +1619,26 @@
       (ganho ? " e " + ganho + " de HP máximo." : "."));
   }
 
+  function adequarHp() {
+    var f = cur(); if (!f || f.hpRegra === 2) return;
+    var hp = f.res.hp;
+    var niveis = f.nivelHp - 1;
+    var sugestao = 11 + 5 * niveis;
+    var resposta = window.prompt("Novo HP máximo aprovado pelo mestre (2d10 + 5 × " + niveis +
+      ", mais os bônus específicos aplicáveis). A sugestão usa a média de 2d10 (11). O HP atual será ajustado proporcionalmente. Informe o máximo final:", String(sugestao));
+    if (resposta === null) return;
+    var maximo = Number(resposta.trim());
+    if (!Number.isInteger(maximo) || maximo < 1 || maximo > 1000000000) {
+      msg("Informe um HP máximo inteiro e maior que zero."); return;
+    }
+    var proporcao = hp.m > 0 ? Math.max(0, Math.min(1, hp.a / hp.m)) : (hp.a > 0 ? 1 : 0);
+    hp.a = proporcao > 0 ? Math.max(1, Math.round(maximo * proporcao)) : 0;
+    hp.m = maximo;
+    f.hpRegra = 2;
+    touch(f); save(true); renderEditor();
+    msg("HP adequado: " + fmt(hp.a) + " / " + fmt(hp.m) + ".");
+  }
+
   function rerollOrigin(btn) {
     var f = cur();
     if (!f) return;
@@ -1633,8 +1654,9 @@
     f.ptsIni = origin.sum;
     f.res.hp = { a: origin.hp, m: origin.hp };
     f.nivelHp = 1;
+    f.hpRegra = 2;
     f.res.rei.a = 55 + origin.values.esp * 5;
-    touch(f); save(); renderEditor(); msg("Novos valores iniciais aplicados. HP: " + origin.hpDice + " nos dados + " + origin.values.res + " de Resistência = " + origin.hp + ".");
+    touch(f); save(); renderEditor(); msg("Novos valores iniciais aplicados. HP: " + origin.hp + " (2d10).");
   }
   function adjust(k, how) {
     var f = cur(); if (!f || !f.res[k]) return;
@@ -1867,6 +1889,7 @@
       case "del": remove(b); break;
       case "lvup": levelUp(); break;
       case "origin": rerollOrigin(b); break;
+      case "hp-rebalance": adequarHp(); break;
       case "buff-add":
         if (!f) break;
         if (f.buffs.length >= LIMITE_BUFFS) { msg("Limite de " + LIMITE_BUFFS + " bônus."); break; }
